@@ -115,7 +115,7 @@
         </div>
     </div>
 
-    <!-- FORCE PIN CHANGE (supports OTP / 1-time code flow) -->
+    <!-- FORCE PIN CHANGE -->
     <div id="forcePinChangeModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-3">
         <div class="bg-slate-900 border border-amber-500/60 rounded-2xl max-w-xs w-full p-4 space-y-3">
             <h4 class="font-extrabold text-amber-400">Set New PIN</h4>
@@ -165,10 +165,10 @@
                         <span class="text-emerald-300 font-bold truncate">Temporary Vehicle</span>
                         <span id="statTempTotalCount" class="font-extrabold text-emerald-400">0</span>
                     </button>
-                    <div class="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-xl flex items-center justify-between">
-                        <span class="text-slate-400 truncate">Temp (අද)</span>
+                    <button type="button" onclick="deleteTodayTemporaryVehicles()" title="Remove today's temporary vehicles" class="bg-slate-900 hover:bg-red-950/60 border border-amber-800/60 px-2.5 py-1 rounded-xl flex items-center justify-between text-left">
+                        <span class="text-amber-300 font-bold truncate">Temp (අද) ✕</span>
                         <span id="statTempTodayCount" class="font-extrabold text-amber-400">0</span>
-                    </div>
+                    </button>
                 </div>
             </div>
 
@@ -198,12 +198,13 @@
 
             <section id="tempVehiclesView" class="space-y-3">
                 <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-2xl space-y-2.5">
-                    <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
                         <h2 class="font-bold text-white flex items-center gap-1.5">
                             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                             <span>Temporary Vehicle</span>
                         </h2>
-                        <div class="flex items-center gap-1.5">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <button onclick="deleteTodayTemporaryVehicles()" class="px-2.5 py-2 bg-red-950/80 text-red-200 border border-red-700/60 font-bold rounded-xl">Clear Today</button>
                             <button onclick="downloadAllTemporaryVehicles()" class="px-2.5 py-2 bg-slate-800 text-emerald-300 border border-emerald-700/50 font-bold rounded-xl">Download</button>
                             <button onclick="openAddTempModal()" class="px-3 py-2 bg-emerald-600 text-white font-bold rounded-xl">+ Add</button>
                         </div>
@@ -280,7 +281,6 @@
             </div>
             <div id="chatMessagesContainer" class="flex-1 overflow-y-auto py-3 space-y-2.5 min-h-[140px]"></div>
 
-            <!-- Pre-login actions: NO chat history displayed -->
             <div id="guestChatActions" class="pt-2.5 border-t border-slate-800 space-y-2">
                 <input type="text" id="guestReqRegNo" placeholder="Reg No (e.g. S/680746)" oninput="this.value=this.value.toUpperCase()" class="w-full px-2.5 py-2 uppercase bg-slate-800 border border-slate-700 rounded-xl text-white">
                 <div class="grid grid-cols-3 gap-1.5">
@@ -290,7 +290,6 @@
                 </div>
             </div>
 
-            <!-- Logged-in operator actions: NO chat history displayed -->
             <div id="operatorChatActions" class="hidden pt-2.5 border-t border-slate-800 grid grid-cols-2 gap-1.5">
                 <button type="button" onclick="sendResetPinRequest()" class="py-2 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-xl font-extrabold">RESET MY PIN</button>
                 <button type="button" onclick="openChangeEmailAuthModal()" class="py-2 bg-blue-950/70 text-blue-300 border border-blue-700/50 rounded-xl font-extrabold">Change Gmail</button>
@@ -300,7 +299,7 @@
         </div>
     </div>
 
-    <!-- STEP 1: CHANGE GMAIL AUTH GATE (Reg No + PIN) -->
+    <!-- STEP 1: CHANGE GMAIL AUTH GATE -->
     <div id="changeEmailAuthModal" class="hidden fixed inset-0 z-[54] bg-slate-950/90 flex items-center justify-center p-3">
         <div class="bg-slate-900 border border-blue-600/60 rounded-2xl max-w-xs w-full p-4 space-y-2.5">
             <div class="flex justify-between items-center border-b border-slate-800 pb-2">
@@ -315,7 +314,7 @@
         </div>
     </div>
 
-    <!-- STEP 2: CHANGE GMAIL FORM (Only after Reg No + PIN verified) -->
+    <!-- STEP 2: CHANGE GMAIL FORM -->
     <div id="changeEmailModal" class="hidden fixed inset-0 z-[55] bg-slate-950/90 flex items-center justify-center p-3">
         <div class="bg-slate-900 border border-blue-600/60 rounded-2xl max-w-md w-full p-4 space-y-2.5">
             <div class="flex justify-between items-center border-b border-slate-800 pb-2">
@@ -565,7 +564,33 @@
         const docKeyForReg = (regNo) => String(regNo || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '_');
         const isValidGmail = (email) => /^[a-z0-9._%+-]+@gmail\.com$/i.test(String(email || '').trim());
         const generateRandomCode = () => String(Math.floor(100000 + Math.random() * 900000));
-        const phoneHref = (phone) => String(phone || '').replace(/[^0-9+]/g, '');
+        const getTodayISO = () => {
+            const d = new Date();
+            const p = (n) => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+        };
+
+        // Extracts dialable Sri Lanka / international phone number from raw sheet cells
+        function extractPhoneHref(raw) {
+            const s = String(raw || '').trim();
+            if (!s || s === '-') return '';
+            const match = s.match(/(?:\+94|0094|0)?7\d[\d\s-]{7,11}|(?:\+?\d[\d\s-]{7,14})/);
+            if (!match) return '';
+            let digits = match[0].replace(/[^0-9+]/g, '');
+            if (digits.startsWith('0094')) digits = '+94' + digits.slice(4);
+            if (/^947\d{8}$/.test(digits)) digits = '+' + digits;
+            return digits.length >= 9 ? digits : '';
+        }
+        function renderPhoneCallHtml(raw, label = '') {
+            const tel = extractPhoneHref(raw);
+            if (!tel) return `<b class="text-slate-100">${escapeHtml(raw || '-')}</b>`;
+            return `<span class="inline-flex items-center gap-1.5 flex-wrap">
+                <a href="tel:${tel}" class="font-bold text-emerald-400 underline">${escapeHtml(label || raw)}</a>
+                <a href="tel:${tel}" title="Call ${escapeHtml(tel)}" class="inline-flex items-center gap-1 px-1.5 py-0.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-md font-bold">
+                    <i data-lucide="phone-call" class="w-3 h-3"></i><span>Call</span>
+                </a>
+            </span>`;
+        }
 
         function loadSeenChatIds() {
             try { const raw = JSON.parse(localStorage.getItem(SEEN_CHAT_STORAGE_KEY) || "[]"); state.seenChatIds = new Set(Array.isArray(raw) ? raw : []); } catch (_) { state.seenChatIds = new Set(); }
@@ -575,12 +600,11 @@
         }
         function getVisibleChatMessages() {
             if (state.currentUser?.role === 'ADMIN') return state.chatMessages;
-            return []; // Zero history exposure for non-admin / logged-out users
+            return [];
         }
         function markVisibleChatsSeen() {
             getVisibleChatMessages().forEach(m => { if (m?.id) state.seenChatIds.add(m.id); });
-            saveSeenChatIds();
-            renderChatBadgesOnly();
+            saveSeenChatIds(); renderChatBadgesOnly();
         }
         function renderChatBadgesOnly() {
             const unread = getVisibleChatMessages().filter(m => !state.seenChatIds.has(m.id)).length;
@@ -773,7 +797,6 @@
         };
         window.closeChatModal = () => { state.chatModalOpen = false; markVisibleChatsSeen(); chatModal.classList.add('hidden'); };
 
-        // Reset PIN: NEVER reveals or echoes Gmail in UI/chat
         window.sendResetPinRequest = async () => {
             const regNo = (state.currentUser?.regNo || guestReqRegNo.value || '').trim().toUpperCase();
             if (!regNo) return showToast('Enter Reg No.');
@@ -796,7 +819,6 @@
             await deliverOneTimeCodeToGmail(target, code, 'PIN Reset OTP', 10, 'send_one_time_code_gmail');
         };
 
-        // Change Gmail gated by Reg No + PIN
         window.openChangeEmailAuthModal = () => {
             chgAuthRegNo.value = state.currentUser?.regNo || guestReqRegNo.value.trim().toUpperCase() || '';
             chgAuthPin.value = '';
@@ -812,11 +834,7 @@
             state.verifiedChangeEmailAuth = rec;
             closeChangeEmailAuthModal();
             changeEmailForm.reset();
-            chgRegNo.value = rec.regNo;
-            chgRank.value = rec.rank || 'සා/සෙ';
-            chgName.value = rec.name || '';
-            chgUnit.value = rec.unit || '';
-            chgPhone.value = rec.phone || '';
+            chgRegNo.value = rec.regNo; chgRank.value = rec.rank || 'සා/සෙ'; chgName.value = rec.name || ''; chgUnit.value = rec.unit || ''; chgPhone.value = rec.phone || '';
             changeEmailModal.classList.remove('hidden');
         };
         window.closeChangeEmailModal = () => changeEmailModal.classList.add('hidden');
@@ -879,7 +897,8 @@
         window.openAdminReviewNewOp = (msgId) => {
             const m = state.chatMessages.find(x => x.id === msgId); if (!m?.newOpData) return;
             state.reviewingChatMsgId = msgId; const d = m.newOpData;
-            reviewNewOpDetailsBox.innerHTML = `<div><b>Reg:</b> ${escapeHtml(d.regNo)}</div><div><b>Name:</b> ${escapeHtml(d.rank)} ${escapeHtml(d.name)}</div><div><b>Unit:</b> ${escapeHtml(d.unit)}</div><div><b>Gmail:</b> ${escapeHtml(d.email)}</div><div><b>Phone:</b> <a href="tel:${phoneHref(d.phone)}" class="text-emerald-400 underline">${escapeHtml(d.phone)}</a></div>`;
+            const tel = extractPhoneHref(d.phone);
+            reviewNewOpDetailsBox.innerHTML = `<div><b>Reg:</b> ${escapeHtml(d.regNo)}</div><div><b>Name:</b> ${escapeHtml(d.rank)} ${escapeHtml(d.name)}</div><div><b>Unit:</b> ${escapeHtml(d.unit)}</div><div><b>Gmail:</b> ${escapeHtml(d.email)}</div><div><b>Phone:</b> ${tel ? `<a href="tel:${tel}" class="text-emerald-400 underline">${escapeHtml(d.phone)}</a>` : escapeHtml(d.phone)}</div>`;
             adminReviewNewOpModal.classList.remove('hidden');
         };
         window.closeAdminReviewNewOpModal = () => adminReviewNewOpModal.classList.add('hidden');
@@ -932,7 +951,7 @@
             if (tab === 'verify') runVehicleVerification();
         };
         function updateSummaryCounters() {
-            const today = new Date().toISOString().split('T')[0];
+            const today = getTodayISO();
             statPermanentCount.textContent = state.officeVehicles.length;
             statTempTotalCount.textContent = state.tempVehicles.length;
             statTempTodayCount.textContent = state.tempVehicles.filter(v => v.entryDateISO === today).length;
@@ -953,10 +972,21 @@
             const payload = { vehicleNo: tempVehicleNo.value.trim().toUpperCase(), vehicleType: tempVehicleType.value, regNo: tempRegNo.value.trim().toUpperCase(), rank: tempRank.value, name: tempName.value.trim(), unit: tempUnit.value.trim(), dutyStation: tempDutyStation.value.trim(), phone: tempPhone.value.trim(), approvingOfficer: tempApprovingOfficer.value.trim() };
             const now = new Date(); const u = state.currentUser; const editId = editingTempDocId.value;
             if (editId) await updateDoc(doc(db, 'temp_vehicles', editId), { ...payload, updatedByRegNo: u.regNo, updatedByFull: `${u.regNo} - ${u.rank} ${u.name}` });
-            else await addDoc(collection(db, 'temp_vehicles'), { ...payload, entryDateTime: formatLiveDateTime(now), entryDateISO: now.toISOString().split('T')[0], createdAtMs: now.getTime(), updatedByRegNo: u.regNo, updatedByFull: `${u.regNo} - ${u.rank} ${u.name}` });
+            else await addDoc(collection(db, 'temp_vehicles'), { ...payload, entryDateTime: formatLiveDateTime(now), entryDateISO: getTodayISO(), createdAtMs: now.getTime(), updatedByRegNo: u.regNo, updatedByFull: `${u.regNo} - ${u.rank} ${u.name}` });
             closeAddTempModal(); showToast('Saved.');
         };
         window.deleteTempVehicle = (docId, vehicleNo) => openConfirmModal('Remove', `${vehicleNo}?`, async (ok) => { if (ok) { await deleteDoc(doc(db, 'temp_vehicles', docId)); showToast('Removed.'); } });
+        window.deleteTodayTemporaryVehicles = () => {
+            const today = getTodayISO();
+            const todayList = state.tempVehicles.filter(v => v.entryDateISO === today);
+            if (!todayList.length) return showToast('No temporary vehicles today.');
+            openConfirmModal('Remove Today Temporary', `Remove ${todayList.length} vehicle(s) added today (${today})?`, async (ok) => {
+                if (!ok) return;
+                await Promise.all(todayList.map(v => deleteDoc(doc(db, 'temp_vehicles', v.id))));
+                showToast(`Removed ${todayList.length} today temporary vehicle(s).`);
+                if (state.activeTab === 'verify') runVehicleVerification();
+            });
+        };
         window.renderTempVehicles = () => {
             const q = tempSearchInput.value.trim().toLowerCase(); const df = tempDateFilter.value;
             const list = state.tempVehicles.filter(v => (!df || v.entryDateISO === df) && (!q || [v.vehicleNo, v.regNo, v.name, v.unit, v.dutyStation, v.phone].some(x => (x || '').toLowerCase().includes(q))));
@@ -964,7 +994,6 @@
             const now = Date.now();
             tempVehiclesContainer.innerHTML = list.map(v => {
                 const canEdit = (now - (v.createdAtMs || 0)) <= EDIT_WINDOW_MS;
-                const tel = phoneHref(v.phone);
                 return `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2">
                     <div class="flex items-center justify-between gap-2"><div class="flex items-center gap-1.5"><span class="font-mono font-extrabold text-white">${escapeHtml(v.vehicleNo)}</span><span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-bold">${escapeHtml(v.vehicleType)}</span>${canEdit ? `<button onclick="openAddTempModal('${v.id}')" class="p-1 bg-amber-500/20 text-amber-300 rounded-lg"><i data-lucide="pencil" class="w-3 h-3"></i></button>` : ''}</div><button onclick="deleteTempVehicle('${v.id}','${escapeHtml(v.vehicleNo)}')" class="px-2 py-1 bg-red-950 text-red-300 rounded-lg font-bold">Remove</button></div>
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
@@ -973,7 +1002,7 @@
                         <div class="bg-slate-950 p-2 rounded-xl"><span class="block text-slate-400">Name</span><b>${escapeHtml(v.name)}</b></div>
                         <div class="bg-slate-950 p-2 rounded-xl"><span class="block text-slate-400">Unit</span><b>${escapeHtml(v.unit)}</b></div>
                         <div class="bg-slate-950 p-2 rounded-xl"><span class="block text-slate-400">Duty Station</span><b>${escapeHtml(v.dutyStation || '-')}</b></div>
-                        <div class="bg-slate-950 p-2 rounded-xl flex items-center justify-between gap-1"><div><span class="block text-slate-400">Phone</span>${tel ? `<a href="tel:${tel}" class="font-bold text-emerald-400 underline">${escapeHtml(v.phone)}</a>` : `<b>-</b>`}</div>${tel ? `<a href="tel:${tel}" class="p-1.5 bg-emerald-600 text-white rounded-lg shrink-0"><i data-lucide="phone-call" class="w-3.5 h-3.5"></i></a>` : ''}</div>
+                        <div class="bg-slate-950 p-2 rounded-xl"><span class="block text-slate-400">Phone</span>${renderPhoneCallHtml(v.phone)}</div>
                     </div>
                     <div class="text-slate-400 font-mono flex justify-between"><span>Officer: ${escapeHtml(v.approvingOfficer)}</span><span>${escapeHtml(v.entryDateTime)}</span></div>
                 </div>`;
@@ -1008,7 +1037,8 @@
                     const hash = row.join('|'); const isNew = !state.officeKnownHashes.has(hash); if (isNew) { newCount++; state.officeKnownHashes.add(hash); }
                     const fields = headers.map((label, i) => ({ label, value: row[i] || '-' }));
                     const pick = (kws) => fields.find(f => kws.some(k => f.label.toLowerCase().includes(k)) && isMeaningfulCell(f.value))?.value || '';
-                    return { rowNum: idx + 1, isNew, fields, vehicleNo: (pick(['vehicle', 'වාහන', 'no', 'අංක']) || row[0] || `#${idx + 1}`).toUpperCase(), vehicleType: pick(['type', 'වර්ග', 'model']) || 'Other', regNo: pick(['reg', 'රෙජි']) || '-', rank: pick(['rank', 'නිල']) || '-', name: pick(['name', 'නම']) || '-', unit: pick(['unit', 'ඒකක']) || '-', dutyStation: pick(['station', 'ස්ථාන', 'duty']) || '-', phone: pick(['phone', 'tel', 'දුරකථන']) || '-' };
+                    const detectedPhone = pick(['phone', 'tel', 'mobile', 'contact', 'දුරකථන', 'ෆෝන්']) || fields.find(f => extractPhoneHref(f.value))?.value || '-';
+                    return { rowNum: idx + 1, isNew, fields, vehicleNo: (pick(['vehicle', 'වාහන', 'no', 'අංක']) || row[0] || `#${idx + 1}`).toUpperCase(), vehicleType: pick(['type', 'වර්ග', 'model']) || 'Other', regNo: pick(['reg', 'රෙජි']) || '-', rank: pick(['rank', 'නිල']) || '-', name: pick(['name', 'නම']) || '-', unit: pick(['unit', 'ඒකක']) || '-', dutyStation: pick(['station', 'ස්ථාන', 'duty']) || '-', phone: detectedPhone };
                 }).reverse();
                 officeLastUpdatedText.textContent = `${new Date().toLocaleTimeString()} (${state.officeVehicles.length})`;
                 if (newCount > 0) { playNotificationChime(); officeNewBadge.classList.remove('hidden'); showAlertBanner(`+${newCount} Approved`, ''); if (document.hidden) updateAppIconBadge(newCount); }
@@ -1023,14 +1053,15 @@
             officeNoLinkBox.classList.toggle('hidden', Boolean(state.officeSheetUrl));
             const list = state.officeVehicles.filter(v => !q || v.fields.some(f => f.value.toLowerCase().includes(q)));
             officeVehiclesContainer.innerHTML = list.map(v => `<div class="bg-slate-900 border ${v.isNew ? 'new-vehicle-card border-emerald-500' : 'border-slate-800'} rounded-2xl p-3 space-y-2"><div class="flex items-center gap-1.5"><span class="text-slate-400">#${v.rowNum}</span><span class="font-mono font-extrabold text-white">${escapeHtml(v.vehicleNo)}</span><span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-bold">${escapeHtml(v.vehicleType)}</span></div><div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">${v.fields.map(f => {
-                const isPhone = /phone|tel|දුරකථන/i.test(f.label) && phoneHref(f.value);
-                return `<div class="bg-slate-950 p-2 rounded-xl"><span class="block text-slate-400">${escapeHtml(f.label)}</span>${isPhone ? `<a href="tel:${phoneHref(f.value)}" class="font-bold text-emerald-400 underline">${escapeHtml(f.value)}</a>` : `<b class="text-slate-100">${escapeHtml(f.value)}</b>`}</div>`;
+                const isPhoneField = /phone|tel|mobile|contact|දුරකථන|ෆෝන්/i.test(f.label) || Boolean(extractPhoneHref(f.value));
+                return `<div class="bg-slate-950 p-2 rounded-xl"><span class="block text-slate-400">${escapeHtml(f.label)}</span>${isPhoneField ? renderPhoneCallHtml(f.value) : `<b class="text-slate-100">${escapeHtml(f.value)}</b>`}</div>`;
             }).join('')}</div></div>`).join('');
+            lucide.createIcons();
         };
         function startOfficeAutoRefresh() { stopOfficeAutoRefresh(); state.officeTimer = setInterval(() => { if (state.officeSheetUrl) fetchOfficeSheet(false); }, 10000); }
         function stopOfficeAutoRefresh() { if (state.officeTimer) clearInterval(state.officeTimer); }
 
-        // VERIFY & DOWNLOAD (excludes already-added vehicles from suggestions)
+        // VERIFY & DOWNLOAD
         const norm = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
         function getAddedVehicleSet() {
             const tokens = verifyNumbersInput.value.split(/[\n,]+/).map(s => norm(s)).filter(Boolean);
@@ -1041,14 +1072,8 @@
             const added = getAddedVehicleSet();
             const seen = new Set();
             const matches = [];
-            state.officeVehicles.forEach(v => {
-                const k = norm(v.vehicleNo);
-                if (!added.has(k) && !seen.has(k) && k.includes(q)) { seen.add(k); matches.push({ plate: v.vehicleNo, type: v.vehicleType, src: 'Approved' }); }
-            });
-            state.tempVehicles.forEach(v => {
-                const k = norm(v.vehicleNo);
-                if (!added.has(k) && !seen.has(k) && k.includes(q)) { seen.add(k); matches.push({ plate: v.vehicleNo, type: v.vehicleType, src: 'Temporary' }); }
-            });
+            state.officeVehicles.forEach(v => { const k = norm(v.vehicleNo); if (!added.has(k) && !seen.has(k) && k.includes(q)) { seen.add(k); matches.push({ plate: v.vehicleNo, type: v.vehicleType, src: 'Approved' }); } });
+            state.tempVehicles.forEach(v => { const k = norm(v.vehicleNo); if (!added.has(k) && !seen.has(k) && k.includes(q)) { seen.add(k); matches.push({ plate: v.vehicleNo, type: v.vehicleType, src: 'Temporary' }); } });
             suggestDropdown.innerHTML = matches.slice(0, 10).map(m => `<button type="button" onclick="selectSuggestedVehicle('${escapeHtml(m.plate)}')" class="w-full px-3 py-2 text-left hover:bg-slate-800 flex justify-between"><span><b class="font-mono text-white">${escapeHtml(m.plate)}</b> (${escapeHtml(m.type)})</span><span class="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 font-bold">${m.src}</span></button>`).join('') || '<div class="px-3 py-2 text-slate-400">No match</div>';
             suggestDropdown.classList.remove('hidden');
         };
@@ -1071,11 +1096,12 @@
             state.lastVerifyData = { officeMatched, tempMatched, missingTempInLot, notFoundList };
             verifyMatchSummary.textContent = `Approved: ${officeMatched.length} | Temp: ${tempMatched.length} | Missing: ${missingTempInLot.length} | Unknown: ${notFoundList.length}`;
             verifyResultsPreview.innerHTML = `
-                ${officeMatched.length ? `<div class="bg-slate-900 border border-blue-800/60 rounded-2xl p-3 space-y-1.5"><h3 class="font-bold text-blue-400">Approved Vehicle (${officeMatched.length})</h3>${officeMatched.map(v => `<div class="bg-slate-950 p-2 rounded-xl flex justify-between gap-2"><b class="font-mono">${escapeHtml(v.vehicleNo)}</b><span class="text-right">${escapeHtml(v.regNo)} | ${escapeHtml(v.rank)} | ${escapeHtml(v.name)} | ${escapeHtml(v.unit)} | ${escapeHtml(v.dutyStation)} | ${phoneHref(v.phone) ? `<a href="tel:${phoneHref(v.phone)}" class="text-emerald-400 underline">${escapeHtml(v.phone)}</a>` : '-'}</span></div>`).join('')}</div>` : ''}
-                ${tempMatched.length ? `<div class="bg-slate-900 border border-emerald-800/60 rounded-2xl p-3 space-y-1.5"><h3 class="font-bold text-emerald-400">Temporary Vehicle (${tempMatched.length})</h3>${tempMatched.map(v => `<div class="bg-slate-950 p-2 rounded-xl flex justify-between gap-2"><b class="font-mono">${escapeHtml(v.vehicleNo)}</b><span class="text-right">${escapeHtml(v.regNo)} | ${escapeHtml(v.rank)} | ${escapeHtml(v.name)} | ${escapeHtml(v.unit)} | ${escapeHtml(v.dutyStation || '-')} | ${phoneHref(v.phone) ? `<a href="tel:${phoneHref(v.phone)}" class="text-emerald-400 underline">${escapeHtml(v.phone)}</a>` : '-'}</span></div>`).join('')}</div>` : ''}
-                ${tokens.length ? `<div class="bg-amber-950/40 border border-amber-600/60 rounded-2xl p-3 space-y-2"><h3 class="font-bold text-amber-300">There are no such vehicles at the stop. (${missingTempInLot.length})</h3>${missingTempInLot.length ? `<div class="flex justify-end"><button onclick="removeAllMissingTempVehicles()" class="px-2 py-1 bg-red-600 text-white rounded-lg font-bold">Remove All</button></div>${missingTempInLot.map(v => `<div class="bg-slate-950 p-2 rounded-xl flex justify-between"><b class="font-mono">${escapeHtml(v.vehicleNo)}</b><button onclick="deleteTempVehicle('${v.id}','${escapeHtml(v.vehicleNo)}')" class="px-2 py-1 bg-red-900 rounded-lg font-bold">Remove</button></div>`).join('')}` : ''}</div>` : ''}
+                ${officeMatched.length ? `<div class="bg-slate-900 border border-blue-800/60 rounded-2xl p-3 space-y-1.5"><h3 class="font-bold text-blue-400">Approved Vehicle (${officeMatched.length})</h3>${officeMatched.map(v => `<div class="bg-slate-950 p-2 rounded-xl flex justify-between items-center gap-2"><b class="font-mono">${escapeHtml(v.vehicleNo)}</b><span class="text-right inline-flex items-center gap-1.5 flex-wrap justify-end">${escapeHtml(v.regNo)} | ${escapeHtml(v.rank)} | ${escapeHtml(v.name)} | ${escapeHtml(v.unit)} | ${escapeHtml(v.dutyStation)} | ${renderPhoneCallHtml(v.phone)}</span></div>`).join('')}</div>` : ''}
+                ${tempMatched.length ? `<div class="bg-slate-900 border border-emerald-800/60 rounded-2xl p-3 space-y-1.5"><h3 class="font-bold text-emerald-400">Temporary Vehicle (${tempMatched.length})</h3>${tempMatched.map(v => `<div class="bg-slate-950 p-2 rounded-xl flex justify-between items-center gap-2"><b class="font-mono">${escapeHtml(v.vehicleNo)}</b><span class="text-right inline-flex items-center gap-1.5 flex-wrap justify-end">${escapeHtml(v.regNo)} | ${escapeHtml(v.rank)} | ${escapeHtml(v.name)} | ${escapeHtml(v.unit)} | ${escapeHtml(v.dutyStation || '-')} | ${renderPhoneCallHtml(v.phone)}</span></div>`).join('')}</div>` : ''}
+                ${tokens.length ? `<div class="bg-amber-950/40 border border-amber-600/60 rounded-2xl p-3 space-y-2"><div class="flex items-center justify-between gap-2"><h3 class="font-bold text-amber-300">There are no such vehicles at the stop. (${missingTempInLot.length})</h3><button onclick="deleteTodayTemporaryVehicles()" class="px-2 py-1 bg-amber-600 text-slate-950 rounded-lg font-bold">Clear Today</button></div>${missingTempInLot.length ? `<div class="flex justify-end"><button onclick="removeAllMissingTempVehicles()" class="px-2 py-1 bg-red-600 text-white rounded-lg font-bold">Remove All</button></div>${missingTempInLot.map(v => `<div class="bg-slate-950 p-2 rounded-xl flex justify-between"><b class="font-mono">${escapeHtml(v.vehicleNo)}</b><button onclick="deleteTempVehicle('${v.id}','${escapeHtml(v.vehicleNo)}')" class="px-2 py-1 bg-red-900 rounded-lg font-bold">Remove</button></div>`).join('')}` : ''}</div>` : ''}
                 ${notFoundList.length ? `<div class="bg-red-950/50 border border-red-700 rounded-2xl p-3"><h3 class="font-bold text-red-300">Not Found (${notFoundList.length})</h3><div class="flex flex-wrap gap-1.5 mt-1">${notFoundList.map(n => `<span class="px-2 py-1 bg-red-900 rounded-lg font-mono font-bold">${escapeHtml(n)}</span>`).join('')}</div></div>` : ''}
             `;
+            lucide.createIcons();
         };
         window.removeAllMissingTempVehicles = () => { const list = state.lastVerifyData.missingTempInLot || []; openConfirmModal('Remove All', `${list.length}?`, async (ok) => { if (ok) { await Promise.all(list.map(v => deleteDoc(doc(db, 'temp_vehicles', v.id)))); runVehicleVerification(); } }); };
 
@@ -1107,7 +1133,10 @@
         };
         window.deleteAdminOperator = (docId, regNo) => openConfirmModal('Remove', `${regNo}?`, async (ok) => { if (ok) { await deleteDoc(doc(db, 'authorized_users', docId)); showToast('Removed.'); } });
         function renderAdminUsersList() {
-            adminUsersList.innerHTML = state.usersList.map(u => `<div class="bg-slate-950 border border-slate-800 p-2 rounded-xl flex justify-between items-center gap-2"><div class="min-w-0"><b>${escapeHtml(u.regNo)}</b> • ${escapeHtml(u.rank)} ${escapeHtml(u.name)} <span class="text-amber-300">(${escapeHtml(u.email || '-')})</span> <a href="tel:${phoneHref(u.phone)}" class="text-emerald-400 underline">${escapeHtml(u.phone || '')}</a></div><div class="flex gap-1 shrink-0"><button onclick="editAdminOperator('${escapeHtml(u.regNo)}')" class="px-2 py-1 bg-blue-900 text-blue-200 rounded-lg font-bold">Edit</button><button onclick="deleteAdminOperator('${escapeHtml(u.id || docKeyForReg(u.regNo))}','${escapeHtml(u.regNo)}')" class="px-2 py-1 bg-red-950 text-red-300 rounded-lg font-bold">Del</button></div></div>`).join('');
+            adminUsersList.innerHTML = state.usersList.map(u => {
+                const tel = extractPhoneHref(u.phone);
+                return `<div class="bg-slate-950 border border-slate-800 p-2 rounded-xl flex justify-between items-center gap-2"><div class="min-w-0"><b>${escapeHtml(u.regNo)}</b> • ${escapeHtml(u.rank)} ${escapeHtml(u.name)} <span class="text-amber-300">(${escapeHtml(u.email || '-')})</span> ${tel ? `<a href="tel:${tel}" class="text-emerald-400 underline">${escapeHtml(u.phone || '')}</a>` : ''}</div><div class="flex gap-1 shrink-0"><button onclick="editAdminOperator('${escapeHtml(u.regNo)}')" class="px-2 py-1 bg-blue-900 text-blue-200 rounded-lg font-bold">Edit</button><button onclick="deleteAdminOperator('${escapeHtml(u.id || docKeyForReg(u.regNo))}','${escapeHtml(u.regNo)}')" class="px-2 py-1 bg-red-950 text-red-300 rounded-lg font-bold">Del</button></div></div>`;
+            }).join('');
         }
         window.saveGlobalSheetUrl = async () => { await setDoc(doc(db, 'app_settings', 'global'), { officeSheetUrl: adminSheetUrlInput.value.trim(), gatewayWebhookUrl: adminGatewayUrlInput.value.trim() }, { merge: true }); showToast('Saved.'); };
         window.showFieldHint = (k) => { hintPopupTitle.textContent = k; hintPopupBody.textContent = state.fieldHints[k] || DEFAULT_HINTS[k] || ''; hintPopupModal.classList.remove('hidden'); };
