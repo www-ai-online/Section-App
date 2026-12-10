@@ -299,95 +299,6 @@
                 </div>
                 <div id="verifyResultsPreview" class="space-y-3"></div>
             </section>
-
-            <!-- TAB 4: LECTURE ATTENDANCE (2ND GOOGLE SHEET) -->
-            <section id="lecturesView" class="hidden space-y-3">
-                <div class="bg-slate-900 border border-violet-700/50 p-3 rounded-2xl space-y-2.5">
-                    <div class="flex items-center justify-between gap-2 flex-wrap">
-                        <div>
-                            <h2 class="font-extrabold text-violet-300 flex items-center gap-1.5">
-                                <i data-lucide="presentation" class="w-4 h-4"></i>
-                                <span>දේශන සහභාගිත්ව ලේඛනය (Sheet 2)</span>
-                            </h2>
-                            <p id="lectureSheetStatusText" class="text-slate-400">Auto-fill by SVC NO • Touch SVC NO to edit • Save adds 2-row gap</p>
-                        </div>
-                        <div class="flex items-center gap-1.5 flex-wrap">
-                            <button type="button" onclick="fetchLectureSheet(true)" class="px-2.5 py-1.5 bg-blue-600 text-white rounded-xl font-bold flex items-center gap-1">
-                                <i id="lectureRefreshIcon" data-lucide="refresh-cw" class="w-3 h-3"></i><span>Sync Sheet</span>
-                            </button>
-                            <button type="button" onclick="downloadLectureCsv()" class="px-2.5 py-1.5 bg-emerald-600 text-white rounded-xl font-bold">Download CSV</button>
-                            <button type="button" onclick="downloadLecturePdf()" class="px-2.5 py-1.5 bg-violet-600 text-white rounded-xl font-bold">Download PDF</button>
-                            <button id="lectureConfigBtn" type="button" onclick="openAdminModal('sheet')" class="hidden px-2.5 py-1.5 bg-slate-800 text-slate-200 border border-slate-700 rounded-xl font-bold">Sheet Link</button>
-                        </div>
-                    </div>
-
-                    <!-- Session Header (Title, Lecturer, Venue, Date, Time) -->
-                    <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl space-y-2">
-                        <div class="flex items-center justify-between">
-                            <span class="font-extrabold text-amber-400">දේශන මාතෘකාව / Session Header</span>
-                            <button type="button" onclick="startNewLectureSession()" class="px-2 py-0.5 bg-slate-800 text-slate-200 rounded-lg font-bold">New Header</button>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <input type="text" id="lecTopic" placeholder="මාතෘකාව (e.g. යුද්ධභූමි විනය හා පැවැත්ම)" class="sm:col-span-2 px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white outline-none">
-                            <input type="text" id="lecLecturer" placeholder="දේශක" class="px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white outline-none">
-                            <input type="text" id="lecVenue" placeholder="ස්ථානය" class="px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white outline-none">
-                            <input type="date" id="lecDate" class="px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white outline-none">
-                            <input type="text" id="lecTime" placeholder="වේලාව (e.g. 1030 - 1230)" class="px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white outline-none">
-                        </div>
-                    </div>
-
-                    <!-- Attendee Form (SVC NO auto-fills from previous records / sheet) -->
-                    <form id="lectureAttendeeForm" onsubmit="addOrUpdateLectureAttendee(event)" class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl space-y-2">
-                        <div class="flex items-center justify-between">
-                            <span id="lecFormModeLabel" class="font-extrabold text-emerald-400">+ සහභාගි වූ අයගේ විස්තර (ADD)</span>
-                            <button type="button" id="lecCancelEditBtn" onclick="cancelLectureRowEdit()" class="hidden text-amber-300 underline font-bold">Cancel Edit</button>
-                        </div>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                            <input type="text" id="lecSvcNo" required oninput="handleLectureSvcAutoFill(this.value)" placeholder="SVC NO (Auto-fill)" class="uppercase font-mono font-bold px-2.5 py-2 bg-slate-900 border border-emerald-600/60 rounded-xl text-white outline-none">
-                            <input type="text" id="lecRank" required placeholder="RANK" class="uppercase px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white outline-none">
-                            <input type="text" id="lecName" required placeholder="NAME" class="uppercase px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white outline-none">
-                            <input type="text" id="lecUnit" required placeholder="UNIT" class="uppercase px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white outline-none">
-                            <input type="text" id="lecWorkingPlace" placeholder="WORKING PLACE" class="uppercase px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white outline-none">
-                            <input type="text" id="lecSfhq" placeholder="SFHQ (e.g. (W))" class="uppercase px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white outline-none">
-                            <input type="text" id="lecDiv" placeholder="DIV" class="uppercase px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white outline-none">
-                            <input type="text" id="lecBde" placeholder="BDE / BRI" class="uppercase px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white outline-none">
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button type="submit" id="lecSubmitRowBtn" class="flex-1 py-2.5 bg-emerald-600 text-white font-extrabold rounded-xl">ADD TO SESSION</button>
-                            <button type="button" id="lecDeleteRowBtn" onclick="deleteEditingLectureRow()" class="hidden px-3 py-2.5 bg-red-600 text-white font-extrabold rounded-xl">Delete</button>
-                        </div>
-                    </form>
-
-                    <!-- Current Draft Session Sheet Preview -->
-                    <div class="bg-slate-950 border border-violet-700/40 rounded-xl p-2.5 space-y-2">
-                        <div class="flex items-center justify-between gap-2 flex-wrap">
-                            <span class="font-extrabold text-violet-300">දැනට සකසන Sheet එක (<span id="draftLecCount">0</span>)</span>
-                            <button type="button" onclick="saveCurrentLectureSession()" class="px-4 py-2 bg-amber-500 text-slate-950 font-extrabold rounded-xl">SAVE TO SHEET (+2 Rows Gap)</button>
-                        </div>
-                        <div class="overflow-x-auto">
-                            <table class="w-full border-collapse text-left">
-                                <thead>
-                                    <tr class="bg-slate-900 text-slate-300">
-                                        <th class="p-1.5 border border-slate-800">S/N</th>
-                                        <th class="p-1.5 border border-slate-800">SVC NO</th>
-                                        <th class="p-1.5 border border-slate-800">RANK</th>
-                                        <th class="p-1.5 border border-slate-800">NAME</th>
-                                        <th class="p-1.5 border border-slate-800">UNIT</th>
-                                        <th class="p-1.5 border border-slate-800">WORKING PLACE</th>
-                                        <th class="p-1.5 border border-slate-800">SFHQ</th>
-                                        <th class="p-1.5 border border-slate-800">DIV</th>
-                                        <th class="p-1.5 border border-slate-800">BDE</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="draftLectureRowsBody"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Saved Sessions (Stacked like Google Sheet with 2-row visual gap) -->
-                <div id="savedLectureSessionsContainer" class="space-y-4"></div>
-            </section>
         </main>
     </div>
 
@@ -601,7 +512,7 @@
             adminEmailVerified: false, generatedAdminOtp: null, otpExpiresAt: 0,
             usersList: [], tempVehicles: [], officeSheetUrl: '', lectureSheetUrl: '', gatewayWebhookUrl: '', officeVehicles: [], officeHeaders: [],
             officeKnownHashes: new Set(), isFirstOfficeLoad: true,
-            lectureSessions: [], draftLectureRows: [], editingLectureSessionId: null, editingLectureRowIdx: null,
+            lectureCount: 0,
             tempCategoryFilter: 'ALL', officeCategoryFilter: 'ALL',
             chatMessages: [], chatModalOpen: false, seenChatIds: new Set(), fieldHints: { ...DEFAULT_HINTS },
             reviewingChatMsgId: null, activeTab: 'temp', soundEnabled: true, timestampInterval: null, officeTimer: null,
@@ -694,8 +605,8 @@
                 initialTemp = false; state.tempVehicles = list; renderTempVehicles(); updateSummaryCounters(); if (state.activeTab === 'verify') runVehicleVerification();
             });
             onSnapshot(collection(db, 'lecture_sessions'), (snap) => {
-                state.lectureSessions = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-                renderLectureSessions(); updateSummaryCounters();
+                state.lectureCount = snap.size;
+                updateSummaryCounters();
             });
             onSnapshot(doc(db, 'app_settings', 'global'), (snap) => {
                 if (!snap.exists()) return; const d = snap.data(); if (d.fieldHints) state.fieldHints = { ...DEFAULT_HINTS, ...d.fieldHints };
@@ -737,10 +648,10 @@
             const u = state.currentUser; loginScreen.classList.add('hidden'); mainAppShell.classList.remove('hidden');
             loggedUserDisplay.textContent = `${u.regNo} • ${u.rank} ${u.name} (${u.unit})`;
             const isAdmin = u.role === 'ADMIN'; roleBadgeHeader.textContent = u.role;
-            adminNavBtn.classList.toggle('hidden', !isAdmin); officeConfigBtn.classList.toggle('hidden', !isAdmin); officeSetLinkPromptBtn.classList.toggle('hidden', !isAdmin); lectureConfigBtn.classList.toggle('hidden', !isAdmin);
+            adminNavBtn.classList.toggle('hidden', !isAdmin); officeConfigBtn.classList.toggle('hidden', !isAdmin); officeSetLinkPromptBtn.classList.toggle('hidden', !isAdmin);
             guestChatActions.classList.add('hidden'); operatorChatActions.classList.toggle('hidden', isAdmin);
             directChatForm.classList.remove('hidden'); adminChatTargetRow.classList.toggle('hidden', !isAdmin); adminChatFilterBox.classList.toggle('hidden', !isAdmin); deleteAllChatBtn.classList.remove('hidden');
-            updateAppIconBadge(0); renderTempVehicles(); renderOfficeVehicles(); renderDraftLectureRows(); renderLectureSessions(); renderChatMessages(); updateSummaryCounters(); startOfficeAutoRefresh(); lucide.createIcons();
+            updateAppIconBadge(0); renderTempVehicles(); renderOfficeVehicles(); renderChatMessages(); updateSummaryCounters(); startOfficeAutoRefresh(); lucide.createIcons();
         }
         window.handleLogout = () => { stopOfficeAutoRefresh(); state.currentUser = null; state.verifiedChangeEmailAuth = null; clearChatAttachment(); clearReplyContext(); mainAppShell.classList.add('hidden'); loginScreen.classList.remove('hidden'); guestChatActions.classList.remove('hidden'); operatorChatActions.classList.add('hidden'); directChatForm.classList.add('hidden'); adminChatFilterBox.classList.add('hidden'); deleteAllChatBtn.classList.add('hidden'); renderChatMessages(); };
 
@@ -809,115 +720,14 @@
             bindAdminSwipeReply();
         }
 
-        // LECTURE ATTENDANCE (SHEET 2)
-        function findPreviousSvcRecord(svcNo) {
-            const key = norm(svcNo); if (!key || key.length < 3) return null;
-            for (const s of state.lectureSessions) { const found = (s.rows || []).find(r => norm(r.svcNo) === key); if (found) return found; }
-            return state.draftLectureRows.find(r => norm(r.svcNo) === key) || null;
-        }
-        window.handleLectureSvcAutoFill = (val) => {
-            const rec = findPreviousSvcRecord(val); if (!rec) return;
-            if (!lecRank.value.trim()) lecRank.value = rec.rank || '';
-            if (!lecName.value.trim()) lecName.value = rec.name || '';
-            if (!lecUnit.value.trim()) lecUnit.value = rec.unit || '';
-            if (!lecWorkingPlace.value.trim()) lecWorkingPlace.value = rec.workingPlace || '';
-            if (!lecSfhq.value.trim()) lecSfhq.value = rec.sfhq || '';
-            if (!lecDiv.value.trim()) lecDiv.value = rec.div || '';
-            if (!lecBde.value.trim()) lecBde.value = rec.bde || '';
-            showToast(`Auto-filled ${rec.svcNo}`);
-        };
-        window.addOrUpdateLectureAttendee = (e) => {
-            e.preventDefault();
-            const row = { svcNo: lecSvcNo.value.trim().toUpperCase(), rank: lecRank.value.trim().toUpperCase(), name: lecName.value.trim().toUpperCase(), unit: lecUnit.value.trim().toUpperCase(), workingPlace: lecWorkingPlace.value.trim().toUpperCase(), sfhq: lecSfhq.value.trim().toUpperCase(), div: lecDiv.value.trim().toUpperCase(), bde: lecBde.value.trim().toUpperCase() };
-            if (state.editingLectureSessionId) {
-                const s = state.lectureSessions.find(x => x.id === state.editingLectureSessionId);
-                if (s && state.editingLectureRowIdx !== null) {
-                    const nextRows = [...(s.rows || [])];
-                    nextRows[state.editingLectureRowIdx] = row;
-                    updateDoc(doc(db, 'lecture_sessions', s.id), { rows: nextRows });
-                    showToast(`Updated ${row.svcNo}`);
-                }
-                cancelLectureRowEdit(); return;
-            }
-            if (state.editingLectureRowIdx !== null) { state.draftLectureRows[state.editingLectureRowIdx] = row; showToast(`Updated ${row.svcNo}`); }
-            else { state.draftLectureRows.push(row); showToast(`Added ${row.svcNo}`); }
-            cancelLectureRowEdit(); renderDraftLectureRows();
-        };
-        window.touchLectureSvcToEdit = (svcNo, sessionId = null, rowIdx = 0) => {
-            const rows = sessionId ? (state.lectureSessions.find(x => x.id === sessionId)?.rows || []) : state.draftLectureRows;
-            const r = rows[rowIdx]; if (!r) return;
-            state.editingLectureSessionId = sessionId; state.editingLectureRowIdx = rowIdx;
-            lecSvcNo.value = r.svcNo || ''; lecRank.value = r.rank || ''; lecName.value = r.name || ''; lecUnit.value = r.unit || ''; lecWorkingPlace.value = r.workingPlace || ''; lecSfhq.value = r.sfhq || ''; lecDiv.value = r.div || ''; lecBde.value = r.bde || '';
-            lecFormModeLabel.textContent = `✎ Editing ${svcNo}`; lecSubmitRowBtn.textContent = 'UPDATE ROW';
-            lecCancelEditBtn.classList.remove('hidden'); lecDeleteRowBtn.classList.remove('hidden');
-            lecSvcNo.focus();
-        };
-        window.cancelLectureRowEdit = () => { state.editingLectureSessionId = null; state.editingLectureRowIdx = null; lectureAttendeeForm.reset(); lecFormModeLabel.textContent = '+ සහභාගි වූ අයගේ විස්තර (ADD)'; lecSubmitRowBtn.textContent = 'ADD TO SESSION'; lecCancelEditBtn.classList.add('hidden'); lecDeleteRowBtn.classList.add('hidden'); };
-        window.deleteEditingLectureRow = async () => {
-            if (state.editingLectureRowIdx === null) return;
-            if (state.editingLectureSessionId) {
-                const s = state.lectureSessions.find(x => x.id === state.editingLectureSessionId);
-                if (s) { const nextRows = (s.rows || []).filter((_, i) => i !== state.editingLectureRowIdx); await updateDoc(doc(db, 'lecture_sessions', s.id), { rows: nextRows }); showToast('Row deleted.'); }
-            } else { state.draftLectureRows.splice(state.editingLectureRowIdx, 1); renderDraftLectureRows(); showToast('Row removed.'); }
-            cancelLectureRowEdit();
-        };
-        window.startNewLectureSession = () => { lecTopic.value = ''; lecLecturer.value = ''; lecVenue.value = ''; lecDate.value = new Date().toISOString().split('T')[0]; lecTime.value = ''; state.draftLectureRows = []; cancelLectureRowEdit(); renderDraftLectureRows(); };
-        function renderDraftLectureRows() {
-            draftLecCount.textContent = state.draftLectureRows.length;
-            draftLectureRowsBody.innerHTML = state.draftLectureRows.map((r, i) => `<tr class="hover:bg-slate-900"><td class="p-1.5 border border-slate-800">${i + 1}</td><td class="p-1.5 border border-slate-800 font-mono font-extrabold text-sky-300 underline cursor-pointer" onclick="touchLectureSvcToEdit('${escapeHtml(r.svcNo)}', null, ${i})">${escapeHtml(r.svcNo)}</td><td class="p-1.5 border border-slate-800">${escapeHtml(r.rank)}</td><td class="p-1.5 border border-slate-800">${escapeHtml(r.name)}</td><td class="p-1.5 border border-slate-800">${escapeHtml(r.unit)}</td><td class="p-1.5 border border-slate-800">${escapeHtml(r.workingPlace || '-')}</td><td class="p-1.5 border border-slate-800">${escapeHtml(r.sfhq || '-')}</td><td class="p-1.5 border border-slate-800">${escapeHtml(r.div || '-')}</td><td class="p-1.5 border border-slate-800">${escapeHtml(r.bde || '-')}</td></tr>`).join('') || '<tr><td colspan="9" class="p-3 text-center text-slate-500">No attendees yet</td></tr>';
-        }
-        window.saveCurrentLectureSession = async () => {
-            if (!state.draftLectureRows.length) return showToast('Add at least 1 attendee.');
-            const topic = lecTopic.value.trim() || 'දේශනය';
-            const sessionDoc = { topic, lecturer: lecLecturer.value.trim() || '-', venue: lecVenue.value.trim() || '-', date: lecDate.value || new Date().toISOString().split('T')[0], time: lecTime.value.trim() || '-', rows: [...state.draftLectureRows], sheetUrl: state.lectureSheetUrl || '', sheetBlankRowsAfter: 2, savedBy: state.currentUser?.regNo || 'GUEST', createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now() };
-            await addDoc(collection(db, 'lecture_sessions'), sessionDoc);
-            const endpoint = (state.gatewayWebhookUrl || '').trim();
-            if (endpoint && state.lectureSheetUrl) {
-                fetch(endpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'save_lecture_session', sheetUrl: state.lectureSheetUrl, blankRowsAfter: 2, session: sessionDoc }) }).catch(() => {});
-            }
-            state.draftLectureRows = []; lecTopic.value = ''; renderDraftLectureRows(); showToast('Saved with 2-row gap.');
-        };
-        function renderLectureSessions() {
-            const container = document.getElementById('savedLectureSessionsContainer'); if (!container) return;
-            container.innerHTML = state.lectureSessions.map((s, sIdx) => `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2"><div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-2"><div class="space-y-0.5"><div class="font-extrabold text-amber-300">Sheet Block #${state.lectureSessions.length - sIdx} — ${escapeHtml(s.topic)}</div><div class="text-slate-300">දේශක: <b>${escapeHtml(s.lecturer)}</b> | ස්ථානය: <b>${escapeHtml(s.venue)}</b> | දිනය: <b>${escapeHtml(s.date)}</b> | වේලාව: <b>${escapeHtml(s.time)}</b></div></div><button type="button" onclick="deleteLectureSession('${s.id}')" class="px-2 py-1 bg-red-950 text-red-300 rounded-lg font-bold shrink-0">Del</button></div><div class="overflow-x-auto"><table class="w-full border-collapse text-left"><thead><tr class="bg-slate-950 text-slate-300"><th class="p-1.5 border border-slate-800">S/N</th><th class="p-1.5 border border-slate-800">SVC NO</th><th class="p-1.5 border border-slate-800">RANK</th><th class="p-1.5 border border-slate-800">NAME</th><th class="p-1.5 border border-slate-800">UNIT</th><th class="p-1.5 border border-slate-800">WORKING PLACE</th><th class="p-1.5 border border-slate-800">SFHQ</th><th class="p-1.5 border border-slate-800">DIV</th><th class="p-1.5 border border-slate-800">BDE</th></tr></thead><tbody>${(s.rows || []).map((r, i) => `<tr class="hover:bg-slate-950/70"><td class="p-1.5 border border-slate-800">${i + 1}</td><td class="p-1.5 border border-slate-800 font-mono font-extrabold text-sky-300 underline cursor-pointer" onclick="touchLectureSvcToEdit('${escapeHtml(r.svcNo)}','${s.id}',${i})">${escapeHtml(r.svcNo)}</td><td class="p-1.5 border border-slate-800">${escapeHtml(r.rank)}</td><td class="p-1.5 border border-slate-800">${escapeHtml(r.name)}</td><td class="p-1.5 border border-slate-800">${escapeHtml(r.unit)}</td><td class="p-1.5 border border-slate-800">${escapeHtml(r.workingPlace || '-')}</td><td class="p-1.5 border border-slate-800">${escapeHtml(r.sfhq || '-')}</td><td class="p-1.5 border border-slate-800">${escapeHtml(r.div || '-')}</td><td class="p-1.5 border border-slate-800">${escapeHtml(r.bde || '-')}</td></tr>`).join('')}</tbody></table></div><div class="text-slate-500 font-mono">↕ 2 Blank Sheet Rows Below</div></div>`).join('') || '<div class="text-center py-6 bg-slate-900 border border-slate-800 rounded-2xl text-slate-400 font-bold">No saved lecture sessions</div>';
-        }
-        window.deleteLectureSession = (id) => openConfirmModal('Delete Session', 'Remove this lecture block?', async (ok) => { if (ok) { await deleteDoc(doc(db, 'lecture_sessions', id)); showToast('Deleted.'); } });
-        window.fetchLectureSheet = async (isManual = false) => {
-            const parsed = parseGoogleSheetUrl(state.lectureSheetUrl);
-            if (!parsed) return showToast('Set Lecture Sheet URL in Admin.');
-            lectureRefreshIcon?.classList.add('spin-slow');
-            try {
-                const res = await fetch(`https://docs.google.com/spreadsheets/d/${parsed.sheetId}/gviz/tq?tqx=out:json${parsed.gid ? `&gid=${parsed.gid}` : ''}&_t=${Date.now()}`);
-                const text = await res.text();
-                const data = JSON.parse(text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1));
-                const rows = (data.table?.rows || []).map(r => (r.c || []).map(c => c ? String(c.f ?? c.v ?? '').trim() : ''));
-                lectureSheetStatusText.textContent = `Synced ${rows.length} sheet rows (${new Date().toLocaleTimeString()})`;
-                if (isManual) showToast('Lecture Sheet synced.');
-            } catch (e) { showToast('Sheet sync failed.'); } finally { lectureRefreshIcon?.classList.remove('spin-slow'); }
-        };
-        function buildLectureCsvText() {
-            const lines = [];
-            [...state.lectureSessions].reverse().forEach(s => {
-                lines.push(`"මාතෘකාව","${(s.topic || '').replace(/"/g, '""')}"`);
-                lines.push(`"දේශක","${(s.lecturer || '').replace(/"/g, '""')}"`);
-                lines.push(`"ස්ථානය","${(s.venue || '').replace(/"/g, '""')}"`);
-                lines.push(`"දිනය","${(s.date || '').replace(/"/g, '""')}","වේලාව","${(s.time || '').replace(/"/g, '""')}"`);
-                lines.push('S/N,SVC NO,RANK,NAME,UNIT,WORKING PLACE,SFHQ,DIV,BDE');
-                (s.rows || []).forEach((r, i) => lines.push([i + 1, r.svcNo, r.rank, r.name, r.unit, r.workingPlace || '', r.sfhq || '', r.div || '', r.bde || ''].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(',')));
-                lines.push('', '');
-            });
-            return '\uFEFF' + lines.join('\n');
-        }
-        window.downloadLectureCsv = () => { const blob = new Blob([buildLectureCsvText()], { type: 'text/csv;charset=utf-8;' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `Lectures_Attendance_${new Date().toISOString().split('T')[0]}.csv`; a.click(); };
-        window.downloadLecturePdf = () => {
-            printReportRoot.innerHTML = `<div class="pdf-banner"><div style="font-size:13pt;font-weight:800;">දේශන සහභාගිත්ව වාර්තාව</div><div style="font-size:8pt;">Generated: ${escapeHtml(formatLiveDateTime(new Date()))}</div></div>` + [...state.lectureSessions].reverse().map(s => `<div class="pdf-section"><div class="pdf-section-title">${escapeHtml(s.topic)} | දේශක: ${escapeHtml(s.lecturer)} | ස්ථානය: ${escapeHtml(s.venue)} | ${escapeHtml(s.date)} (${escapeHtml(s.time)})</div><table><thead><tr><th>S/N</th><th>SVC NO</th><th>RANK</th><th>NAME</th><th>UNIT</th><th>WORKING PLACE</th><th>SFHQ</th><th>DIV</th><th>BDE</th></tr></thead><tbody>${(s.rows || []).map((r, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(r.svcNo)}</td><td>${escapeHtml(r.rank)}</td><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.unit)}</td><td>${escapeHtml(r.workingPlace || '-')}</td><td>${escapeHtml(r.sfhq || '-')}</td><td>${escapeHtml(r.div || '-')}</td><td>${escapeHtml(r.bde || '-')}</td></tr>`).join('')}</tbody></table></div>`).join('');
-            setTimeout(() => window.print(), 200);
-        };
-
-        // TABS, TEMP, SHEET, VERIFY, PDF, ADMIN
+        // TABS (දේශන tab -> වෙනම lectures.html screen එකට)
         window.switchTab = (tab) => {
+            if (tab === 'lectures') {
+                window.location.href = './lectures.html';
+                return;
+            }
             state.activeTab = tab;
-            const map = { temp: ['tabBtnTemp', 'tempVehiclesView'], office: ['tabBtnOffice', 'officeSheetView'], verify: ['tabBtnVerify', 'verifyPdfView'], lectures: ['tabBtnLectures', 'lecturesView'] };
+            const map = { temp: ['tabBtnTemp', 'tempVehiclesView'], office: ['tabBtnOffice', 'officeSheetView'], verify: ['tabBtnVerify', 'verifyPdfView'] };
             Object.entries(map).forEach(([k, [btnId, viewId]]) => {
                 const active = k === tab;
                 document.getElementById(btnId).className = active ? 'py-2 px-1.5 rounded-t-xl font-bold flex items-center justify-center gap-1 border-b-2 border-emerald-500 bg-slate-800 text-emerald-400 truncate' : 'py-2 px-1.5 rounded-t-xl font-bold flex items-center justify-center gap-1 border-b-2 border-transparent text-slate-400 truncate';
@@ -925,9 +735,8 @@
             });
             if (tab === 'office') officeNewBadge.classList.add('hidden');
             if (tab === 'verify') runVehicleVerification();
-            if (tab === 'lectures') { if (!lecDate.value) lecDate.value = new Date().toISOString().split('T')[0]; renderDraftLectureRows(); renderLectureSessions(); }
         };
-        function updateSummaryCounters() { statPermanentCount.textContent = state.officeVehicles.length; statTempTotalCount.textContent = state.tempVehicles.length; tempTabBadge.textContent = state.tempVehicles.length; statLectureCount.textContent = state.lectureSessions.length; lectureTabBadge.textContent = state.lectureSessions.length; }
+        function updateSummaryCounters() { statPermanentCount.textContent = state.officeVehicles.length; statTempTotalCount.textContent = state.tempVehicles.length; tempTabBadge.textContent = state.tempVehicles.length; statLectureCount.textContent = state.lectureCount; lectureTabBadge.textContent = state.lectureCount; }
         window.openAddTempModal = (editId = null) => { addTempForm.reset(); editingTempDocId.value = ''; tempModalHeading.textContent = 'Temporary Vehicle'; if (editId) { const v = state.tempVehicles.find(x => x.id === editId); if (v) { editingTempDocId.value = v.id; tempModalHeading.textContent = `✎ ${v.vehicleNo}`; tempVehicleNo.value = v.vehicleNo || ''; tempVehicleType.value = v.vehicleType || 'Car'; tempRegNo.value = v.regNo || ''; tempRank.value = RANKS.includes(v.rank) ? v.rank : RANKS[0]; tempName.value = v.name || ''; tempUnit.value = v.unit || ''; tempDutyStation.value = v.dutyStation || ''; tempPhone.value = v.phone || ''; tempApprovingOfficer.value = v.approvingOfficer || ''; } } const u = state.currentUser; lockedUpdatedByInput.value = `${u.regNo} | ${u.rank} ${u.name}`; const tick = () => { lockedTimestampInput.value = formatLiveDateTime(new Date()); }; tick(); clearInterval(state.timestampInterval); state.timestampInterval = setInterval(tick, 1000); addTempModal.classList.remove('hidden'); };
         window.closeAddTempModal = () => { clearInterval(state.timestampInterval); addTempModal.classList.add('hidden'); };
         window.submitTempVehicle = async (e) => { e.preventDefault(); const vNo = tempVehicleNo.value.trim().toUpperCase(); const editId = editingTempDocId.value; if (state.tempVehicles.some(v => v.id !== editId && norm(v.vehicleNo) === norm(vNo))) return showToast(`Vehicle ${vNo} is already in Temporary Vehicle.`); if (state.officeVehicles.some(v => norm(v.vehicleNo) === norm(vNo))) return showToast(`Vehicle ${vNo} is already in Approved Vehicle.`); const payload = { vehicleNo: vNo, vehicleType: tempVehicleType.value, regNo: tempRegNo.value.trim().toUpperCase(), rank: tempRank.value, name: tempName.value.trim(), unit: tempUnit.value.trim(), dutyStation: tempDutyStation.value.trim(), phone: tempPhone.value.trim(), approvingOfficer: tempApprovingOfficer.value.trim() }; const now = new Date(); const u = state.currentUser; if (editId) await updateDoc(doc(db, 'temp_vehicles', editId), { ...payload, updatedByRegNo: u.regNo, updatedByFull: `${u.regNo} - ${u.rank} ${u.name}` }); else await addDoc(collection(db, 'temp_vehicles'), { ...payload, entryDateTime: formatLiveDateTime(now), entryDateISO: now.toISOString().split('T')[0], createdAtMs: now.getTime(), updatedByRegNo: u.regNo, updatedByFull: `${u.regNo} - ${u.rank} ${u.name}` }); closeAddTempModal(); showToast('Saved.'); };
