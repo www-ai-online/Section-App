@@ -24,6 +24,13 @@
     <style>
         html, body { font-family: 'Noto Sans Sinhala', 'Inter', sans-serif; font-size: 8.5pt; -webkit-tap-highlight-color: transparent; }
         input, select, textarea, button { font-size: 8.5pt !important; }
+        button.btn-click-highlight {
+            outline: 2.5px solid #38bdf8 !important;
+            outline-offset: 1px !important;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.35) !important;
+            transform: scale(0.98);
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
         @keyframes pulse-border {
             0%, 100% { border-color: rgba(16, 185, 129, 0.9); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
             50% { border-color: rgba(16, 185, 129, 0.3); box-shadow: 0 0 0 4px rgba(16, 185, 129, 0); }
@@ -156,7 +163,7 @@
             </div>
 
             <div class="bg-slate-950 border-t border-slate-800/80">
-                <div class="max-w-4xl mx-auto px-2.5 py-1.5 grid grid-cols-3 gap-1.5">
+                <div class="max-w-4xl mx-auto px-2.5 py-1.5 grid grid-cols-2 gap-1.5">
                     <button type="button" onclick="downloadApprovedVehiclePdf()" class="bg-slate-900 hover:bg-slate-800 border border-blue-800/60 px-2.5 py-1 rounded-xl flex items-center justify-between text-left">
                         <span class="text-blue-300 font-bold truncate">Approved Vehicle</span>
                         <span id="statPermanentCount" class="font-extrabold text-blue-400">0</span>
@@ -164,10 +171,6 @@
                     <button type="button" onclick="downloadAllTemporaryVehicles()" class="bg-slate-900 hover:bg-slate-800 border border-emerald-800/60 px-2.5 py-1 rounded-xl flex items-center justify-between text-left">
                         <span class="text-emerald-300 font-bold truncate">Temporary Vehicle</span>
                         <span id="statTempTotalCount" class="font-extrabold text-emerald-400">0</span>
-                    </button>
-                    <button type="button" onclick="deleteTodayTemporaryVehicles()" title="Remove today's temporary vehicles" class="bg-slate-900 hover:bg-red-950/60 border border-amber-800/60 px-2.5 py-1 rounded-xl flex items-center justify-between text-left">
-                        <span class="text-amber-300 font-bold truncate">Temp (අද) ✕</span>
-                        <span id="statTempTodayCount" class="font-extrabold text-amber-400">0</span>
                     </button>
                 </div>
             </div>
@@ -204,7 +207,6 @@
                             <span>Temporary Vehicle</span>
                         </h2>
                         <div class="flex items-center gap-1.5 flex-wrap">
-                            <button onclick="deleteTodayTemporaryVehicles()" class="px-2.5 py-2 bg-red-950/80 text-red-200 border border-red-700/60 font-bold rounded-xl">Clear Today</button>
                             <button onclick="downloadAllTemporaryVehicles()" class="px-2.5 py-2 bg-slate-800 text-emerald-300 border border-emerald-700/50 font-bold rounded-xl">Download</button>
                             <button onclick="openAddTempModal()" class="px-3 py-2 bg-emerald-600 text-white font-bold rounded-xl">+ Add</button>
                         </div>
@@ -269,19 +271,48 @@
         </main>
     </div>
 
-    <!-- ZERO-LEAK CHAT MODAL -->
+    <!-- CHAT & REQUESTS MODAL -->
     <div id="chatModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex items-end sm:items-center justify-center p-0 sm:p-3">
-        <div class="bg-slate-900 w-full max-w-lg rounded-t-2xl sm:rounded-2xl border border-slate-700 p-4 flex flex-col max-h-[92vh]">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <div class="bg-slate-900 w-full max-w-lg rounded-t-2xl sm:rounded-2xl border border-slate-700 p-4 flex flex-col max-h-[92vh] space-y-2">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
                 <div>
                     <h3 id="chatModalTitle" class="font-extrabold text-white">Request Desk</h3>
-                    <p id="chatModalSubtitle" class="text-slate-400">History hidden outside Admin</p>
+                    <p id="chatModalSubtitle" class="text-slate-400">Live Chat & File Share</p>
                 </div>
-                <button onclick="closeChatModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+                <div class="flex items-center gap-1.5">
+                    <button id="deleteAllChatBtn" type="button" onclick="deleteAllVisibleChats()" class="hidden px-2 py-1 rounded-lg bg-red-950 text-red-300 border border-red-700/60 font-bold">Delete All</button>
+                    <button onclick="closeChatModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
             </div>
-            <div id="chatMessagesContainer" class="flex-1 overflow-y-auto py-3 space-y-2.5 min-h-[140px]"></div>
 
-            <div id="guestChatActions" class="pt-2.5 border-t border-slate-800 space-y-2">
+            <!-- Admin Filter (Reg No / Phone / Gmail) -->
+            <div id="adminChatFilterBox" class="hidden">
+                <input type="text" id="adminChatFilterInput" oninput="renderChatMessages()" placeholder="Filter by Reg No, Phone, Gmail..." class="w-full px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-xl text-white outline-none">
+            </div>
+
+            <div id="chatMessagesContainer" class="flex-1 overflow-y-auto py-2 space-y-2 min-h-[150px]"></div>
+
+            <!-- Direct Chat + File/Photo Share (Logged-in Operator & Admin) -->
+            <form id="directChatForm" onsubmit="sendDirectChatMessage(event)" class="hidden pt-2 border-t border-slate-800 space-y-1.5">
+                <div id="adminChatTargetRow" class="hidden">
+                    <input type="text" id="adminChatTargetRegNo" placeholder="Target Operator Reg No (e.g. S/680746)" oninput="this.value=this.value.toUpperCase()" class="w-full px-2.5 py-1.5 uppercase bg-slate-800 border border-slate-700 rounded-xl text-white">
+                </div>
+                <div id="chatAttachmentPreview" class="hidden flex items-center justify-between bg-slate-950 border border-slate-700 px-2.5 py-1 rounded-lg text-slate-300">
+                    <span id="chatAttachmentName" class="truncate"></span>
+                    <button type="button" onclick="clearChatAttachment()" class="text-red-400 font-bold ml-2">✕</button>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <label class="p-2 rounded-xl bg-slate-800 border border-slate-700 text-blue-300 cursor-pointer shrink-0" title="Attach Photo/File">
+                        <i data-lucide="paperclip" class="w-4 h-4"></i>
+                        <input type="file" id="chatFileInput" accept="image/*,.pdf,.doc,.docx,.txt,.csv" onchange="handleChatFileSelect(event)" class="hidden">
+                    </label>
+                    <input type="text" id="directChatInput" placeholder="Write message to Admin / Operator..." class="flex-1 px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
+                    <button type="submit" class="px-3 py-2 bg-blue-600 text-white font-bold rounded-xl shrink-0">Send</button>
+                </div>
+            </form>
+
+            <!-- Pre-login actions -->
+            <div id="guestChatActions" class="pt-2 border-t border-slate-800 space-y-2">
                 <input type="text" id="guestReqRegNo" placeholder="Reg No (e.g. S/680746)" oninput="this.value=this.value.toUpperCase()" class="w-full px-2.5 py-2 uppercase bg-slate-800 border border-slate-700 rounded-xl text-white">
                 <div class="grid grid-cols-3 gap-1.5">
                     <button type="button" onclick="sendResetPinRequest()" class="py-2 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-xl font-extrabold">RESET MY PIN</button>
@@ -290,11 +321,12 @@
                 </div>
             </div>
 
-            <div id="operatorChatActions" class="hidden pt-2.5 border-t border-slate-800 grid grid-cols-2 gap-1.5">
-                <button type="button" onclick="sendResetPinRequest()" class="py-2 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-xl font-extrabold">RESET MY PIN</button>
-                <button type="button" onclick="openChangeEmailAuthModal()" class="py-2 bg-blue-950/70 text-blue-300 border border-blue-700/50 rounded-xl font-extrabold">Change Gmail</button>
-                <button type="button" onclick="openExitOperatorModal()" class="py-2 bg-red-950/70 text-red-300 border border-red-700/50 rounded-xl font-extrabold">EXIT MY OP</button>
-                <button type="button" onclick="openNewOperatorRequestModal()" class="py-2 bg-emerald-950/70 text-emerald-300 border border-emerald-700/50 rounded-xl font-extrabold">NEW OP</button>
+            <!-- Logged-in operator quick actions -->
+            <div id="operatorChatActions" class="hidden pt-1 grid grid-cols-2 gap-1.5">
+                <button type="button" onclick="sendResetPinRequest()" class="py-1.5 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-xl font-extrabold">RESET MY PIN</button>
+                <button type="button" onclick="openChangeEmailAuthModal()" class="py-1.5 bg-blue-950/70 text-blue-300 border border-blue-700/50 rounded-xl font-extrabold">Change Gmail</button>
+                <button type="button" onclick="openExitOperatorModal()" class="py-1.5 bg-red-950/70 text-red-300 border border-red-700/50 rounded-xl font-extrabold">EXIT MY OP</button>
+                <button type="button" onclick="openNewOperatorRequestModal()" class="py-1.5 bg-emerald-950/70 text-emerald-300 border border-emerald-700/50 rounded-xl font-extrabold">NEW OP</button>
             </div>
         </div>
     </div>
@@ -325,9 +357,7 @@
                 <input type="email" id="chgOldEmail" required placeholder="Old Gmail" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
                 <input type="email" id="chgNewEmail" required placeholder="New Gmail" class="w-full px-2.5 py-2 bg-slate-800 border border-blue-500/60 rounded-xl text-white">
                 <input type="text" id="chgRegNo" readonly class="w-full px-2.5 py-2 uppercase bg-slate-950 border border-slate-800 rounded-xl text-slate-300">
-                <select id="chgRank" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
-                    <option value="සා/සෙ">සා/සෙ</option><option value="ලා/කෝ">ලා/කෝ</option><option value="කෝප්‍රල්">කෝප්‍රල්</option><option value="සැරයන්">සැරයන්</option>
-                </select>
+                <select id="chgRank" class="rank-select w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"></select>
                 <input type="text" id="chgName" required placeholder="Name" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
                 <input type="text" id="chgUnit" required placeholder="Unit" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
                 <input type="tel" id="chgPhone" required placeholder="Phone (07XXXXXXXX)" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
@@ -359,9 +389,7 @@
             </div>
             <form id="newOpReqForm" onsubmit="submitNewOperatorRequest(event)" class="space-y-2">
                 <input type="text" id="reqOpRegNo" required placeholder="Reg No" class="w-full px-2.5 py-2 uppercase bg-slate-800 border border-slate-700 rounded-xl text-white">
-                <select id="reqOpRank" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
-                    <option value="සා/සෙ">සා/සෙ</option><option value="ලා/කෝ">ලා/කෝ</option><option value="කෝප්‍රල්">කෝප්‍රල්</option><option value="සැරයන්">සැරයන්</option>
-                </select>
+                <select id="reqOpRank" class="rank-select w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"></select>
                 <input type="text" id="reqOpName" required placeholder="Name" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
                 <input type="text" id="reqOpUnit" required placeholder="Unit" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
                 <input type="email" id="reqOpEmail" required placeholder="Gmail (example@gmail.com)" class="w-full px-2.5 py-2 bg-slate-800 border border-emerald-600/60 rounded-xl text-white">
@@ -411,7 +439,7 @@
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div><label class="text-slate-300 font-bold block mb-0.5">Reg No *</label><input type="text" id="tempRegNo" required oninput="this.value = this.value.toUpperCase()" class="w-full px-2.5 py-2 uppercase bg-slate-800 border border-slate-700 rounded-xl text-white"></div>
-                    <div><label class="text-slate-300 font-bold block mb-0.5">Rank *</label><select id="tempRank" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"><option value="සා/සෙ">සා/සෙ</option><option value="ලා/කෝ">ලා/කෝ</option><option value="කෝප්‍රල්">කෝප්‍රල්</option><option value="සැරයන්">සැරයන්</option></select></div>
+                    <div><label class="text-slate-300 font-bold block mb-0.5">Rank *</label><select id="tempRank" class="rank-select w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"></select></div>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div><label class="text-slate-300 font-bold block mb-0.5">Name *</label><input type="text" id="tempName" required class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"></div>
@@ -446,22 +474,22 @@
             <div id="adminUsersSection" class="space-y-2.5">
                 <form id="adminUserForm" onsubmit="saveAuthorizedUser(event)" class="bg-slate-800/60 p-3 rounded-xl space-y-2">
                     <div class="flex justify-between items-center">
-                        <span id="userFormHeading" class="font-extrabold text-amber-400">+ Operator</span>
+                        <span id="userFormHeading" class="font-extrabold text-amber-400">+ Operator (Auto Gmail Code)</span>
                         <button type="button" id="cancelEditUserBtn" onclick="resetAdminUserForm()" class="hidden text-slate-300 underline">Cancel</button>
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                         <input type="text" id="usrRegNo" required placeholder="Reg No" oninput="this.value = this.value.toUpperCase()" class="px-2.5 py-1.5 uppercase bg-slate-900 border border-slate-700 rounded-lg text-white">
-                        <select id="usrRank" class="px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white"><option value="සා/සෙ">සා/සෙ</option><option value="ලා/කෝ">ලා/කෝ</option><option value="කෝප්‍රල්">කෝප්‍රල්</option><option value="සැරයන්">සැරයන්</option></select>
+                        <select id="usrRank" class="rank-select px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white"></select>
                         <input type="text" id="usrName" required placeholder="Name" class="px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white">
                         <input type="text" id="usrUnit" required placeholder="Unit" class="px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white">
                         <input type="email" id="usrEmail" required placeholder="Gmail" class="px-2.5 py-1.5 bg-slate-900 border border-amber-500/60 rounded-lg text-amber-200">
                         <input type="tel" id="usrPhone" required placeholder="Phone" class="px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white">
-                        <input type="text" id="usrPin" required placeholder="PIN" class="px-2.5 py-1.5 font-mono bg-slate-900 border border-slate-700 rounded-lg text-emerald-400">
+                        <input type="text" id="usrCodePreview" readonly placeholder="Auto Gmail Code" class="px-2.5 py-1.5 font-mono bg-slate-950 border border-slate-800 rounded-lg text-emerald-400">
                         <select id="usrStatus" class="px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white"><option value="Active">Active</option><option value="Blocked">Blocked</option></select>
-                        <button type="submit" class="col-span-2 py-1.5 bg-amber-500 text-slate-950 font-extrabold rounded-lg">Save</button>
+                        <button type="submit" class="col-span-2 py-1.5 bg-amber-500 text-slate-950 font-extrabold rounded-lg">Create & Send Code</button>
                     </div>
                 </form>
-                <div id="adminUsersList" class="space-y-1.5 max-h-56 overflow-y-auto"></div>
+                <div id="adminUsersList" class="space-y-1.5 max-h-60 overflow-y-auto"></div>
             </div>
             <div id="adminSheetSection" class="hidden space-y-2">
                 <label class="block text-slate-300 font-bold">Google Sheet URL</label>
@@ -518,11 +546,12 @@
 
         const APPS_SCRIPT_OTP_URL = "https://script.google.com/macros/s/AKfycbw4tDpWpb4g4JFd-2ysVgUOKuAVEdjqDVhfo8qGSu7GpLgHxhDlfm_8KssaK1LpIQRlRg/exec";
         const ADMIN_EMAIL = "amilalasantha940703@gmail.com";
+        const RANKS = ["සා/සෙ", "ලා/කෝ", "කෝප්‍රල්", "සැරයන්", "මා/සැ", "බනි 2", "බනි 1"];
         const EDIT_WINDOW_MS = 60 * 60 * 1000;
         const CHAT_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
         const ONE_TIME_CODE_TTL_MS = 10 * 60 * 1000;
         const EMAIL_CHANGE_OTP_TTL_MS = 2 * 60 * 1000;
-        const SEEN_CHAT_STORAGE_KEY = "vp_seen_chat_ids_v3";
+        const SEEN_CHAT_STORAGE_KEY = "vp_seen_chat_ids_v4";
 
         const DEFAULT_HINTS = {
             loginRegNo: "S/680746",
@@ -536,6 +565,8 @@
             currentUser: null,
             pendingPinChangeUser: null,
             verifiedChangeEmailAuth: null,
+            editingOperatorRegNo: null,
+            chatAttachment: null,
             adminEmailVerified: false,
             generatedAdminOtp: null,
             otpExpiresAt: 0,
@@ -561,16 +592,25 @@
             lastVerifyData: { officeMatched: [], tempMatched: [], missingTempInLot: [], notFoundList: [] }
         };
 
+        function populateRankSelects() {
+            document.querySelectorAll('.rank-select').forEach(sel => {
+                sel.innerHTML = RANKS.map(r => `<option value="${r}">${r}</option>`).join('');
+            });
+        }
+
+        // Visual border highlight on every button click
+        document.addEventListener('pointerdown', (e) => {
+            const btn = e.target.closest('button, label.cursor-pointer');
+            if (!btn) return;
+            btn.classList.add('btn-click-highlight');
+            clearTimeout(btn._hlTimer);
+            btn._hlTimer = setTimeout(() => btn.classList.remove('btn-click-highlight'), 450);
+        }, true);
+
         const docKeyForReg = (regNo) => String(regNo || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '_');
         const isValidGmail = (email) => /^[a-z0-9._%+-]+@gmail\.com$/i.test(String(email || '').trim());
         const generateRandomCode = () => String(Math.floor(100000 + Math.random() * 900000));
-        const getTodayISO = () => {
-            const d = new Date();
-            const p = (n) => String(n).padStart(2, '0');
-            return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-        };
 
-        // Extracts dialable Sri Lanka / international phone number from raw sheet cells
         function extractPhoneHref(raw) {
             const s = String(raw || '').trim();
             if (!s || s === '-') return '';
@@ -598,10 +638,22 @@
         function saveSeenChatIds() {
             try { localStorage.setItem(SEEN_CHAT_STORAGE_KEY, JSON.stringify([...state.seenChatIds].slice(-300))); } catch (_) {}
         }
+
         function getVisibleChatMessages() {
-            if (state.currentUser?.role === 'ADMIN') return state.chatMessages;
-            return [];
+            if (!state.currentUser) return [];
+            if (state.currentUser.role === 'ADMIN') {
+                const f = (adminChatFilterInput?.value || '').trim().toLowerCase();
+                if (!f) return state.chatMessages;
+                return state.chatMessages.filter(m => {
+                    const sender = state.usersList.find(u => u.regNo?.toUpperCase() === (m.senderRegNo || '').toUpperCase());
+                    const hay = [m.senderRegNo, m.targetRegNo, m.body, m.title, m.newEmail, sender?.email, sender?.phone].join(' ').toLowerCase();
+                    return hay.includes(f);
+                });
+            }
+            const myReg = (state.currentUser.regNo || '').toUpperCase();
+            return state.chatMessages.filter(m => (m.senderRegNo || '').toUpperCase() === myReg || (m.targetRegNo || '').toUpperCase() === myReg);
         }
+
         function markVisibleChatsSeen() {
             getVisibleChatMessages().forEach(m => { if (m?.id) state.seenChatIds.add(m.id); });
             saveSeenChatIds(); renderChatBadgesOnly();
@@ -622,6 +674,7 @@
         window.triggerInstallPWA = async () => { if (state.deferredInstallPrompt) { await state.deferredInstallPrompt.prompt(); state.deferredInstallPrompt = null; } else showToast('Add to Home screen'); };
 
         async function initFirebase() {
+            populateRankSelects();
             loadSeenChatIds();
             const app = initializeApp(FIREBASE_CONFIG); db = getFirestore(app);
             try { await signInAnonymously(getAuth(app)); } catch (_) {}
@@ -672,7 +725,7 @@
                 if (state.chatModalOpen) markVisibleChatsSeen();
                 else {
                     const currUnread = getVisibleChatMessages().filter(m => !state.seenChatIds.has(m.id)).length;
-                    if (!initialChatSnap && currUnread > prevUnread && state.currentUser?.role === 'ADMIN') { playNotificationChime(); showAlertBanner('New Request', ''); if (document.hidden) updateAppIconBadge(currUnread); }
+                    if (!initialChatSnap && currUnread > prevUnread && state.currentUser) { playNotificationChime(); showAlertBanner('New Chat / Request', ''); if (document.hidden) updateAppIconBadge(currUnread); }
                     renderChatBadgesOnly();
                 }
                 initialChatSnap = false;
@@ -757,14 +810,17 @@
             roleBadgeHeader.textContent = u.role;
             adminNavBtn.classList.toggle('hidden', !isAdmin); officeConfigBtn.classList.toggle('hidden', !isAdmin); officeSetLinkPromptBtn.classList.toggle('hidden', !isAdmin);
             guestChatActions.classList.add('hidden'); operatorChatActions.classList.toggle('hidden', isAdmin);
-            chatModalTitle.textContent = isAdmin ? 'Admin Requests' : 'Request Desk';
-            chatModalSubtitle.textContent = isAdmin ? 'Pending requests' : 'History hidden';
+            directChatForm.classList.remove('hidden'); adminChatTargetRow.classList.toggle('hidden', !isAdmin); adminChatFilterBox.classList.toggle('hidden', !isAdmin);
+            deleteAllChatBtn.classList.remove('hidden');
+            chatModalTitle.textContent = isAdmin ? 'Admin Chat & Requests' : 'Operator Chat';
+            chatModalSubtitle.textContent = isAdmin ? 'Filter & direct chat' : 'Own chats & file share';
             updateAppIconBadge(0); renderTempVehicles(); renderOfficeVehicles(); renderChatMessages(); updateSummaryCounters(); startOfficeAutoRefresh(); lucide.createIcons();
         }
         window.handleLogout = () => {
-            stopOfficeAutoRefresh(); state.currentUser = null; state.verifiedChangeEmailAuth = null;
+            stopOfficeAutoRefresh(); state.currentUser = null; state.verifiedChangeEmailAuth = null; clearChatAttachment();
             mainAppShell.classList.add('hidden'); loginScreen.classList.remove('hidden');
             guestChatActions.classList.remove('hidden'); operatorChatActions.classList.add('hidden');
+            directChatForm.classList.add('hidden'); adminChatFilterBox.classList.add('hidden'); deleteAllChatBtn.classList.add('hidden');
             chatModalTitle.textContent = 'Request Desk'; chatModalSubtitle.textContent = 'History hidden outside Admin'; renderChatMessages();
         };
 
@@ -787,15 +843,66 @@
             pinDispatchModal.classList.remove('hidden');
         }
 
-        // CHAT & REQUESTS
+        // CHAT, FILE SHARE & DELETE SYNC
         window.openChatModal = () => {
             state.chatModalOpen = true;
             const isLoggedIn = Boolean(state.currentUser); const isAdmin = state.currentUser?.role === 'ADMIN';
             guestChatActions.classList.toggle('hidden', isLoggedIn);
             operatorChatActions.classList.toggle('hidden', !isLoggedIn || isAdmin);
-            markVisibleChatsSeen(); updateAppIconBadge(0); renderChatMessages(); chatModal.classList.remove('hidden');
+            directChatForm.classList.toggle('hidden', !isLoggedIn);
+            adminChatTargetRow.classList.toggle('hidden', !isAdmin);
+            adminChatFilterBox.classList.toggle('hidden', !isAdmin);
+            deleteAllChatBtn.classList.toggle('hidden', !isLoggedIn);
+            markVisibleChatsSeen(); updateAppIconBadge(0); renderChatMessages(); chatModal.classList.remove('hidden'); lucide.createIcons();
         };
         window.closeChatModal = () => { state.chatModalOpen = false; markVisibleChatsSeen(); chatModal.classList.add('hidden'); };
+
+        window.handleChatFileSelect = (e) => {
+            const file = e.target.files?.[0]; if (!file) return;
+            if (file.size > 700 * 1024) { showToast('Max file size 700KB.'); e.target.value = ''; return; }
+            const reader = new FileReader();
+            reader.onload = () => {
+                state.chatAttachment = { name: file.name, type: file.type || 'application/octet-stream', dataUrl: reader.result };
+                chatAttachmentName.textContent = file.name;
+                chatAttachmentPreview.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        };
+        window.clearChatAttachment = () => { state.chatAttachment = null; if (chatFileInput) chatFileInput.value = ''; chatAttachmentPreview.classList.add('hidden'); };
+
+        window.sendDirectChatMessage = async (e) => {
+            e.preventDefault();
+            if (!state.currentUser) return;
+            const text = directChatInput.value.trim();
+            if (!text && !state.chatAttachment) return;
+            const isAdmin = state.currentUser.role === 'ADMIN';
+            const targetReg = isAdmin ? (adminChatTargetRegNo.value.trim().toUpperCase() || 'ALL') : 'ADMIN';
+            const ref = await addDoc(collection(db, 'admin_operator_chat'), {
+                type: 'DIRECT_CHAT', status: 'ACTIVE',
+                senderRegNo: state.currentUser.regNo,
+                targetRegNo: targetReg,
+                title: isAdmin ? `ADMIN → ${targetReg}` : `${state.currentUser.regNo} → ADMIN`,
+                body: text || (state.chatAttachment ? `Shared: ${state.chatAttachment.name}` : ''),
+                attachment: state.chatAttachment || null,
+                createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now()
+            });
+            state.seenChatIds.add(ref.id); saveSeenChatIds();
+            directChatInput.value = ''; clearChatAttachment();
+        };
+
+        window.deleteChatMessage = async (msgId) => {
+            await deleteDoc(doc(db, 'admin_operator_chat', msgId));
+            showToast('Deleted.');
+        };
+        window.deleteAllVisibleChats = () => {
+            const list = getVisibleChatMessages();
+            if (!list.length) return showToast('No chats to delete.');
+            openConfirmModal('Delete All Chats', `Delete ${list.length} chat item(s) for both Operator & Admin?`, async (ok) => {
+                if (!ok) return;
+                await Promise.all(list.map(m => deleteDoc(doc(db, 'admin_operator_chat', m.id))));
+                showToast('All visible chats deleted.');
+            });
+        };
 
         window.sendResetPinRequest = async () => {
             const regNo = (state.currentUser?.regNo || guestReqRegNo.value || '').trim().toUpperCase();
@@ -803,7 +910,7 @@
             const existing = state.usersList.find(u => String(u.regNo || '').toUpperCase() === regNo);
             if (!existing || !isValidGmail(existing.email)) return showToast('Request submitted for review.');
             const ref = await addDoc(collection(db, 'admin_operator_chat'), {
-                type: 'RESET_PIN', status: 'PENDING', senderRegNo: regNo,
+                type: 'RESET_PIN', status: 'PENDING', senderRegNo: regNo, targetRegNo: 'ADMIN',
                 title: 'RESET MY PIN', body: `Reg No: ${regNo}`,
                 createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now()
             });
@@ -834,7 +941,7 @@
             state.verifiedChangeEmailAuth = rec;
             closeChangeEmailAuthModal();
             changeEmailForm.reset();
-            chgRegNo.value = rec.regNo; chgRank.value = rec.rank || 'සා/සෙ'; chgName.value = rec.name || ''; chgUnit.value = rec.unit || ''; chgPhone.value = rec.phone || '';
+            chgRegNo.value = rec.regNo; chgRank.value = RANKS.includes(rec.rank) ? rec.rank : RANKS[0]; chgName.value = rec.name || ''; chgUnit.value = rec.unit || ''; chgPhone.value = rec.phone || '';
             changeEmailModal.classList.remove('hidden');
         };
         window.closeChangeEmailModal = () => changeEmailModal.classList.add('hidden');
@@ -847,9 +954,8 @@
             if (!isValidGmail(newEmail)) return showToast('Enter valid @gmail.com.');
             const payload = { regNo: authRec.regNo, oldEmail, newEmail, rank: chgRank.value, name: chgName.value.trim(), unit: chgUnit.value.trim(), phone: chgPhone.value.trim() };
             const ref = await addDoc(collection(db, 'admin_operator_chat'), {
-                type: 'CHANGE_EMAIL', status: 'PENDING', senderRegNo: authRec.regNo, newEmail,
-                changeEmailData: payload,
-                title: `CHANGE GMAIL (${authRec.regNo})`,
+                type: 'CHANGE_EMAIL', status: 'PENDING', senderRegNo: authRec.regNo, targetRegNo: 'ADMIN', newEmail,
+                changeEmailData: payload, title: `CHANGE GMAIL (${authRec.regNo})`,
                 body: `${payload.rank} ${payload.name} | ${payload.unit} | ${payload.phone} | ${oldEmail} → ${newEmail}`,
                 createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now()
             });
@@ -873,7 +979,7 @@
             e.preventDefault();
             if (exitOpPinInput.value.trim() !== String(state.currentUser.pin)) return showToast('Invalid PIN.');
             const u = state.currentUser;
-            const ref = await addDoc(collection(db, 'admin_operator_chat'), { type: 'EXIT_OPERATOR', status: 'PENDING', senderRegNo: u.regNo, title: 'EXIT MY OPERATOR', body: `${u.regNo} exit requested.`, createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now() });
+            const ref = await addDoc(collection(db, 'admin_operator_chat'), { type: 'EXIT_OPERATOR', status: 'PENDING', senderRegNo: u.regNo, targetRegNo: 'ADMIN', title: 'EXIT MY OPERATOR', body: `${u.regNo} exit requested.`, createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now() });
             state.seenChatIds.add(ref.id); saveSeenChatIds(); closeExitOperatorModal();
         };
         window.adminProcessChatExitOperator = (msgId, targetRegNo) => openConfirmModal('Confirm EXIT', `${targetRegNo}?`, async (ok) => {
@@ -889,8 +995,11 @@
             e.preventDefault();
             const email = reqOpEmail.value.trim().toLowerCase();
             if (!isValidGmail(email)) return showToast('Valid @gmail.com required.');
-            const d = { regNo: reqOpRegNo.value.trim().toUpperCase(), rank: reqOpRank.value, name: reqOpName.value.trim(), unit: reqOpUnit.value.trim(), email, phone: reqOpPhone.value.trim() };
-            const ref = await addDoc(collection(db, 'admin_operator_chat'), { type: 'NEW_OPERATOR', status: 'PENDING', senderRegNo: d.regNo, newOpData: d, title: `NEW OPERATOR (${d.regNo})`, body: `${d.regNo} | ${d.rank} ${d.name} | ${d.email} | ${d.phone}`, createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now() });
+            const regNo = reqOpRegNo.value.trim().toUpperCase();
+            const dupEmail = state.usersList.find(u => (u.email || '').toLowerCase() === email && (u.regNo || '').toUpperCase() !== regNo);
+            if (dupEmail) return showToast('This Gmail is already registered to another operator.');
+            const d = { regNo, rank: reqOpRank.value, name: reqOpName.value.trim(), unit: reqOpUnit.value.trim(), email, phone: reqOpPhone.value.trim() };
+            const ref = await addDoc(collection(db, 'admin_operator_chat'), { type: 'NEW_OPERATOR', status: 'PENDING', senderRegNo: d.regNo, targetRegNo: 'ADMIN', newOpData: d, title: `NEW OPERATOR (${d.regNo})`, body: `${d.regNo} | ${d.rank} ${d.name} | ${d.email} | ${d.phone}`, createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now() });
             state.seenChatIds.add(ref.id); saveSeenChatIds(); closeNewOperatorRequestModal(); showToast('Request sent.');
         };
 
@@ -904,8 +1013,10 @@
         window.closeAdminReviewNewOpModal = () => adminReviewNewOpModal.classList.add('hidden');
         window.approveNewOperatorRequest = async () => {
             const m = state.chatMessages.find(x => x.id === state.reviewingChatMsgId); const d = m?.newOpData; if (!d) return;
+            const dupEmail = state.usersList.find(u => (u.email || '').toLowerCase() === d.email.toLowerCase() && (u.regNo || '').toUpperCase() !== d.regNo.toUpperCase());
+            if (dupEmail) return showToast(`Gmail already used by ${dupEmail.regNo}.`);
             const code = generateRandomCode();
-            const payload = { ...d, pin: code, oneTimeCode: code, oneTimeCodeUsed: false, oneTimeCodeExpiresAt: Date.now() + ONE_TIME_CODE_TTL_MS, role: 'OPERATOR', status: 'Active', mustChangePin: true };
+            const payload = { ...d, pin: code, oneTimeCode: code, oneTimeCodeSentAtMs: Date.now(), oneTimeCodeUsed: false, oneTimeCodeExpiresAt: Date.now() + ONE_TIME_CODE_TTL_MS, role: 'OPERATOR', status: 'Active', mustChangePin: true };
             await setDoc(doc(db, 'authorized_users', docKeyForReg(d.regNo)), payload);
             await updateDoc(doc(db, 'admin_operator_chat', m.id), { status: 'COMPLETED', adminReply: '10-min OTP dispatched.' });
             closeAdminReviewNewOpModal(); await deliverOneTimeCodeToGmail(payload, code, 'New Operator Access', 10, 'send_one_time_code_gmail');
@@ -918,23 +1029,36 @@
 
         function renderChatMessages() {
             renderChatBadgesOnly();
-            if (state.currentUser?.role !== 'ADMIN') {
+            if (!state.currentUser) {
                 chatMessagesContainer.innerHTML = '<div class="text-center text-slate-400 py-4">Select an action below.</div>';
                 return;
             }
             const list = getVisibleChatMessages();
             chatMessagesContainer.innerHTML = list.map(m => {
                 const isNew = !state.seenChatIds.has(m.id);
+                const att = m.attachment;
+                const attHtml = att?.dataUrl
+                    ? (String(att.type || '').startsWith('image/')
+                        ? `<a href="${att.dataUrl}" download="${escapeHtml(att.name || 'image')}" class="block mt-1"><img src="${att.dataUrl}" alt="${escapeHtml(att.name || 'photo')}" class="max-h-40 rounded-lg border border-slate-700"></a>`
+                        : `<a href="${att.dataUrl}" download="${escapeHtml(att.name || 'file')}" class="inline-flex items-center gap-1 mt-1 px-2 py-1 rounded bg-slate-800 text-blue-300 underline">📎 ${escapeHtml(att.name || 'File')}</a>`)
+                    : '';
                 return `<div class="border ${isNew ? 'border-red-500/70' : 'border-slate-800'} bg-slate-950 rounded-xl p-2.5 space-y-1">
-                    <div class="flex justify-between items-center"><span class="font-extrabold text-amber-400">${escapeHtml(m.title)} ${isNew ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-red-600 text-white text-[9px]">NEW</span>' : ''}</span><span class="text-slate-500">${escapeHtml(m.createdAtStr || '')}</span></div>
+                    <div class="flex justify-between items-center gap-2">
+                        <span class="font-extrabold text-amber-400 truncate">${escapeHtml(m.title)} ${isNew ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-red-600 text-white text-[9px]">NEW</span>' : ''}</span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="text-slate-500">${escapeHtml(m.createdAtStr || '')}</span>
+                            <button type="button" onclick="deleteChatMessage('${m.id}')" class="px-1.5 py-0.5 rounded bg-red-950 text-red-300 font-bold">Del</button>
+                        </div>
+                    </div>
                     <p>${escapeHtml(m.body)}</p>
+                    ${attHtml}
                     ${m.adminReply ? `<div class="text-emerald-300 font-bold">Admin: ${escapeHtml(m.adminReply)}</div>` : ''}
-                    ${m.status === 'PENDING' && m.type === 'RESET_PIN' ? `<button onclick="adminProcessChatResetPin('${m.id}','${escapeHtml(m.senderRegNo)}')" class="mt-1 w-full py-1.5 bg-amber-500 text-slate-950 font-extrabold rounded-lg">Send 10-Min Code</button>` : ''}
-                    ${m.status === 'PENDING' && m.type === 'CHANGE_EMAIL' ? `<button onclick="adminProcessChangeEmail('${m.id}')" class="mt-1 w-full py-1.5 bg-blue-600 text-white font-extrabold rounded-lg">Change Email (2-Min Code)</button>` : ''}
-                    ${m.status === 'PENDING' && m.type === 'EXIT_OPERATOR' ? `<button onclick="adminProcessChatExitOperator('${m.id}','${escapeHtml(m.senderRegNo)}')" class="mt-1 w-full py-1.5 bg-red-600 text-white font-extrabold rounded-lg">Confirm EXIT</button>` : ''}
-                    ${m.status === 'PENDING' && m.type === 'NEW_OPERATOR' ? `<button onclick="openAdminReviewNewOp('${m.id}')" class="mt-1 w-full py-1.5 bg-emerald-600 text-white font-extrabold rounded-lg">Review</button>` : ''}
+                    ${state.currentUser.role === 'ADMIN' && m.status === 'PENDING' && m.type === 'RESET_PIN' ? `<button onclick="adminProcessChatResetPin('${m.id}','${escapeHtml(m.senderRegNo)}')" class="mt-1 w-full py-1.5 bg-amber-500 text-slate-950 font-extrabold rounded-lg">Send 10-Min Code</button>` : ''}
+                    ${state.currentUser.role === 'ADMIN' && m.status === 'PENDING' && m.type === 'CHANGE_EMAIL' ? `<button onclick="adminProcessChangeEmail('${m.id}')" class="mt-1 w-full py-1.5 bg-blue-600 text-white font-extrabold rounded-lg">Change Email (2-Min Code)</button>` : ''}
+                    ${state.currentUser.role === 'ADMIN' && m.status === 'PENDING' && m.type === 'EXIT_OPERATOR' ? `<button onclick="adminProcessChatExitOperator('${m.id}','${escapeHtml(m.senderRegNo)}')" class="mt-1 w-full py-1.5 bg-red-600 text-white font-extrabold rounded-lg">Confirm EXIT</button>` : ''}
+                    ${state.currentUser.role === 'ADMIN' && m.status === 'PENDING' && m.type === 'NEW_OPERATOR' ? `<button onclick="openAdminReviewNewOp('${m.id}')" class="mt-1 w-full py-1.5 bg-emerald-600 text-white font-extrabold rounded-lg">Review</button>` : ''}
                 </div>`;
-            }).join('') || '<div class="text-center text-slate-500 py-6">No requests</div>';
+            }).join('') || '<div class="text-center text-slate-500 py-6">No chats</div>';
         }
 
         // TABS & COUNTERS
@@ -951,17 +1075,16 @@
             if (tab === 'verify') runVehicleVerification();
         };
         function updateSummaryCounters() {
-            const today = getTodayISO();
             statPermanentCount.textContent = state.officeVehicles.length;
             statTempTotalCount.textContent = state.tempVehicles.length;
-            statTempTodayCount.textContent = state.tempVehicles.filter(v => v.entryDateISO === today).length;
             tempTabBadge.textContent = state.tempVehicles.length;
         }
 
-        // TEMP VEHICLES
+        // TEMP VEHICLES (duplicate vehicle blocked)
+        const norm = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
         window.openAddTempModal = (editId = null) => {
             addTempForm.reset(); editingTempDocId.value = ''; tempModalHeading.textContent = 'Temporary Vehicle';
-            if (editId) { const v = state.tempVehicles.find(x => x.id === editId); if (v) { editingTempDocId.value = v.id; tempModalHeading.textContent = `✎ ${v.vehicleNo}`; tempVehicleNo.value = v.vehicleNo || ''; tempVehicleType.value = v.vehicleType || 'Car'; tempRegNo.value = v.regNo || ''; tempRank.value = v.rank || 'සා/සෙ'; tempName.value = v.name || ''; tempUnit.value = v.unit || ''; tempDutyStation.value = v.dutyStation || ''; tempPhone.value = v.phone || ''; tempApprovingOfficer.value = v.approvingOfficer || ''; } }
+            if (editId) { const v = state.tempVehicles.find(x => x.id === editId); if (v) { editingTempDocId.value = v.id; tempModalHeading.textContent = `✎ ${v.vehicleNo}`; tempVehicleNo.value = v.vehicleNo || ''; tempVehicleType.value = v.vehicleType || 'Car'; tempRegNo.value = v.regNo || ''; tempRank.value = RANKS.includes(v.rank) ? v.rank : RANKS[0]; tempName.value = v.name || ''; tempUnit.value = v.unit || ''; tempDutyStation.value = v.dutyStation || ''; tempPhone.value = v.phone || ''; tempApprovingOfficer.value = v.approvingOfficer || ''; } }
             const u = state.currentUser; lockedUpdatedByInput.value = `${u.regNo} | ${u.rank} ${u.name}`;
             const tick = () => { lockedTimestampInput.value = formatLiveDateTime(new Date()); };
             tick(); clearInterval(state.timestampInterval); state.timestampInterval = setInterval(tick, 1000); addTempModal.classList.remove('hidden');
@@ -969,24 +1092,20 @@
         window.closeAddTempModal = () => { clearInterval(state.timestampInterval); addTempModal.classList.add('hidden'); };
         window.submitTempVehicle = async (e) => {
             e.preventDefault();
-            const payload = { vehicleNo: tempVehicleNo.value.trim().toUpperCase(), vehicleType: tempVehicleType.value, regNo: tempRegNo.value.trim().toUpperCase(), rank: tempRank.value, name: tempName.value.trim(), unit: tempUnit.value.trim(), dutyStation: tempDutyStation.value.trim(), phone: tempPhone.value.trim(), approvingOfficer: tempApprovingOfficer.value.trim() };
-            const now = new Date(); const u = state.currentUser; const editId = editingTempDocId.value;
+            const vNo = tempVehicleNo.value.trim().toUpperCase();
+            const editId = editingTempDocId.value;
+            const dupTemp = state.tempVehicles.find(v => v.id !== editId && norm(v.vehicleNo) === norm(vNo));
+            if (dupTemp) return showToast(`Vehicle ${vNo} is already in Temporary Vehicle.`);
+            const dupApproved = state.officeVehicles.find(v => norm(v.vehicleNo) === norm(vNo));
+            if (dupApproved) return showToast(`Vehicle ${vNo} is already in Approved Vehicle.`);
+
+            const payload = { vehicleNo: vNo, vehicleType: tempVehicleType.value, regNo: tempRegNo.value.trim().toUpperCase(), rank: tempRank.value, name: tempName.value.trim(), unit: tempUnit.value.trim(), dutyStation: tempDutyStation.value.trim(), phone: tempPhone.value.trim(), approvingOfficer: tempApprovingOfficer.value.trim() };
+            const now = new Date(); const u = state.currentUser;
             if (editId) await updateDoc(doc(db, 'temp_vehicles', editId), { ...payload, updatedByRegNo: u.regNo, updatedByFull: `${u.regNo} - ${u.rank} ${u.name}` });
-            else await addDoc(collection(db, 'temp_vehicles'), { ...payload, entryDateTime: formatLiveDateTime(now), entryDateISO: getTodayISO(), createdAtMs: now.getTime(), updatedByRegNo: u.regNo, updatedByFull: `${u.regNo} - ${u.rank} ${u.name}` });
+            else await addDoc(collection(db, 'temp_vehicles'), { ...payload, entryDateTime: formatLiveDateTime(now), entryDateISO: now.toISOString().split('T')[0], createdAtMs: now.getTime(), updatedByRegNo: u.regNo, updatedByFull: `${u.regNo} - ${u.rank} ${u.name}` });
             closeAddTempModal(); showToast('Saved.');
         };
         window.deleteTempVehicle = (docId, vehicleNo) => openConfirmModal('Remove', `${vehicleNo}?`, async (ok) => { if (ok) { await deleteDoc(doc(db, 'temp_vehicles', docId)); showToast('Removed.'); } });
-        window.deleteTodayTemporaryVehicles = () => {
-            const today = getTodayISO();
-            const todayList = state.tempVehicles.filter(v => v.entryDateISO === today);
-            if (!todayList.length) return showToast('No temporary vehicles today.');
-            openConfirmModal('Remove Today Temporary', `Remove ${todayList.length} vehicle(s) added today (${today})?`, async (ok) => {
-                if (!ok) return;
-                await Promise.all(todayList.map(v => deleteDoc(doc(db, 'temp_vehicles', v.id))));
-                showToast(`Removed ${todayList.length} today temporary vehicle(s).`);
-                if (state.activeTab === 'verify') runVehicleVerification();
-            });
-        };
         window.renderTempVehicles = () => {
             const q = tempSearchInput.value.trim().toLowerCase(); const df = tempDateFilter.value;
             const list = state.tempVehicles.filter(v => (!df || v.entryDateISO === df) && (!q || [v.vehicleNo, v.regNo, v.name, v.unit, v.dutyStation, v.phone].some(x => (x || '').toLowerCase().includes(q))));
@@ -1062,16 +1181,10 @@
         function stopOfficeAutoRefresh() { if (state.officeTimer) clearInterval(state.officeTimer); }
 
         // VERIFY & DOWNLOAD
-        const norm = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-        function getAddedVehicleSet() {
-            const tokens = verifyNumbersInput.value.split(/[\n,]+/).map(s => norm(s)).filter(Boolean);
-            return new Set(tokens);
-        }
+        function getAddedVehicleSet() { return new Set(verifyNumbersInput.value.split(/[\n,]+/).map(s => norm(s)).filter(Boolean)); }
         window.handleVehicleSuggest = (val) => {
             const q = norm(val); if (!q) return suggestDropdown.classList.add('hidden');
-            const added = getAddedVehicleSet();
-            const seen = new Set();
-            const matches = [];
+            const added = getAddedVehicleSet(); const seen = new Set(); const matches = [];
             state.officeVehicles.forEach(v => { const k = norm(v.vehicleNo); if (!added.has(k) && !seen.has(k) && k.includes(q)) { seen.add(k); matches.push({ plate: v.vehicleNo, type: v.vehicleType, src: 'Approved' }); } });
             state.tempVehicles.forEach(v => { const k = norm(v.vehicleNo); if (!added.has(k) && !seen.has(k) && k.includes(q)) { seen.add(k); matches.push({ plate: v.vehicleNo, type: v.vehicleType, src: 'Temporary' }); } });
             suggestDropdown.innerHTML = matches.slice(0, 10).map(m => `<button type="button" onclick="selectSuggestedVehicle('${escapeHtml(m.plate)}')" class="w-full px-3 py-2 text-left hover:bg-slate-800 flex justify-between"><span><b class="font-mono text-white">${escapeHtml(m.plate)}</b> (${escapeHtml(m.type)})</span><span class="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 font-bold">${m.src}</span></button>`).join('') || '<div class="px-3 py-2 text-slate-400">No match</div>';
@@ -1080,9 +1193,7 @@
         window.selectSuggestedVehicle = (plate) => {
             const arr = verifyNumbersInput.value.split(/[\n,]+/).map(s => s.trim().toUpperCase()).filter(Boolean);
             if (!arr.some(x => norm(x) === norm(plate))) arr.push(plate);
-            verifyNumbersInput.value = arr.join('\n');
-            suggestDropdown.classList.add('hidden');
-            runVehicleVerification();
+            verifyNumbersInput.value = arr.join('\n'); suggestDropdown.classList.add('hidden'); runVehicleVerification();
             if (quickSuggestInput.value.trim()) handleVehicleSuggest(quickSuggestInput.value);
         };
         window.clearVerifyInput = () => { verifyNumbersInput.value = ''; quickSuggestInput.value = ''; suggestDropdown.classList.add('hidden'); runVehicleVerification(); };
@@ -1098,7 +1209,7 @@
             verifyResultsPreview.innerHTML = `
                 ${officeMatched.length ? `<div class="bg-slate-900 border border-blue-800/60 rounded-2xl p-3 space-y-1.5"><h3 class="font-bold text-blue-400">Approved Vehicle (${officeMatched.length})</h3>${officeMatched.map(v => `<div class="bg-slate-950 p-2 rounded-xl flex justify-between items-center gap-2"><b class="font-mono">${escapeHtml(v.vehicleNo)}</b><span class="text-right inline-flex items-center gap-1.5 flex-wrap justify-end">${escapeHtml(v.regNo)} | ${escapeHtml(v.rank)} | ${escapeHtml(v.name)} | ${escapeHtml(v.unit)} | ${escapeHtml(v.dutyStation)} | ${renderPhoneCallHtml(v.phone)}</span></div>`).join('')}</div>` : ''}
                 ${tempMatched.length ? `<div class="bg-slate-900 border border-emerald-800/60 rounded-2xl p-3 space-y-1.5"><h3 class="font-bold text-emerald-400">Temporary Vehicle (${tempMatched.length})</h3>${tempMatched.map(v => `<div class="bg-slate-950 p-2 rounded-xl flex justify-between items-center gap-2"><b class="font-mono">${escapeHtml(v.vehicleNo)}</b><span class="text-right inline-flex items-center gap-1.5 flex-wrap justify-end">${escapeHtml(v.regNo)} | ${escapeHtml(v.rank)} | ${escapeHtml(v.name)} | ${escapeHtml(v.unit)} | ${escapeHtml(v.dutyStation || '-')} | ${renderPhoneCallHtml(v.phone)}</span></div>`).join('')}</div>` : ''}
-                ${tokens.length ? `<div class="bg-amber-950/40 border border-amber-600/60 rounded-2xl p-3 space-y-2"><div class="flex items-center justify-between gap-2"><h3 class="font-bold text-amber-300">There are no such vehicles at the stop. (${missingTempInLot.length})</h3><button onclick="deleteTodayTemporaryVehicles()" class="px-2 py-1 bg-amber-600 text-slate-950 rounded-lg font-bold">Clear Today</button></div>${missingTempInLot.length ? `<div class="flex justify-end"><button onclick="removeAllMissingTempVehicles()" class="px-2 py-1 bg-red-600 text-white rounded-lg font-bold">Remove All</button></div>${missingTempInLot.map(v => `<div class="bg-slate-950 p-2 rounded-xl flex justify-between"><b class="font-mono">${escapeHtml(v.vehicleNo)}</b><button onclick="deleteTempVehicle('${v.id}','${escapeHtml(v.vehicleNo)}')" class="px-2 py-1 bg-red-900 rounded-lg font-bold">Remove</button></div>`).join('')}` : ''}</div>` : ''}
+                ${tokens.length ? `<div class="bg-amber-950/40 border border-amber-600/60 rounded-2xl p-3 space-y-2"><h3 class="font-bold text-amber-300">There are no such vehicles at the stop. (${missingTempInLot.length})</h3>${missingTempInLot.length ? `<div class="flex justify-end"><button onclick="removeAllMissingTempVehicles()" class="px-2 py-1 bg-red-600 text-white rounded-lg font-bold">Remove All</button></div>${missingTempInLot.map(v => `<div class="bg-slate-950 p-2 rounded-xl flex justify-between"><b class="font-mono">${escapeHtml(v.vehicleNo)}</b><button onclick="deleteTempVehicle('${v.id}','${escapeHtml(v.vehicleNo)}')" class="px-2 py-1 bg-red-900 rounded-lg font-bold">Remove</button></div>`).join('')}` : ''}</div>` : ''}
                 ${notFoundList.length ? `<div class="bg-red-950/50 border border-red-700 rounded-2xl p-3"><h3 class="font-bold text-red-300">Not Found (${notFoundList.length})</h3><div class="flex flex-wrap gap-1.5 mt-1">${notFoundList.map(n => `<span class="px-2 py-1 bg-red-900 rounded-lg font-mono font-bold">${escapeHtml(n)}</span>`).join('')}</div></div>` : ''}
             `;
             lucide.createIcons();
@@ -1110,32 +1221,78 @@
         window.downloadAllTemporaryVehicles = () => { renderPrintTables('වාහන විස්තර වාර්තාව — Temporary Vehicle', [], state.tempVehicles, []); setTimeout(() => window.print(), 200); };
         function renderPrintTables(title, approvedList, tempList, unknownList) {
             const headers = state.officeHeaders.length ? state.officeHeaders : ['Vehicle No', 'Type', 'Reg No', 'Rank', 'Name', 'Unit', 'Duty Station', 'Phone'];
-            printReportRoot.innerHTML = `
-                <h1 style="font-size:13pt;font-weight:800;margin-bottom:4px;">${escapeHtml(title)}</h1>
-                <p style="font-size:8pt;margin-bottom:8px;">${escapeHtml(formatLiveDateTime(new Date()))}</p>
-                ${approvedList.length ? `<h2 style="font-size:10pt;font-weight:800;margin:6px 0;">Approved Vehicle (${approvedList.length})</h2><table><thead><tr><th>#</th>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${approvedList.map((v, i) => { const fm = Object.fromEntries((v.fields || []).map(f => [f.label, f.value])); return `<tr><td>${i + 1}</td>${headers.map(h => `<td>${escapeHtml(fm[h] || '-')}</td>`).join('')}</tr>`; }).join('')}</tbody></table>` : ''}
-                ${tempList.length ? `<h2 style="font-size:10pt;font-weight:800;margin:10px 0 6px;">Temporary Vehicle (${tempList.length})</h2><table><thead><tr><th>#</th><th>Vehicle No</th><th>Type</th><th>Reg No</th><th>Rank</th><th>Name</th><th>Unit</th><th>Duty Station</th><th>Phone</th><th>Officer</th></tr></thead><tbody>${tempList.map((v, i) => `<tr><td>${i + 1}</td><td><b>${escapeHtml(v.vehicleNo)}</b></td><td>${escapeHtml(v.vehicleType)}</td><td>${escapeHtml(v.regNo)}</td><td>${escapeHtml(v.rank)}</td><td>${escapeHtml(v.name)}</td><td>${escapeHtml(v.unit)}</td><td>${escapeHtml(v.dutyStation || '-')}</td><td>${escapeHtml(v.phone)}</td><td>${escapeHtml(v.approvingOfficer)}</td></tr>`).join('')}</tbody></table>` : ''}
-                ${unknownList.length ? `<h2 style="font-size:10pt;font-weight:800;margin:10px 0 6px;">Not Found (${unknownList.length})</h2><table><thead><tr><th>#</th><th>Vehicle No</th></tr></thead><tbody>${unknownList.map((n, i) => `<tr><td>${i + 1}</td><td><b>${escapeHtml(n)}</b></td></tr>`).join('')}</tbody></table>` : ''}
-            `;
+            printReportRoot.innerHTML = `<h1 style="font-size:13pt;font-weight:800;margin-bottom:4px;">${escapeHtml(title)}</h1><p style="font-size:8pt;margin-bottom:8px;">${escapeHtml(formatLiveDateTime(new Date()))}</p>${approvedList.length ? `<h2 style="font-size:10pt;font-weight:800;margin:6px 0;">Approved Vehicle (${approvedList.length})</h2><table><thead><tr><th>#</th>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${approvedList.map((v, i) => { const fm = Object.fromEntries((v.fields || []).map(f => [f.label, f.value])); return `<tr><td>${i + 1}</td>${headers.map(h => `<td>${escapeHtml(fm[h] || '-')}</td>`).join('')}</tr>`; }).join('')}</tbody></table>` : ''}${tempList.length ? `<h2 style="font-size:10pt;font-weight:800;margin:10px 0 6px;">Temporary Vehicle (${tempList.length})</h2><table><thead><tr><th>#</th><th>Vehicle No</th><th>Type</th><th>Reg No</th><th>Rank</th><th>Name</th><th>Unit</th><th>Duty Station</th><th>Phone</th><th>Officer</th></tr></thead><tbody>${tempList.map((v, i) => `<tr><td>${i + 1}</td><td><b>${escapeHtml(v.vehicleNo)}</b></td><td>${escapeHtml(v.vehicleType)}</td><td>${escapeHtml(v.regNo)}</td><td>${escapeHtml(v.rank)}</td><td>${escapeHtml(v.name)}</td><td>${escapeHtml(v.unit)}</td><td>${escapeHtml(v.dutyStation || '-')}</td><td>${escapeHtml(v.phone)}</td><td>${escapeHtml(v.approvingOfficer)}</td></tr>`).join('')}</tbody></table>` : ''}${unknownList.length ? `<h2 style="font-size:10pt;font-weight:800;margin:10px 0 6px;">Not Found (${unknownList.length})</h2><table><thead><tr><th>#</th><th>Vehicle No</th></tr></thead><tbody>${unknownList.map((n, i) => `<tr><td>${i + 1}</td><td><b>${escapeHtml(n)}</b></td></tr>`).join('')}</tbody></table>` : ''}`;
         }
 
-        // ADMIN
+        // ADMIN OPERATORS (Auto Code + Duplicate Gmail Check + Resend on Expiry)
         window.openAdminModal = (sub = 'users') => { switchAdminSubTab(sub); renderAdminUsersList(); renderAdminHintsEditor(); adminSheetUrlInput.value = state.officeSheetUrl; adminGatewayUrlInput.value = state.gatewayWebhookUrl; adminModal.classList.remove('hidden'); };
         window.closeAdminModal = () => { resetAdminUserForm(); adminModal.classList.add('hidden'); };
         window.switchAdminSubTab = (tab) => { ['users', 'sheet', 'hints'].forEach(k => document.getElementById(`admin${k[0].toUpperCase()+k.slice(1)}Section`).classList.toggle('hidden', k !== tab)); };
-        window.editAdminOperator = (regNo) => { const u = state.usersList.find(x => x.regNo === regNo); if (!u) return; userFormHeading.textContent = `✎ ${u.regNo}`; cancelEditUserBtn.classList.remove('hidden'); usrRegNo.value = u.regNo; usrRank.value = u.rank; usrName.value = u.name; usrUnit.value = u.unit; usrEmail.value = u.email || ''; usrPhone.value = u.phone || ''; usrPin.value = u.pin; usrStatus.value = u.status; };
-        window.resetAdminUserForm = () => { adminUserForm.reset(); userFormHeading.textContent = '+ Operator'; cancelEditUserBtn.classList.add('hidden'); };
+        window.editAdminOperator = (regNo) => {
+            const u = state.usersList.find(x => x.regNo === regNo); if (!u) return;
+            state.editingOperatorRegNo = u.regNo;
+            userFormHeading.textContent = `✎ ${u.regNo}`; cancelEditUserBtn.classList.remove('hidden');
+            usrRegNo.value = u.regNo; usrRank.value = RANKS.includes(u.rank) ? u.rank : RANKS[0]; usrName.value = u.name; usrUnit.value = u.unit; usrEmail.value = u.email || ''; usrPhone.value = u.phone || ''; usrStatus.value = u.status;
+            usrCodePreview.value = u.oneTimeCode || (u.oneTimeCodeUsed ? 'USED' : 'PIN SET');
+        };
+        window.resetAdminUserForm = () => { state.editingOperatorRegNo = null; adminUserForm.reset(); userFormHeading.textContent = '+ Operator (Auto Gmail Code)'; cancelEditUserBtn.classList.add('hidden'); };
         window.saveAuthorizedUser = async (e) => {
-            e.preventDefault(); const email = usrEmail.value.trim().toLowerCase(); if (!isValidGmail(email)) return showToast('Valid @gmail.com required.');
+            e.preventDefault();
+            const email = usrEmail.value.trim().toLowerCase();
+            if (!isValidGmail(email)) return showToast('Valid @gmail.com required.');
             const regNo = usrRegNo.value.trim().toUpperCase();
-            await setDoc(doc(db, 'authorized_users', docKeyForReg(regNo)), { regNo, rank: usrRank.value, name: usrName.value.trim(), unit: usrUnit.value.trim(), email, phone: usrPhone.value.trim(), pin: usrPin.value.trim(), role: 'OPERATOR', status: usrStatus.value, mustChangePin: false, oneTimeCode: null, oneTimeCodeUsed: true, oneTimeCodeExpiresAt: 0, pendingNewEmail: null, pendingEmailCode: null, pendingEmailCodeUsed: true, pendingEmailCodeExpiresAt: 0 }, { merge: true });
-            showToast('Saved.'); resetAdminUserForm();
+            const dupEmail = state.usersList.find(u => (u.email || '').toLowerCase() === email && (u.regNo || '').toUpperCase() !== regNo);
+            if (dupEmail) return showToast(`Duplicate Gmail: already used by ${dupEmail.regNo}.`);
+
+            const isEdit = Boolean(state.editingOperatorRegNo);
+            const existing = state.usersList.find(u => (u.regNo || '').toUpperCase() === regNo);
+            const code = isEdit && existing?.oneTimeCode ? existing.oneTimeCode : generateRandomCode();
+            const payload = {
+                regNo, rank: usrRank.value, name: usrName.value.trim(), unit: usrUnit.value.trim(), email, phone: usrPhone.value.trim(),
+                role: 'OPERATOR', status: usrStatus.value,
+                ...(isEdit ? {} : {
+                    pin: code, oneTimeCode: code, oneTimeCodeSentAtMs: Date.now(), oneTimeCodeUsed: false,
+                    oneTimeCodeExpiresAt: Date.now() + ONE_TIME_CODE_TTL_MS, mustChangePin: true,
+                    pendingNewEmail: null, pendingEmailCode: null, pendingEmailCodeUsed: true, pendingEmailCodeExpiresAt: 0
+                })
+            };
+            await setDoc(doc(db, 'authorized_users', docKeyForReg(regNo)), payload, { merge: true });
+            usrCodePreview.value = code;
+            showToast(isEdit ? 'Updated.' : 'Created & code sent.');
+            if (!isEdit) await deliverOneTimeCodeToGmail({ regNo, email, phone: payload.phone }, code, 'Operator Access Code', 10, 'send_one_time_code_gmail');
+            resetAdminUserForm();
+        };
+        window.resendOperatorCode = async (regNo) => {
+            const u = state.usersList.find(x => (x.regNo || '').toUpperCase() === regNo.toUpperCase());
+            if (!u || !isValidGmail(u.email)) return showToast('Valid Gmail missing.');
+            const code = generateRandomCode();
+            await updateDoc(doc(db, 'authorized_users', u.id || docKeyForReg(u.regNo)), {
+                pin: code, oneTimeCode: code, oneTimeCodeSentAtMs: Date.now(), oneTimeCodeUsed: false,
+                oneTimeCodeExpiresAt: Date.now() + ONE_TIME_CODE_TTL_MS, mustChangePin: true
+            });
+            await deliverOneTimeCodeToGmail(u, code, 'New 10-Min Access Code', 10, 'send_one_time_code_gmail');
         };
         window.deleteAdminOperator = (docId, regNo) => openConfirmModal('Remove', `${regNo}?`, async (ok) => { if (ok) { await deleteDoc(doc(db, 'authorized_users', docId)); showToast('Removed.'); } });
+
         function renderAdminUsersList() {
+            const now = Date.now();
             adminUsersList.innerHTML = state.usersList.map(u => {
                 const tel = extractPhoneHref(u.phone);
-                return `<div class="bg-slate-950 border border-slate-800 p-2 rounded-xl flex justify-between items-center gap-2"><div class="min-w-0"><b>${escapeHtml(u.regNo)}</b> • ${escapeHtml(u.rank)} ${escapeHtml(u.name)} <span class="text-amber-300">(${escapeHtml(u.email || '-')})</span> ${tel ? `<a href="tel:${tel}" class="text-emerald-400 underline">${escapeHtml(u.phone || '')}</a>` : ''}</div><div class="flex gap-1 shrink-0"><button onclick="editAdminOperator('${escapeHtml(u.regNo)}')" class="px-2 py-1 bg-blue-900 text-blue-200 rounded-lg font-bold">Edit</button><button onclick="deleteAdminOperator('${escapeHtml(u.id || docKeyForReg(u.regNo))}','${escapeHtml(u.regNo)}')" class="px-2 py-1 bg-red-950 text-red-300 rounded-lg font-bold">Del</button></div></div>`;
+                const code = u.oneTimeCode || '';
+                const expired = !code || u.oneTimeCodeUsed || (u.oneTimeCodeExpiresAt && now > Number(u.oneTimeCodeExpiresAt));
+                return `<div class="bg-slate-950 border border-slate-800 p-2 rounded-xl space-y-1">
+                    <div class="flex justify-between items-center gap-2">
+                        <div class="min-w-0"><b>${escapeHtml(u.regNo)}</b> • ${escapeHtml(u.rank)} ${escapeHtml(u.name)} <span class="text-amber-300">(${escapeHtml(u.email || '-')})</span> ${tel ? `<a href="tel:${tel}" class="text-emerald-400 underline">${escapeHtml(u.phone || '')}</a>` : ''}</div>
+                        <div class="flex gap-1 shrink-0">
+                            <button onclick="editAdminOperator('${escapeHtml(u.regNo)}')" class="px-2 py-1 bg-blue-900 text-blue-200 rounded-lg font-bold">Edit</button>
+                            <button onclick="deleteAdminOperator('${escapeHtml(u.id || docKeyForReg(u.regNo))}','${escapeHtml(u.regNo)}')" class="px-2 py-1 bg-red-950 text-red-300 rounded-lg font-bold">Del</button>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center gap-2 text-slate-400">
+                        <span>Gmail Code: <b class="font-mono ${expired ? 'text-red-400' : 'text-emerald-400'}">${escapeHtml(code || 'USED/SET')}</b> ${expired ? '<span class="text-red-400 font-bold">(Expired)</span>' : '<span class="text-emerald-400">(Active)</span>'}</span>
+                        <button onclick="resendOperatorCode('${escapeHtml(u.regNo)}')" class="px-2 py-0.5 bg-amber-500 text-slate-950 rounded font-extrabold">Resend Code</button>
+                    </div>
+                </div>`;
             }).join('');
         }
         window.saveGlobalSheetUrl = async () => { await setDoc(doc(db, 'app_settings', 'global'), { officeSheetUrl: adminSheetUrlInput.value.trim(), gatewayWebhookUrl: adminGatewayUrlInput.value.trim() }, { merge: true }); showToast('Saved.'); };
