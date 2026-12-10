@@ -31,8 +31,6 @@
         .new-vehicle-card { animation: pulse-border 2.5s infinite; }
         .spin-slow { animation: spin 1.2s linear infinite; }
         @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
         @media print {
             @page { size: A4 portrait; margin: 10mm; }
@@ -51,27 +49,34 @@
     <div id="loginScreen" class="min-h-screen flex flex-col justify-center items-center p-3 bg-slate-950">
         <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-2xl space-y-3">
             <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
-                <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 bg-emerald-600/20 border border-emerald-500/50 text-emerald-400 rounded-xl flex items-center justify-center">
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-8 h-8 bg-emerald-600/20 border border-emerald-500/50 text-emerald-400 rounded-xl flex items-center justify-center shrink-0">
                         <i data-lucide="shield-check" class="w-4 h-4"></i>
                     </div>
-                    <div>
-                        <h1 class="font-extrabold text-white">වාහන පාලන පද්ධතිය</h1>
-                        <div id="cloudStatusPill" class="flex items-center gap-1 text-slate-400">
+                    <div class="min-w-0">
+                        <h1 class="font-extrabold text-white truncate">වාහන පාලන පද්ධතිය</h1>
+                        <div id="cloudStatusPill" class="flex items-center gap-1 text-slate-400 truncate">
                             <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
                             <span>සම්බන්ධ වෙමින්...</span>
                         </div>
                     </div>
                 </div>
-                <button id="installAppBtnLogin" onclick="triggerInstallPWA()" class="hidden px-2 py-1 bg-blue-600 text-white rounded-lg font-bold">Install</button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="openChatModal()" title="Chat / Reset Request"
+                        class="relative p-2 rounded-xl bg-blue-600/20 text-blue-300 border border-blue-500/40 hover:bg-blue-600/30">
+                        <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+                        <span id="loginChatBadge" class="hidden absolute -top-1 -right-1 px-1 rounded-full bg-red-600 text-white text-[9px] font-extrabold">0</span>
+                    </button>
+                    <button id="installAppBtnLogin" onclick="triggerInstallPWA()" class="hidden px-2 py-1 bg-blue-600 text-white rounded-lg font-bold">Install</button>
+                </div>
             </div>
 
             <div class="grid grid-cols-2 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
-                <button type="button" id="roleTabOperator" onclick="switchLoginRole('OPERATOR')" class="py-2 rounded-lg font-extrabold text-slate-400">OPERATOR</button>
-                <button type="button" id="roleTabAdmin" onclick="switchLoginRole('ADMIN')" class="py-2 rounded-lg font-extrabold bg-amber-500 text-slate-950">ADMIN</button>
+                <button type="button" id="roleTabOperator" onclick="switchLoginRole('OPERATOR')" class="py-2 rounded-lg font-extrabold bg-emerald-600 text-white">OPERATOR</button>
+                <button type="button" id="roleTabAdmin" onclick="switchLoginRole('ADMIN')" class="py-2 rounded-lg font-extrabold text-slate-400">ADMIN</button>
             </div>
 
-            <form id="operatorLoginForm" onsubmit="handleOperatorLogin(event)" class="hidden space-y-2.5">
+            <form id="operatorLoginForm" onsubmit="handleOperatorLogin(event)" class="space-y-2.5">
                 <div>
                     <div class="flex items-center justify-between mb-1">
                         <label class="font-bold text-slate-300">රෙජිමේන්තු අංකය (Reg No)</label>
@@ -81,7 +86,7 @@
                 </div>
                 <div>
                     <div class="flex items-center justify-between mb-1">
-                        <label class="font-bold text-slate-300">PIN / One-Time Code</label>
+                        <label class="font-bold text-slate-300">PIN / One-Time Code (10 min)</label>
                         <button type="button" onclick="showFieldHint('loginPin')" class="text-amber-400 font-bold">? Hint</button>
                     </div>
                     <input type="password" id="loginPin" required inputmode="numeric" maxlength="6" class="w-full px-3 py-2 tracking-[0.35em] font-bold bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
@@ -89,7 +94,7 @@
                 <button type="submit" class="w-full py-2.5 bg-emerald-600 text-white font-bold rounded-xl">පිවිසෙන්න</button>
             </form>
 
-            <div id="adminLoginForm" class="space-y-2.5">
+            <div id="adminLoginForm" class="hidden space-y-2.5">
                 <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl space-y-1.5">
                     <div class="flex items-center justify-between">
                         <label for="adminEmailInput" class="text-slate-400 font-bold">Admin Gmail ලිපිනය:</label>
@@ -110,14 +115,14 @@
         </div>
     </div>
 
-    <!-- FORCE PIN CHANGE (ONE-TIME CODE CONSUMPTION) -->
+    <!-- FORCE PIN CHANGE (AFTER 1-TIME CODE VALIDATION) -->
     <div id="forcePinChangeModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-3">
         <div class="bg-slate-900 border border-amber-500/60 rounded-2xl max-w-xs w-full p-4 space-y-3">
-            <h4 class="font-extrabold text-amber-400">One-Time Code භාවිතා විය — නව PIN සකසන්න</h4>
+            <h4 class="font-extrabold text-amber-400">One-Time Code තහවුරු විය — නව PIN සකසන්න</h4>
             <form onsubmit="submitNewUserPin(event)" class="space-y-2.5">
                 <input type="password" id="newCustomPin1" required inputmode="numeric" maxlength="6" placeholder="නව PIN (ඉලක්කම් 4-6)" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
                 <input type="password" id="newCustomPin2" required inputmode="numeric" maxlength="6" placeholder="නැවත PIN" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
-                <button type="submit" class="w-full py-2.5 bg-amber-500 text-slate-950 font-extrabold rounded-xl">සුරකින්න</button>
+                <button type="submit" class="w-full py-2.5 bg-amber-500 text-slate-950 font-extrabold rounded-xl">PIN වෙනස් කර පිවිසෙන්න</button>
             </form>
         </div>
     </div>
@@ -152,13 +157,11 @@
 
             <div class="bg-slate-950 border-t border-slate-800/80">
                 <div class="max-w-4xl mx-auto px-2.5 py-1.5 grid grid-cols-3 gap-1.5">
-                    <button type="button" onclick="downloadApprovedVehiclePdf()"
-                        class="bg-slate-900 hover:bg-slate-800 border border-blue-800/60 px-2.5 py-1 rounded-xl flex items-center justify-between text-left">
+                    <button type="button" onclick="downloadApprovedVehiclePdf()" class="bg-slate-900 hover:bg-slate-800 border border-blue-800/60 px-2.5 py-1 rounded-xl flex items-center justify-between text-left">
                         <span class="text-blue-300 font-bold truncate">Approved Vehicle</span>
                         <span id="statPermanentCount" class="font-extrabold text-blue-400">0</span>
                     </button>
-                    <button type="button" onclick="downloadAllTemporaryVehicles()"
-                        class="bg-slate-900 hover:bg-slate-800 border border-emerald-800/60 px-2.5 py-1 rounded-xl flex items-center justify-between text-left">
+                    <button type="button" onclick="downloadAllTemporaryVehicles()" class="bg-slate-900 hover:bg-slate-800 border border-emerald-800/60 px-2.5 py-1 rounded-xl flex items-center justify-between text-left">
                         <span class="text-emerald-300 font-bold truncate">Temporary Vehicle</span>
                         <span id="statTempTotalCount" class="font-extrabold text-emerald-400">0</span>
                     </button>
@@ -193,7 +196,6 @@
                 <button onclick="dismissAlertBanner()" class="px-2.5 py-1 bg-white/20 rounded-lg font-bold">හරි</button>
             </div>
 
-            <!-- TAB 1: TEMPORARY VEHICLE -->
             <section id="tempVehiclesView" class="space-y-3">
                 <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-2xl space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
@@ -215,7 +217,6 @@
                 <div id="tempEmptyState" class="hidden text-center py-8 bg-slate-900 border border-slate-800 rounded-2xl text-slate-400 font-bold">Temporary වාහන නොමැත</div>
             </section>
 
-            <!-- TAB 2: APPROVED VEHICLE -->
             <section id="officeSheetView" class="hidden space-y-3">
                 <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-2xl space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
@@ -244,7 +245,6 @@
                 <div id="officeVehiclesContainer" class="space-y-2.5"></div>
             </section>
 
-            <!-- TAB 3: VERIFICATION & PDF -->
             <section id="verifyPdfView" class="hidden space-y-3">
                 <div class="bg-slate-900 border border-slate-800 p-3 rounded-2xl space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
@@ -268,21 +268,35 @@
         </main>
     </div>
 
-    <!-- CHAT MODAL -->
+    <!-- CHAT MODAL (WORKS BOTH PRE-LOGIN & LOGGED-IN) -->
     <div id="chatModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex items-end sm:items-center justify-center p-0 sm:p-3">
-        <div class="bg-slate-900 w-full max-w-lg rounded-t-2xl sm:rounded-2xl border border-slate-700 p-4 flex flex-col max-h-[90vh]">
+        <div class="bg-slate-900 w-full max-w-lg rounded-t-2xl sm:rounded-2xl border border-slate-700 p-4 flex flex-col max-h-[92vh]">
             <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
                 <div>
                     <h3 class="font-extrabold text-white">Operator ↔ Admin Chat</h3>
-                    <p class="text-slate-400">දින 7 කින් auto ඉවත් වේ • No-Reply Gmail Dispatch</p>
+                    <p class="text-slate-400">දින 7 කින් auto ඉවත් වේ • One-Time Code 10 min</p>
                 </div>
                 <button onclick="closeChatModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
-            <div id="chatMessagesContainer" class="flex-1 overflow-y-auto py-3 space-y-2.5 min-h-[220px]"></div>
+            <div id="chatMessagesContainer" class="flex-1 overflow-y-auto py-3 space-y-2.5 min-h-[180px]"></div>
+
+            <!-- Pre-login quick request form -->
+            <div id="guestChatActions" class="pt-2.5 border-t border-slate-800 space-y-2">
+                <div class="grid grid-cols-2 gap-1.5">
+                    <input type="text" id="guestReqRegNo" placeholder="Reg No (S/680746)" oninput="this.value=this.value.toUpperCase()" class="px-2.5 py-2 uppercase bg-slate-800 border border-slate-700 rounded-xl text-white">
+                    <input type="email" id="guestReqEmail" placeholder="Gmail (example@gmail.com)" class="px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button type="button" onclick="sendResetPinRequest()" class="py-2 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-xl font-extrabold">RESET MY PIN</button>
+                    <button type="button" onclick="openNewOperatorRequestModal()" class="py-2 bg-emerald-950/70 text-emerald-300 border border-emerald-700/50 rounded-xl font-extrabold">NEW OP</button>
+                </div>
+            </div>
+
+            <!-- Logged-in operator actions -->
             <div id="operatorChatActions" class="hidden pt-2.5 border-t border-slate-800 grid grid-cols-3 gap-1.5">
-                <button onclick="sendResetPinRequest()" class="py-2 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-xl font-extrabold">RESET MY PIN</button>
-                <button onclick="openExitOperatorModal()" class="py-2 bg-red-950/70 text-red-300 border border-red-700/50 rounded-xl font-extrabold">EXIT MY OP</button>
-                <button onclick="openNewOperatorRequestModal()" class="py-2 bg-emerald-950/70 text-emerald-300 border border-emerald-700/50 rounded-xl font-extrabold">NEW OP</button>
+                <button type="button" onclick="sendResetPinRequest()" class="py-2 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-xl font-extrabold">RESET MY PIN</button>
+                <button type="button" onclick="openExitOperatorModal()" class="py-2 bg-red-950/70 text-red-300 border border-red-700/50 rounded-xl font-extrabold">EXIT MY OP</button>
+                <button type="button" onclick="openNewOperatorRequestModal()" class="py-2 bg-emerald-950/70 text-emerald-300 border border-emerald-700/50 rounded-xl font-extrabold">NEW OP</button>
             </div>
         </div>
     </div>
@@ -301,7 +315,7 @@
         </div>
     </div>
 
-    <!-- NEW OP REQUEST MODAL (GMAIL REQUIRED) -->
+    <!-- NEW OP REQUEST MODAL -->
     <div id="newOpRequestModal" class="hidden fixed inset-0 z-[55] bg-slate-950/90 flex items-center justify-center p-3">
         <div class="bg-slate-900 border border-emerald-700/50 rounded-2xl max-w-md w-full p-4 space-y-2.5">
             <div class="flex justify-between items-center border-b border-slate-800 pb-2">
@@ -315,7 +329,7 @@
                 </select>
                 <input type="text" id="reqOpName" required placeholder="සම්පූර්ණ නම" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
                 <input type="text" id="reqOpUnit" required placeholder="ඒකකය" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
-                <input type="email" id="reqOpEmail" required placeholder="Operator Gmail (අනිවාර්යයි - example@gmail.com)" class="w-full px-2.5 py-2 bg-slate-800 border border-emerald-600/60 rounded-xl text-white">
+                <input type="email" id="reqOpEmail" required placeholder="Operator Gmail (example@gmail.com)" class="w-full px-2.5 py-2 bg-slate-800 border border-emerald-600/60 rounded-xl text-white">
                 <input type="tel" id="reqOpPhone" required placeholder="දුරකථන අංකය (07XXXXXXXX)" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
                 <button type="submit" class="w-full py-2.5 bg-emerald-600 text-white font-bold rounded-xl">Admin වෙත යවන්න</button>
             </form>
@@ -330,16 +344,16 @@
                 <button onclick="closeAdminReviewNewOpModal()" class="p-1 bg-slate-800 rounded-lg text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <div id="reviewNewOpDetailsBox" class="bg-slate-950 border border-slate-800 p-3 rounded-xl space-y-1"></div>
-            <button onclick="approveNewOperatorRequest()" class="w-full py-2.5 bg-emerald-600 text-white font-extrabold rounded-xl">Access දී One-Time Code Gmail වෙත යවන්න</button>
+            <button onclick="approveNewOperatorRequest()" class="w-full py-2.5 bg-emerald-600 text-white font-extrabold rounded-xl">Access දී 10-Min One-Time Code යවන්න</button>
             <input type="text" id="correctionReasonInput" placeholder="වැරදි නම් හේතුව..." class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
             <button onclick="rejectNewOperatorRequest()" class="w-full py-2 bg-red-950 text-red-200 border border-red-700 font-bold rounded-xl">නිවැරදි කර නැවත එවන්න</button>
         </div>
     </div>
 
-    <!-- NO-REPLY PIN DISPATCH RESULT MODAL -->
+    <!-- PIN DISPATCH MODAL -->
     <div id="pinDispatchModal" class="hidden fixed inset-0 z-[60] bg-slate-950/90 flex items-center justify-center p-3">
         <div class="bg-slate-900 border border-amber-500/60 rounded-2xl max-w-xs w-full p-4 space-y-3 text-center">
-            <h4 class="font-extrabold text-white">One-Time Code Gmail Status</h4>
+            <h4 class="font-extrabold text-white">One-Time Code (10 min • 1 use)</h4>
             <p id="dispatchTargetInfo" class="text-slate-300"></p>
             <div id="dispatchPinDisplay" class="bg-slate-950 border border-slate-800 py-2 rounded-xl font-mono text-base font-extrabold tracking-[0.35em] text-amber-400"></div>
             <p id="dispatchStatusNote" class="font-bold"></p>
@@ -357,53 +371,22 @@
             <form id="addTempForm" onsubmit="submitTempVehicle(event)" class="space-y-2">
                 <input type="hidden" id="editingTempDocId" value="">
                 <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <div class="flex justify-between mb-0.5"><label class="text-slate-300 font-bold">වාහන අංකය *</label><button type="button" onclick="showFieldHint('tempVehicleNo')" class="text-amber-400">? Hint</button></div>
-                        <input type="text" id="tempVehicleNo" required oninput="this.value = this.value.toUpperCase()" class="w-full px-2.5 py-2 uppercase bg-slate-800 border border-slate-700 rounded-xl text-white">
-                    </div>
-                    <div>
-                        <div class="flex justify-between mb-0.5"><label class="text-slate-300 font-bold">වර්ගය *</label><button type="button" onclick="showFieldHint('tempVehicleType')" class="text-amber-400">? Hint</button></div>
-                        <select id="tempVehicleType" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
-                            <option value="Car">Car</option><option value="Van">Van</option><option value="Motorbike">Motorbike</option><option value="Three-Wheeler">Three-Wheeler</option><option value="Cab / Jeep">Cab / Jeep</option><option value="Lorry / Truck">Lorry / Truck</option><option value="Bus">Bus</option><option value="Other">Other</option>
-                        </select>
-                    </div>
+                    <div><label class="text-slate-300 font-bold block mb-0.5">වාහන අංකය *</label><input type="text" id="tempVehicleNo" required oninput="this.value = this.value.toUpperCase()" class="w-full px-2.5 py-2 uppercase bg-slate-800 border border-slate-700 rounded-xl text-white"></div>
+                    <div><label class="text-slate-300 font-bold block mb-0.5">වර්ගය *</label><select id="tempVehicleType" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"><option value="Car">Car</option><option value="Van">Van</option><option value="Motorbike">Motorbike</option><option value="Three-Wheeler">Three-Wheeler</option><option value="Cab / Jeep">Cab / Jeep</option><option value="Lorry / Truck">Lorry / Truck</option><option value="Bus">Bus</option><option value="Other">Other</option></select></div>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <label class="text-slate-300 font-bold block mb-0.5">රෙජි අංකය *</label>
-                        <input type="text" id="tempRegNo" required oninput="this.value = this.value.toUpperCase()" class="w-full px-2.5 py-2 uppercase bg-slate-800 border border-slate-700 rounded-xl text-white">
-                    </div>
-                    <div>
-                        <label class="text-slate-300 font-bold block mb-0.5">නිලය *</label>
-                        <select id="tempRank" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
-                            <option value="සා/සෙ">සා/සෙ</option><option value="ලා/කෝ">ලා/කෝ</option><option value="කෝප්‍රල්">කෝප්‍රල්</option><option value="සැරයන්">සැරයන්</option><option value="කපිතාන්">කපිතාන්</option><option value="මේජර්">මේජර්</option><option value="සිවිල්">සිවිල්</option>
-                        </select>
-                    </div>
+                    <div><label class="text-slate-300 font-bold block mb-0.5">රෙජි අංකය *</label><input type="text" id="tempRegNo" required oninput="this.value = this.value.toUpperCase()" class="w-full px-2.5 py-2 uppercase bg-slate-800 border border-slate-700 rounded-xl text-white"></div>
+                    <div><label class="text-slate-300 font-bold block mb-0.5">නිලය *</label><select id="tempRank" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"><option value="සා/සෙ">සා/සෙ</option><option value="ලා/කෝ">ලා/කෝ</option><option value="කෝප්‍රල්">කෝප්‍රල්</option><option value="සැරයන්">සැරයන්</option></select></div>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <label class="text-slate-300 font-bold block mb-0.5">නම *</label>
-                        <input type="text" id="tempName" required class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
-                    </div>
-                    <div>
-                        <label class="text-slate-300 font-bold block mb-0.5">ඒකකය *</label>
-                        <input type="text" id="tempUnit" required class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
-                    </div>
+                    <div><label class="text-slate-300 font-bold block mb-0.5">නම *</label><input type="text" id="tempName" required class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"></div>
+                    <div><label class="text-slate-300 font-bold block mb-0.5">ඒකකය *</label><input type="text" id="tempUnit" required class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"></div>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <label class="text-slate-300 font-bold block mb-0.5">රාජකාරි ස්ථානය *</label>
-                        <input type="text" id="tempDutyStation" required placeholder="උදා: SLE DIV / HQ" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
-                    </div>
-                    <div>
-                        <label class="text-slate-300 font-bold block mb-0.5">දුරකථන *</label>
-                        <input type="tel" id="tempPhone" required class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
-                    </div>
+                    <div><label class="text-slate-300 font-bold block mb-0.5">රාජකාරි ස්ථානය *</label><input type="text" id="tempDutyStation" required class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"></div>
+                    <div><label class="text-slate-300 font-bold block mb-0.5">දුරකථන *</label><input type="tel" id="tempPhone" required class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"></div>
                 </div>
-                <div>
-                    <label class="text-slate-300 font-bold block mb-0.5">අනුමැතිය දුන් නිලධාරි *</label>
-                    <input type="text" id="tempApprovingOfficer" required class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
-                </div>
+                <div><label class="text-slate-300 font-bold block mb-0.5">අනුමැතිය දුන් නිලධාරි *</label><input type="text" id="tempApprovingOfficer" required class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"></div>
                 <div class="grid grid-cols-2 gap-2 bg-slate-950 p-2 rounded-xl border border-slate-800">
                     <input type="text" id="lockedTimestampInput" disabled readonly class="px-2 py-1.5 font-mono bg-slate-900 rounded text-slate-300">
                     <input type="text" id="lockedUpdatedByInput" disabled readonly class="px-2 py-1.5 bg-slate-900 rounded text-emerald-400">
@@ -498,14 +481,15 @@
             measurementId: "G-X6FYSB7L6C"
         };
 
-        const APPS_SCRIPT_OTP_URL = "https://script.google.com/macros/s/AKfycbxxZixJY-oa7oMJTr-mQZRHu3rIxL11uYq8VHtEY74teaHOAcUlXwtQ3GZSpqXQ89VY/exec";
+        const APPS_SCRIPT_OTP_URL = "https://script.google.com/macros/s/AKfycbw4tDpWpb4g4JFd-2ysVgUOKuAVEdjqDVhfo8qGSu7GpLgHxhDlfm_8KssaK1LpIQRlRg/exec";
         const ADMIN_EMAIL = "amilalasantha940703@gmail.com";
         const EDIT_WINDOW_MS = 60 * 60 * 1000;
         const CHAT_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
+        const ONE_TIME_CODE_TTL_MS = 10 * 60 * 1000;
 
         const DEFAULT_HINTS = {
-            loginRegNo: "S/123456 ආකෘතියෙන් රෙජි අංකය ඇතුළත් කරන්න.",
-            loginPin: "ඔබගේ PIN හෝ Gmail වෙත එවූ One-Time Code ඇතුළත් කරන්න.",
+            loginRegNo: "S/680746 ආකෘතියෙන් රෙජි අංකය ඇතුළත් කරන්න.",
+            loginPin: "ඔබගේ PIN හෝ Gmail වෙත එවූ One-Time Code (විනාඩි 10ක් • 1 වරක්) ඇතුළත් කරන්න.",
             tempVehicleNo: "WP ABC-1234 හෝ YM 8790 ආකෘතියෙන් වාහන අංකය ඇතුළත් කරන්න.",
             tempVehicleType: "වාහන වර්ගය තෝරන්න."
         };
@@ -513,6 +497,7 @@
         let db = null;
         const state = {
             currentUser: null,
+            pendingPinChangeUser: null,
             adminEmailVerified: false,
             generatedAdminOtp: null,
             otpExpiresAt: 0,
@@ -535,13 +520,9 @@
             lastVerifyData: { officeMatched: [], tempMatched: [], missingTempInLot: [], notFoundList: [] }
         };
 
-        function isValidGmail(email) {
-            return /^[a-z0-9._%+-]+@gmail\.com$/i.test(String(email || '').trim());
-        }
-
-        function generateRandomCode() {
-            return String(Math.floor(100000 + Math.random() * 900000));
-        }
+        const docKeyForReg = (regNo) => String(regNo || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '_');
+        const isValidGmail = (email) => /^[a-z0-9._%+-]+@gmail\.com$/i.test(String(email || '').trim());
+        const generateRandomCode = () => String(Math.floor(100000 + Math.random() * 900000));
 
         function setupPWA() {
             const svg = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#059669"/><path d="M256 76L112 140v116c0 98.5 61.4 190.6 144 220 82.6-29.4 144-121.5 144-220V140L256 76z" fill="#fff"/></svg>`);
@@ -578,7 +559,7 @@
             onSnapshot(collection(db, 'authorized_users'), (snap) => {
                 state.usersList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
                 if (state.currentUser?.role === 'OPERATOR') {
-                    const fresh = state.usersList.find(u => u.regNo === state.currentUser.regNo);
+                    const fresh = state.usersList.find(u => u.regNo.toUpperCase() === state.currentUser.regNo.toUpperCase());
                     if (!fresh || fresh.status !== 'Active') { alert('ඔබගේ Operator පිවිසුම ඉවත් කර ඇත.'); window.location.reload(); return; }
                     state.currentUser = { ...fresh, role: 'OPERATOR' };
                 }
@@ -622,7 +603,7 @@
         }
         document.addEventListener('visibilitychange', () => { if (!document.hidden) updateAppIconBadge(0); });
 
-        // AUTH + ONE-TIME CODE VALIDATION
+        // AUTH + 1-TIME 10-MIN CODE CHECK
         window.switchLoginRole = (role) => {
             const isOp = role === 'OPERATOR';
             document.getElementById('roleTabOperator').className = isOp ? 'py-2 rounded-lg font-extrabold bg-emerald-600 text-white' : 'py-2 rounded-lg font-extrabold text-slate-400';
@@ -637,7 +618,8 @@
             state.adminEmailVerified = true; document.getElementById('adminEmailStatusBadge').classList.remove('hidden');
             const otp = generateRandomCode();
             state.generatedAdminOtp = otp; state.otpExpiresAt = Date.now() + 300000;
-            await fetch(APPS_SCRIPT_OTP_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'send_otp', otp, email }) });
+            const endpoint = state.gatewayWebhookUrl || APPS_SCRIPT_OTP_URL;
+            await fetch(endpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'send_otp', otp, email }) });
             document.getElementById('verifyOtpForm').classList.remove('hidden');
             showToast('OTP යවන ලදී.');
         };
@@ -652,45 +634,63 @@
             e.preventDefault();
             const regNo = document.getElementById('loginRegNo').value.trim().toUpperCase();
             const enteredCode = document.getElementById('loginPin').value.trim();
-            const u = state.usersList.find(x => x.regNo.toUpperCase() === regNo);
+            const u = state.usersList.find(x => String(x.regNo || '').toUpperCase() === regNo);
             if (!u || u.status !== 'Active') return showLoginError('Operator සක්‍රීය නැත.');
 
-            // Check unused One-Time Code first
-            const hasUnusedOneTime = Boolean(u.oneTimeCode) && !u.oneTimeCodeUsed;
-            if (hasUnusedOneTime) {
-                if (String(u.oneTimeCode) !== enteredCode) {
-                    return showLoginError('වැරදි One-Time Code හෝ එය දැනටමත් භාවිතා කර ඇත.');
+            // 1) Check One-Time Code (single-use + 10 min expiry)
+            if (u.oneTimeCode) {
+                if (u.oneTimeCodeUsed) {
+                    return showLoginError('One-Time Code දැනටමත් භාවිතා කර ඇත.');
                 }
-                const docId = u.id || u.regNo.replace(/[^A-Z0-9_-]/g, '_');
+                if (u.oneTimeCodeExpiresAt && Date.now() > Number(u.oneTimeCodeExpiresAt)) {
+                    return showLoginError('One-Time Code කල් ඉකුත් වී ඇත (විනාඩි 10). නැවත Reset ඉල්ලන්න.');
+                }
+                if (String(u.oneTimeCode).trim() !== enteredCode) {
+                    return showLoginError('වැරදි One-Time Code.');
+                }
+                const docId = u.id || docKeyForReg(u.regNo);
                 await updateDoc(doc(db, 'authorized_users', docId), {
                     oneTimeCode: null,
                     oneTimeCodeUsed: true,
+                    oneTimeCodeExpiresAt: 0,
                     mustChangePin: true
                 });
-                state.currentUser = { ...u, role: 'OPERATOR', oneTimeCode: null, oneTimeCodeUsed: true, mustChangePin: true };
+                state.pendingPinChangeUser = { ...u, id: docId, role: 'OPERATOR', mustChangePin: true };
                 document.getElementById('forcePinChangeModal').classList.remove('hidden');
                 return;
             }
 
-            if (String(u.pin) !== enteredCode) return showLoginError('වැරදි Reg No / PIN.');
+            // 2) Normal PIN login
+            if (String(u.pin || '').trim() !== enteredCode) {
+                return showLoginError('වැරදි Reg No / PIN.');
+            }
             state.currentUser = { ...u, role: 'OPERATOR' };
-            if (u.mustChangePin) { document.getElementById('forcePinChangeModal').classList.remove('hidden'); return; }
+            if (u.mustChangePin) {
+                state.pendingPinChangeUser = { ...u, role: 'OPERATOR' };
+                document.getElementById('forcePinChangeModal').classList.remove('hidden');
+                return;
+            }
             enterMainApp();
         };
 
         window.submitNewUserPin = async (e) => {
             e.preventDefault();
             const p1 = document.getElementById('newCustomPin1').value.trim();
-            if (p1.length < 4 || p1 !== document.getElementById('newCustomPin2').value.trim()) return showToast('PIN සමාන නැත (අවම ඉලක්කම් 4).');
-            const docId = state.currentUser.id || state.currentUser.regNo.replace(/[^A-Z0-9_-]/g, '_');
+            if (p1.length < 4 || p1 !== document.getElementById('newCustomPin2').value.trim()) {
+                return showToast('PIN සමාන නැත (අවම ඉලක්කම් 4).');
+            }
+            const target = state.pendingPinChangeUser || state.currentUser;
+            if (!target) return;
+            const docId = target.id || docKeyForReg(target.regNo);
             await updateDoc(doc(db, 'authorized_users', docId), {
                 pin: p1,
                 mustChangePin: false,
                 oneTimeCode: null,
-                oneTimeCodeUsed: true
+                oneTimeCodeUsed: true,
+                oneTimeCodeExpiresAt: 0
             });
-            state.currentUser.pin = p1;
-            state.currentUser.mustChangePin = false;
+            state.currentUser = { ...target, pin: p1, mustChangePin: false };
+            state.pendingPinChangeUser = null;
             document.getElementById('forcePinChangeModal').classList.add('hidden');
             enterMainApp();
         };
@@ -706,18 +706,25 @@
             document.getElementById('adminNavBtn').classList.toggle('hidden', !isAdmin);
             document.getElementById('officeConfigBtn').classList.toggle('hidden', !isAdmin);
             document.getElementById('officeSetLinkPromptBtn').classList.toggle('hidden', !isAdmin);
+            document.getElementById('guestChatActions').classList.add('hidden');
             document.getElementById('operatorChatActions').classList.toggle('hidden', isAdmin);
             updateAppIconBadge(0);
             renderTempVehicles(); renderOfficeVehicles(); renderChatMessages(); updateSummaryCounters();
             startOfficeAutoRefresh(); lucide.createIcons();
         }
-        window.handleLogout = () => { stopOfficeAutoRefresh(); state.currentUser = null; document.getElementById('mainAppShell').classList.add('hidden'); document.getElementById('loginScreen').classList.remove('hidden'); };
+        window.handleLogout = () => {
+            stopOfficeAutoRefresh(); state.currentUser = null;
+            document.getElementById('mainAppShell').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('guestChatActions').classList.remove('hidden');
+            document.getElementById('operatorChatActions').classList.add('hidden');
+        };
 
-        // GMAIL ONE-TIME CODE DISPATCH
+        // GMAIL DISPATCH
         async function deliverOneTimeCodeToGmail(targetUser, code, purpose) {
             const endpoint = (state.gatewayWebhookUrl || '').trim() || APPS_SCRIPT_OTP_URL;
             const statusEl = document.getElementById('dispatchStatusNote');
-            document.getElementById('dispatchTargetInfo').textContent = `${targetUser.regNo} • ${targetUser.email}`;
+            document.getElementById('dispatchTargetInfo').textContent = `${targetUser.regNo} • ${targetUser.email} (10 min)`;
             document.getElementById('dispatchPinDisplay').textContent = code;
 
             if (!isValidGmail(targetUser.email)) {
@@ -731,6 +738,7 @@
                 action: 'send_one_time_code_gmail',
                 mode: 'no-reply',
                 oneTimeUse: true,
+                expiresInMinutes: 10,
                 regNo: targetUser.regNo,
                 email: targetUser.email.trim().toLowerCase(),
                 phone: targetUser.phone || '',
@@ -744,7 +752,7 @@
                 const json = JSON.parse(text);
                 if (json.ok) {
                     statusEl.className = 'font-bold text-emerald-400';
-                    statusEl.textContent = json.message || `One-Time Code Gmail වෙත යවන ලදී (${targetUser.email}).`;
+                    statusEl.textContent = json.message || `10-min One-Time Code Gmail (${targetUser.email}) වෙත යවන ලදී.`;
                 } else {
                     statusEl.className = 'font-bold text-amber-400';
                     statusEl.textContent = json.message || 'Gmail dispatch pending.';
@@ -753,7 +761,7 @@
                 try {
                     await fetch(endpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: payload });
                     statusEl.className = 'font-bold text-amber-400';
-                    statusEl.textContent = `Request dispatched to ${targetUser.email} (CORS readback blocked; verify Gmail inbox).`;
+                    statusEl.textContent = `Dispatched to ${targetUser.email} (10 min • 1 use). Inbox/Spam පරීක්ෂා කරන්න.`;
                 } catch (e2) {
                     statusEl.className = 'font-bold text-red-400';
                     statusEl.textContent = `Delivered නොවීය: ${e2.message || 'Network error'}`;
@@ -762,29 +770,68 @@
             document.getElementById('pinDispatchModal').classList.remove('hidden');
         }
 
-        // CHAT
-        window.openChatModal = () => { renderChatMessages(); document.getElementById('chatModal').classList.remove('hidden'); };
+        // CHAT (WORKS PRE-LOGIN & LOGGED-IN)
+        window.openChatModal = () => {
+            const isLoggedIn = Boolean(state.currentUser);
+            const isAdmin = state.currentUser?.role === 'ADMIN';
+            document.getElementById('guestChatActions').classList.toggle('hidden', isLoggedIn);
+            document.getElementById('operatorChatActions').classList.toggle('hidden', !isLoggedIn || isAdmin);
+            if (!isLoggedIn) {
+                const preReg = document.getElementById('loginRegNo')?.value.trim().toUpperCase() || '';
+                if (preReg && !document.getElementById('guestReqRegNo').value) document.getElementById('guestReqRegNo').value = preReg;
+            }
+            renderChatMessages();
+            document.getElementById('chatModal').classList.remove('hidden');
+        };
         window.closeChatModal = () => document.getElementById('chatModal').classList.add('hidden');
+
         window.sendResetPinRequest = async () => {
-            const u = state.currentUser;
-            await addDoc(collection(db, 'admin_operator_chat'), { type: 'RESET_PIN', status: 'PENDING', senderRegNo: u.regNo, senderFull: `${u.regNo} - ${u.rank} ${u.name}`, title: 'RESET MY PIN', body: `${u.regNo} (${u.email || 'Gmail නැත'}) PIN Reset ඉල්ලා ඇත.`, createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now() });
+            let regNo, email, label;
+            if (state.currentUser) {
+                regNo = state.currentUser.regNo;
+                email = state.currentUser.email || '';
+                label = `${regNo} - ${state.currentUser.rank} ${state.currentUser.name}`;
+            } else {
+                regNo = document.getElementById('guestReqRegNo').value.trim().toUpperCase();
+                email = document.getElementById('guestReqEmail').value.trim().toLowerCase();
+                if (!regNo) return showToast('Reg No ඇතුළත් කරන්න.');
+                const existing = state.usersList.find(u => String(u.regNo || '').toUpperCase() === regNo);
+                if (email && isValidGmail(email) && existing) {
+                    await updateDoc(doc(db, 'authorized_users', existing.id || docKeyForReg(regNo)), { email });
+                }
+                email = email || existing?.email || '';
+                label = `${regNo} (Pre-Login)`;
+            }
+            await addDoc(collection(db, 'admin_operator_chat'), {
+                type: 'RESET_PIN', status: 'PENDING', senderRegNo: regNo, senderEmail: email,
+                senderFull: label, title: 'RESET MY PIN',
+                body: `${regNo} (${email || 'Gmail නැත'}) 10-min One-Time Reset Code ඉල්ලා ඇත.`,
+                createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now()
+            });
             showToast('RESET MY PIN ඉල්ලීම යවන ලදී.');
         };
+
         window.adminProcessChatResetPin = async (msgId, targetRegNo) => {
-            const target = state.usersList.find(u => u.regNo === targetRegNo);
-            if (!target) return;
-            if (!isValidGmail(target.email)) return showToast('Operator Gmail ලිපිනයක් නැත.');
+            const msg = state.chatMessages.find(m => m.id === msgId);
+            const target = state.usersList.find(u => String(u.regNo || '').toUpperCase() === String(targetRegNo || '').toUpperCase());
+            const email = (target?.email || msg?.senderEmail || '').trim().toLowerCase();
+            if (!isValidGmail(email)) return showToast('Operator Gmail ලිපිනයක් නැත.');
             const code = generateRandomCode();
-            const docId = target.id || targetRegNo.replace(/[^A-Z0-9_-]/g, '_');
-            await updateDoc(doc(db, 'authorized_users', docId), {
+            const docId = target?.id || docKeyForReg(targetRegNo);
+            const expiresAt = Date.now() + ONE_TIME_CODE_TTL_MS;
+            await setDoc(doc(db, 'authorized_users', docId), {
+                regNo: targetRegNo,
+                email,
                 oneTimeCode: code,
                 oneTimeCodeUsed: false,
+                oneTimeCodeExpiresAt: expiresAt,
                 mustChangePin: true,
-                status: 'Active'
-            });
-            await updateDoc(doc(db, 'admin_operator_chat', msgId), { status: 'COMPLETED', adminReply: `One-Time Code Gmail (${target.email}) වෙත යවන ලදී.` });
-            await deliverOneTimeCodeToGmail(target, code, 'PIN Reset (One-Time)');
+                status: target?.status || 'Active'
+            }, { merge: true });
+            await updateDoc(doc(db, 'admin_operator_chat', msgId), { status: 'COMPLETED', adminReply: `10-min One-Time Code Gmail (${email}) වෙත යවන ලදී.` });
+            await deliverOneTimeCodeToGmail({ regNo: targetRegNo, email, phone: target?.phone || '' }, code, 'PIN Reset (10-Min 1-Time)');
         };
+
         window.openExitOperatorModal = () => { document.getElementById('exitOpPinInput').value = ''; document.getElementById('exitOpModal').classList.remove('hidden'); };
         window.closeExitOperatorModal = () => document.getElementById('exitOpModal').classList.add('hidden');
         window.submitExitOperatorRequest = async (e) => {
@@ -798,10 +845,11 @@
             openConfirmModal('EXIT තහවුරු කරන්න', `${targetRegNo} ඉවත් කරන්නද?`, async (ok) => {
                 if (!ok) return;
                 const t = state.usersList.find(u => u.regNo === targetRegNo);
-                await deleteDoc(doc(db, 'authorized_users', t?.id || targetRegNo));
+                await deleteDoc(doc(db, 'authorized_users', t?.id || docKeyForReg(targetRegNo)));
                 await updateDoc(doc(db, 'admin_operator_chat', msgId), { status: 'COMPLETED', adminReply: 'ඉවත් කරන ලදී.' });
             });
         };
+
         window.openNewOperatorRequestModal = () => { document.getElementById('newOpReqForm').reset(); document.getElementById('newOpRequestModal').classList.remove('hidden'); };
         window.closeNewOperatorRequestModal = () => document.getElementById('newOpRequestModal').classList.add('hidden');
         window.submitNewOperatorRequest = async (e) => {
@@ -816,10 +864,12 @@
                 email,
                 phone: document.getElementById('reqOpPhone').value.trim()
             };
-            const u = state.currentUser;
-            await addDoc(collection(db, 'admin_operator_chat'), { type: 'NEW_OPERATOR', status: 'PENDING', senderRegNo: u.regNo, senderFull: `${u.regNo} - ${u.rank} ${u.name}`, newOpData: d, title: `NEW OPERATOR (${d.regNo})`, body: `${d.regNo} | ${d.rank} ${d.name} | ${d.email} | ${d.phone}`, createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now() });
+            const sender = state.currentUser ? `${state.currentUser.regNo} - ${state.currentUser.name}` : `${d.regNo} (Pre-Login)`;
+            await addDoc(collection(db, 'admin_operator_chat'), { type: 'NEW_OPERATOR', status: 'PENDING', senderRegNo: d.regNo, senderFull: sender, newOpData: d, title: `NEW OPERATOR (${d.regNo})`, body: `${d.regNo} | ${d.rank} ${d.name} | ${d.email} | ${d.phone}`, createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now() });
             closeNewOperatorRequestModal();
+            showToast('NEW OP ඉල්ලීම යවන ලදී.');
         };
+
         window.openAdminReviewNewOp = (msgId) => {
             const m = state.chatMessages.find(x => x.id === msgId); if (!m?.newOpData) return;
             state.reviewingChatMsgId = msgId; const d = m.newOpData;
@@ -829,43 +879,46 @@
         window.closeAdminReviewNewOpModal = () => document.getElementById('adminReviewNewOpModal').classList.add('hidden');
         window.approveNewOperatorRequest = async () => {
             const m = state.chatMessages.find(x => x.id === state.reviewingChatMsgId); const d = m?.newOpData; if (!d) return;
-            if (!isValidGmail(d.email)) return showToast('New Operator Gmail අනිවාර්යයි. Reject කර නිවැරදි Gmail ඉල්ලන්න.');
+            if (!isValidGmail(d.email)) return showToast('New Operator Gmail අනිවාර්යයි.');
             const oneTimeCode = generateRandomCode();
             const payload = {
                 ...d,
                 pin: oneTimeCode,
                 oneTimeCode,
                 oneTimeCodeUsed: false,
+                oneTimeCodeExpiresAt: Date.now() + ONE_TIME_CODE_TTL_MS,
                 role: 'OPERATOR',
                 status: 'Active',
                 mustChangePin: true
             };
-            await setDoc(doc(db, 'authorized_users', d.regNo.replace(/[^A-Z0-9_-]/g, '_')), payload);
-            await updateDoc(doc(db, 'admin_operator_chat', m.id), { status: 'COMPLETED', adminReply: `Access ලබා දී One-Time Code Gmail (${d.email}) වෙත යවන ලදී.` });
+            await setDoc(doc(db, 'authorized_users', docKeyForReg(d.regNo)), payload);
+            await updateDoc(doc(db, 'admin_operator_chat', m.id), { status: 'COMPLETED', adminReply: `10-min One-Time Code Gmail (${d.email}) වෙත යවන ලදී.` });
             closeAdminReviewNewOpModal();
-            await deliverOneTimeCodeToGmail(payload, oneTimeCode, 'New Operator Access (One-Time)');
+            await deliverOneTimeCodeToGmail(payload, oneTimeCode, 'New Operator Access (10-Min 1-Time)');
         };
         window.rejectNewOperatorRequest = async () => {
             const m = state.chatMessages.find(x => x.id === state.reviewingChatMsgId);
             await updateDoc(doc(db, 'admin_operator_chat', m.id), { status: 'REJECTED', adminReply: document.getElementById('correctionReasonInput').value.trim() || 'නිවැරදි Gmail සමඟ නැවත එවන්න.' });
             closeAdminReviewNewOpModal();
         };
+
         function renderChatMessages() {
             const isAdmin = state.currentUser?.role === 'ADMIN';
             const pending = state.chatMessages.filter(m => m.status === 'PENDING').length;
             const badge = document.getElementById('chatUnreadBadge'); badge.textContent = pending; badge.classList.toggle('hidden', pending === 0);
+            const loginBadge = document.getElementById('loginChatBadge'); loginBadge.textContent = pending; loginBadge.classList.toggle('hidden', pending === 0);
             document.getElementById('chatMessagesContainer').innerHTML = state.chatMessages.map(m => `
                 <div class="border border-slate-800 bg-slate-950 rounded-xl p-2.5 space-y-1">
                     <div class="flex justify-between"><span class="font-extrabold text-amber-400">${escapeHtml(m.title)}</span><span class="text-slate-500">${escapeHtml(m.createdAtStr || '')}</span></div>
                     <p>${escapeHtml(m.body)}</p>
                     ${m.adminReply ? `<div class="text-emerald-300 font-bold">Admin: ${escapeHtml(m.adminReply)}</div>` : ''}
-                    ${isAdmin && m.status === 'PENDING' && m.type === 'RESET_PIN' ? `<button onclick="adminProcessChatResetPin('${m.id}','${escapeHtml(m.senderRegNo)}')" class="mt-1 w-full py-1.5 bg-amber-500 text-slate-950 font-extrabold rounded-lg">Send One-Time Code to Gmail</button>` : ''}
+                    ${isAdmin && m.status === 'PENDING' && m.type === 'RESET_PIN' ? `<button onclick="adminProcessChatResetPin('${m.id}','${escapeHtml(m.senderRegNo)}')" class="mt-1 w-full py-1.5 bg-amber-500 text-slate-950 font-extrabold rounded-lg">Send 10-Min Code to Gmail</button>` : ''}
                     ${isAdmin && m.status === 'PENDING' && m.type === 'EXIT_OPERATOR' ? `<button onclick="adminProcessChatExitOperator('${m.id}','${escapeHtml(m.senderRegNo)}')" class="mt-1 w-full py-1.5 bg-red-600 text-white font-extrabold rounded-lg">Confirm EXIT</button>` : ''}
                     ${isAdmin && m.status === 'PENDING' && m.type === 'NEW_OPERATOR' ? `<button onclick="openAdminReviewNewOp('${m.id}')" class="mt-1 w-full py-1.5 bg-emerald-600 text-white font-extrabold rounded-lg">Review & Access</button>` : ''}
                 </div>`).join('') || '<div class="text-center text-slate-500 py-6">පණිවිඩ නොමැත.</div>';
         }
 
-        // TABS & COUNTERS
+        // TABS, TEMP, OFFICE, VERIFY, PDF, ADMIN (same dynamic sheet + PDF behavior)
         window.switchTab = (tab) => {
             state.activeTab = tab;
             ['temp', 'office', 'verify'].forEach(k => {
@@ -880,83 +933,49 @@
         };
         function updateSummaryCounters() {
             const today = new Date().toISOString().split('T')[0];
-            document.getElementById('statPermanentCount').textContent = state.officeVehicles.length;
-            document.getElementById('statTempTotalCount').textContent = state.tempVehicles.length;
-            document.getElementById('statTempTodayCount').textContent = state.tempVehicles.filter(v => v.entryDateISO === today).length;
-            document.getElementById('tempTabBadge').textContent = state.tempVehicles.length;
+            statPermanentCount.textContent = state.officeVehicles.length;
+            statTempTotalCount.textContent = state.tempVehicles.length;
+            statTempTodayCount.textContent = state.tempVehicles.filter(v => v.entryDateISO === today).length;
+            tempTabBadge.textContent = state.tempVehicles.length;
         }
-
-        // TEMPORARY VEHICLE
         window.openAddTempModal = (editId = null) => {
-            document.getElementById('addTempForm').reset(); document.getElementById('editingTempDocId').value = '';
-            document.getElementById('tempModalHeading').textContent = 'Temporary Vehicle ඇතුළත් කිරීම';
+            addTempForm.reset(); editingTempDocId.value = ''; tempModalHeading.textContent = 'Temporary Vehicle ඇතුළත් කිරීම';
             if (editId) {
                 const v = state.tempVehicles.find(x => x.id === editId);
-                if (v) {
-                    document.getElementById('editingTempDocId').value = v.id;
-                    document.getElementById('tempModalHeading').textContent = `✎ සංස්කරණය: ${v.vehicleNo}`;
-                    tempVehicleNo.value = v.vehicleNo || ''; tempVehicleType.value = v.vehicleType || 'Car';
-                    tempRegNo.value = v.regNo || ''; tempRank.value = v.rank || 'සා/සෙ';
-                    tempName.value = v.name || ''; tempUnit.value = v.unit || '';
-                    tempDutyStation.value = v.dutyStation || ''; tempPhone.value = v.phone || '';
-                    tempApprovingOfficer.value = v.approvingOfficer || '';
-                }
+                if (v) { editingTempDocId.value = v.id; tempModalHeading.textContent = `✎ ${v.vehicleNo}`; tempVehicleNo.value = v.vehicleNo || ''; tempVehicleType.value = v.vehicleType || 'Car'; tempRegNo.value = v.regNo || ''; tempRank.value = v.rank || 'සා/සෙ'; tempName.value = v.name || ''; tempUnit.value = v.unit || ''; tempDutyStation.value = v.dutyStation || ''; tempPhone.value = v.phone || ''; tempApprovingOfficer.value = v.approvingOfficer || ''; }
             }
-            const u = state.currentUser;
-            document.getElementById('lockedUpdatedByInput').value = `${u.regNo} | ${u.rank} ${u.name}`;
-            const tick = () => { document.getElementById('lockedTimestampInput').value = formatLiveDateTime(new Date()); };
+            const u = state.currentUser; lockedUpdatedByInput.value = `${u.regNo} | ${u.rank} ${u.name}`;
+            const tick = () => { lockedTimestampInput.value = formatLiveDateTime(new Date()); };
             tick(); clearInterval(state.timestampInterval); state.timestampInterval = setInterval(tick, 1000);
-            document.getElementById('addTempModal').classList.remove('hidden');
+            addTempModal.classList.remove('hidden');
         };
-        window.closeAddTempModal = () => { clearInterval(state.timestampInterval); document.getElementById('addTempModal').classList.add('hidden'); };
+        window.closeAddTempModal = () => { clearInterval(state.timestampInterval); addTempModal.classList.add('hidden'); };
         window.submitTempVehicle = async (e) => {
             e.preventDefault();
-            const payload = {
-                vehicleNo: tempVehicleNo.value.trim().toUpperCase(), vehicleType: tempVehicleType.value,
-                regNo: tempRegNo.value.trim().toUpperCase(), rank: tempRank.value,
-                name: tempName.value.trim(), unit: tempUnit.value.trim(),
-                dutyStation: tempDutyStation.value.trim(), phone: tempPhone.value.trim(),
-                approvingOfficer: tempApprovingOfficer.value.trim()
-            };
+            const payload = { vehicleNo: tempVehicleNo.value.trim().toUpperCase(), vehicleType: tempVehicleType.value, regNo: tempRegNo.value.trim().toUpperCase(), rank: tempRank.value, name: tempName.value.trim(), unit: tempUnit.value.trim(), dutyStation: tempDutyStation.value.trim(), phone: tempPhone.value.trim(), approvingOfficer: tempApprovingOfficer.value.trim() };
             const now = new Date(); const u = state.currentUser; const editId = editingTempDocId.value;
-            if (editId) {
-                await updateDoc(doc(db, 'temp_vehicles', editId), { ...payload, updatedByRegNo: u.regNo, updatedByFull: `${u.regNo} - ${u.rank} ${u.name}` });
-            } else {
-                await addDoc(collection(db, 'temp_vehicles'), { ...payload, entryDateTime: formatLiveDateTime(now), entryDateISO: now.toISOString().split('T')[0], createdAtMs: now.getTime(), updatedByRegNo: u.regNo, updatedByFull: `${u.regNo} - ${u.rank} ${u.name}` });
-            }
+            if (editId) await updateDoc(doc(db, 'temp_vehicles', editId), { ...payload, updatedByRegNo: u.regNo, updatedByFull: `${u.regNo} - ${u.rank} ${u.name}` });
+            else await addDoc(collection(db, 'temp_vehicles'), { ...payload, entryDateTime: formatLiveDateTime(now), entryDateISO: now.toISOString().split('T')[0], createdAtMs: now.getTime(), updatedByRegNo: u.regNo, updatedByFull: `${u.regNo} - ${u.rank} ${u.name}` });
             closeAddTempModal(); showToast('සුරකින ලදී.');
         };
-        window.deleteTempVehicle = (docId, vehicleNo) => {
-            openConfirmModal('ඉවත් කිරීම', `${vehicleNo} ඉවත් කරන්නද?`, async (ok) => { if (ok) { await deleteDoc(doc(db, 'temp_vehicles', docId)); showToast(`${vehicleNo} ඉවත් කරන ලදී.`); } });
-        };
+        window.deleteTempVehicle = (docId, vehicleNo) => openConfirmModal('ඉවත් කිරීම', `${vehicleNo} ඉවත් කරන්නද?`, async (ok) => { if (ok) { await deleteDoc(doc(db, 'temp_vehicles', docId)); showToast(`${vehicleNo} ඉවත් කරන ලදී.`); } });
         window.renderTempVehicles = () => {
             const q = tempSearchInput.value.trim().toLowerCase(); const df = tempDateFilter.value;
             const list = state.tempVehicles.filter(v => (!df || v.entryDateISO === df) && (!q || [v.vehicleNo, v.regNo, v.name, v.unit, v.dutyStation].some(x => (x || '').toLowerCase().includes(q))));
-            document.getElementById('tempEmptyState').classList.toggle('hidden', list.length > 0);
+            tempEmptyState.classList.toggle('hidden', list.length > 0);
             const now = Date.now();
-            document.getElementById('tempVehiclesContainer').innerHTML = list.map(v => {
+            tempVehiclesContainer.innerHTML = list.map(v => {
                 const canEdit = (now - (v.createdAtMs || 0)) <= EDIT_WINDOW_MS;
                 const phoneClean = (v.phone || '').replace(/[^0-9+]/g, '');
-                return `
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2">
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-1.5">
-                            <span class="font-mono font-extrabold text-white">${escapeHtml(v.vehicleNo)}</span>
-                            <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-bold">${escapeHtml(v.vehicleType)}</span>
-                            ${canEdit ? `<button onclick="openAddTempModal('${v.id}')" class="p-1 bg-amber-500/20 text-amber-300 rounded-lg"><i data-lucide="pencil" class="w-3 h-3"></i></button>` : ''}
-                        </div>
-                        <button onclick="deleteTempVehicle('${v.id}','${escapeHtml(v.vehicleNo)}')" class="px-2 py-1 bg-red-950 text-red-300 rounded-lg font-bold">ඉවත් කරන්න</button>
-                    </div>
+                return `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2">
+                    <div class="flex items-center justify-between gap-2"><div class="flex items-center gap-1.5"><span class="font-mono font-extrabold text-white">${escapeHtml(v.vehicleNo)}</span><span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-bold">${escapeHtml(v.vehicleType)}</span>${canEdit ? `<button onclick="openAddTempModal('${v.id}')" class="p-1 bg-amber-500/20 text-amber-300 rounded-lg"><i data-lucide="pencil" class="w-3 h-3"></i></button>` : ''}</div><button onclick="deleteTempVehicle('${v.id}','${escapeHtml(v.vehicleNo)}')" class="px-2 py-1 bg-red-950 text-red-300 rounded-lg font-bold">ඉවත් කරන්න</button></div>
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
                         <div class="bg-slate-950 p-2 rounded-xl"><span class="block text-slate-400">රෙජි අංකය</span><b>${escapeHtml(v.regNo)}</b></div>
                         <div class="bg-slate-950 p-2 rounded-xl"><span class="block text-slate-400">නිලය</span><b>${escapeHtml(v.rank)}</b></div>
                         <div class="bg-slate-950 p-2 rounded-xl"><span class="block text-slate-400">නම</span><b>${escapeHtml(v.name)}</b></div>
                         <div class="bg-slate-950 p-2 rounded-xl"><span class="block text-slate-400">ඒකකය</span><b>${escapeHtml(v.unit)}</b></div>
                         <div class="bg-slate-950 p-2 rounded-xl"><span class="block text-slate-400">රාජකාරි ස්ථානය</span><b>${escapeHtml(v.dutyStation || '-')}</b></div>
-                        <div class="bg-slate-950 p-2 rounded-xl flex items-center justify-between gap-1">
-                            <div><span class="block text-slate-400">දුරකථන</span><b class="text-emerald-400">${escapeHtml(v.phone)}</b></div>
-                            ${phoneClean ? `<a href="tel:${phoneClean}" class="p-1.5 bg-emerald-600 text-white rounded-lg shrink-0"><i data-lucide="phone-call" class="w-3.5 h-3.5"></i></a>` : ''}
-                        </div>
+                        <div class="bg-slate-950 p-2 rounded-xl flex items-center justify-between gap-1"><div><span class="block text-slate-400">දුරකථන</span><b class="text-emerald-400">${escapeHtml(v.phone)}</b></div>${phoneClean ? `<a href="tel:${phoneClean}" class="p-1.5 bg-emerald-600 text-white rounded-lg shrink-0"><i data-lucide="phone-call" class="w-3.5 h-3.5"></i></a>` : ''}</div>
                     </div>
                     <div class="text-slate-400 font-mono flex justify-between"><span>අනුමැතිය: ${escapeHtml(v.approvingOfficer)}</span><span>${escapeHtml(v.entryDateTime)}</span></div>
                 </div>`;
@@ -964,17 +983,10 @@
             lucide.createIcons();
         };
 
-        // APPROVED VEHICLE SHEET
-        function parseGoogleSheetUrl(url) {
-            const m = (url || '').match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
-            if (!m) return null;
-            const g = url.match(/[#?&]gid=([0-9]+)/);
-            return { sheetId: m[1], gid: g ? g[1] : '' };
-        }
+        function parseGoogleSheetUrl(url) { const m = (url || '').match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/); if (!m) return null; const g = url.match(/[#?&]gid=([0-9]+)/); return { sheetId: m[1], gid: g ? g[1] : '' }; }
         window.fetchOfficeSheet = async (isManual = false) => {
-            const parsed = parseGoogleSheetUrl(state.officeSheetUrl);
-            if (!parsed) return renderOfficeVehicles();
-            const icon = document.getElementById('officeRefreshIcon'); icon?.classList.add('spin-slow');
+            const parsed = parseGoogleSheetUrl(state.officeSheetUrl); if (!parsed) return renderOfficeVehicles();
+            officeRefreshIcon?.classList.add('spin-slow');
             try {
                 const res = await fetch(`https://docs.google.com/spreadsheets/d/${parsed.sheetId}/gviz/tq?tqx=out:json${parsed.gid ? `&gid=${parsed.gid}` : ''}&_t=${Date.now()}`);
                 const text = await res.text();
@@ -988,53 +1000,35 @@
                     if (isNew) { newCount++; state.officeKnownHashes.add(hash); }
                     const fields = headers.map((label, i) => ({ label, value: row[i] || '-' }));
                     const pick = (kws) => fields.find(f => kws.some(k => f.label.toLowerCase().includes(k)))?.value || '';
-                    return {
-                        rowNum: idx + 1, isNew, fields,
-                        vehicleNo: (pick(['vehicle', 'වාහන', 'no', 'අංක']) || row[0] || `#${idx + 1}`).toUpperCase(),
-                        vehicleType: pick(['type', 'වර්ග', 'model']) || 'Other',
-                        regNo: pick(['reg', 'රෙජි']) || '-', rank: pick(['rank', 'නිල']) || '-',
-                        name: pick(['name', 'නම']) || '-', unit: pick(['unit', 'ඒකක']) || '-',
-                        dutyStation: pick(['station', 'ස්ථාන', 'duty']) || '-', phone: pick(['phone', 'tel', 'දුරකථන']) || '-'
-                    };
+                    return { rowNum: idx + 1, isNew, fields, vehicleNo: (pick(['vehicle', 'වාහන', 'no', 'අංක']) || row[0] || `#${idx + 1}`).toUpperCase(), vehicleType: pick(['type', 'වර්ග', 'model']) || 'Other', regNo: pick(['reg', 'රෙජි']) || '-', rank: pick(['rank', 'නිල']) || '-', name: pick(['name', 'නම']) || '-', unit: pick(['unit', 'ඒකක']) || '-', dutyStation: pick(['station', 'ස්ථාන', 'duty']) || '-', phone: pick(['phone', 'tel', 'දුරකථන']) || '-' };
                 }).reverse();
-                document.getElementById('officeLastUpdatedText').textContent = `යාවත්කාලීන විය: ${new Date().toLocaleTimeString()}`;
-                if (newCount > 0) { playNotificationChime(); document.getElementById('officeNewBadge').classList.remove('hidden'); showAlertBanner(`Approved Vehicle ${newCount} ක් එකතු විය!`, ''); if (document.hidden) updateAppIconBadge(newCount); }
+                officeLastUpdatedText.textContent = `යාවත්කාලීන විය: ${new Date().toLocaleTimeString()}`;
+                if (newCount > 0) { playNotificationChime(); officeNewBadge.classList.remove('hidden'); showAlertBanner(`Approved Vehicle ${newCount} ක් එකතු විය!`, ''); if (document.hidden) updateAppIconBadge(newCount); }
                 else if (isManual) showToast('යාවත්කාලීනයි.');
                 renderOfficeVehicles(); updateSummaryCounters();
-            } catch (e) { document.getElementById('officeErrorDesc').textContent = e.message; document.getElementById('officeErrorBox').classList.remove('hidden'); }
-            finally { icon?.classList.remove('spin-slow'); }
+            } catch (e) { officeErrorDesc.textContent = e.message; officeErrorBox.classList.remove('hidden'); }
+            finally { officeRefreshIcon?.classList.remove('spin-slow'); }
         };
         window.renderOfficeVehicles = () => {
             const q = officeSearchInput.value.trim().toLowerCase();
-            document.getElementById('officeNoLinkBox').classList.toggle('hidden', Boolean(state.officeSheetUrl));
+            officeNoLinkBox.classList.toggle('hidden', Boolean(state.officeSheetUrl));
             const list = state.officeVehicles.filter(v => !q || v.fields.some(f => f.value.toLowerCase().includes(q)));
-            document.getElementById('officeVehiclesContainer').innerHTML = list.map(v => `
-                <div class="bg-slate-900 border ${v.isNew ? 'new-vehicle-card border-emerald-500' : 'border-slate-800'} rounded-2xl p-3 space-y-2">
-                    <div class="flex items-center gap-1.5"><span class="text-slate-400">#${v.rowNum}</span><span class="font-mono font-extrabold text-white">${escapeHtml(v.vehicleNo)}</span><span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-bold">${escapeHtml(v.vehicleType)}</span></div>
-                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">${v.fields.map(f => `<div class="bg-slate-950 p-2 rounded-xl"><span class="block text-slate-400">${escapeHtml(f.label)}</span><b class="text-slate-100">${escapeHtml(f.value)}</b></div>`).join('')}</div>
-                </div>`).join('');
+            officeVehiclesContainer.innerHTML = list.map(v => `<div class="bg-slate-900 border ${v.isNew ? 'new-vehicle-card border-emerald-500' : 'border-slate-800'} rounded-2xl p-3 space-y-2"><div class="flex items-center gap-1.5"><span class="text-slate-400">#${v.rowNum}</span><span class="font-mono font-extrabold text-white">${escapeHtml(v.vehicleNo)}</span><span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-bold">${escapeHtml(v.vehicleType)}</span></div><div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">${v.fields.map(f => `<div class="bg-slate-950 p-2 rounded-xl"><span class="block text-slate-400">${escapeHtml(f.label)}</span><b class="text-slate-100">${escapeHtml(f.value)}</b></div>`).join('')}</div></div>`).join('');
         };
         function startOfficeAutoRefresh() { stopOfficeAutoRefresh(); state.officeTimer = setInterval(() => { if (state.officeSheetUrl) fetchOfficeSheet(false); }, 10000); }
         function stopOfficeAutoRefresh() { if (state.officeTimer) clearInterval(state.officeTimer); }
 
-        // VERIFICATION & PDF
         const norm = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
         window.handleVehicleSuggest = (val) => {
-            const dd = document.getElementById('suggestDropdown'); const q = norm(val);
-            if (!q) return dd.classList.add('hidden');
+            const q = norm(val); if (!q) return suggestDropdown.classList.add('hidden');
             const matches = [];
             state.officeVehicles.forEach(v => { if (norm(v.vehicleNo).includes(q)) matches.push({ plate: v.vehicleNo, type: v.vehicleType, src: 'Approved' }); });
             state.tempVehicles.forEach(v => { if (norm(v.vehicleNo).includes(q)) matches.push({ plate: v.vehicleNo, type: v.vehicleType, src: 'Temporary' }); });
-            dd.innerHTML = matches.slice(0, 10).map(m => `<button type="button" onclick="selectSuggestedVehicle('${escapeHtml(m.plate)}')" class="w-full px-3 py-2 text-left hover:bg-slate-800 flex justify-between"><span><b class="font-mono text-white">${escapeHtml(m.plate)}</b> (${escapeHtml(m.type)})</span><span class="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 font-bold">${m.src}</span></button>`).join('') || '<div class="px-3 py-2 text-slate-400">නැත</div>';
-            dd.classList.remove('hidden');
+            suggestDropdown.innerHTML = matches.slice(0, 10).map(m => `<button type="button" onclick="selectSuggestedVehicle('${escapeHtml(m.plate)}')" class="w-full px-3 py-2 text-left hover:bg-slate-800 flex justify-between"><span><b class="font-mono text-white">${escapeHtml(m.plate)}</b> (${escapeHtml(m.type)})</span><span class="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 font-bold">${m.src}</span></button>`).join('') || '<div class="px-3 py-2 text-slate-400">නැත</div>';
+            suggestDropdown.classList.remove('hidden');
         };
-        window.selectSuggestedVehicle = (plate) => {
-            const arr = verifyNumbersInput.value.split(/[\n,]+/).map(s => s.trim().toUpperCase()).filter(Boolean);
-            if (!arr.includes(plate)) arr.push(plate);
-            verifyNumbersInput.value = arr.join('\n'); quickSuggestInput.value = ''; suggestDropdown.classList.add('hidden'); runVehicleVerification();
-        };
+        window.selectSuggestedVehicle = (plate) => { const arr = verifyNumbersInput.value.split(/[\n,]+/).map(s => s.trim().toUpperCase()).filter(Boolean); if (!arr.includes(plate)) arr.push(plate); verifyNumbersInput.value = arr.join('\n'); quickSuggestInput.value = ''; suggestDropdown.classList.add('hidden'); runVehicleVerification(); };
         window.clearVerifyInput = () => { verifyNumbersInput.value = ''; quickSuggestInput.value = ''; runVehicleVerification(); };
-
         window.runVehicleVerification = () => {
             const tokens = [...new Set(verifyNumbersInput.value.split(/[\n,]+/).map(s => s.trim().toUpperCase()).filter(Boolean))];
             const entered = new Set(tokens.map(norm));
@@ -1047,67 +1041,49 @@
             verifyResultsPreview.innerHTML = `
                 ${officeMatched.length ? `<div class="bg-slate-900 border border-blue-800/60 rounded-2xl p-3 space-y-1.5"><h3 class="font-bold text-blue-400">Approved Vehicle (${officeMatched.length})</h3>${officeMatched.map(v => `<div class="bg-slate-950 p-2 rounded-xl flex justify-between"><b class="font-mono">${escapeHtml(v.vehicleNo)}</b><span>${escapeHtml(v.regNo)} | ${escapeHtml(v.rank)} | ${escapeHtml(v.name)} | ${escapeHtml(v.unit)} | ${escapeHtml(v.dutyStation)} | ${escapeHtml(v.phone)}</span></div>`).join('')}</div>` : ''}
                 ${tempMatched.length ? `<div class="bg-slate-900 border border-emerald-800/60 rounded-2xl p-3 space-y-1.5"><h3 class="font-bold text-emerald-400">Temporary Vehicle (${tempMatched.length})</h3>${tempMatched.map(v => `<div class="bg-slate-950 p-2 rounded-xl flex justify-between"><b class="font-mono">${escapeHtml(v.vehicleNo)}</b><span>${escapeHtml(v.regNo)} | ${escapeHtml(v.rank)} | ${escapeHtml(v.name)} | ${escapeHtml(v.unit)} | ${escapeHtml(v.dutyStation || '-')} | ${escapeHtml(v.phone)}</span></div>`).join('')}</div>` : ''}
-                ${missingTempInLot.length ? `<div class="bg-amber-950/40 border border-amber-600/60 rounded-2xl p-3 space-y-2"><div class="flex justify-between"><h3 class="font-bold text-amber-300">Box එකේ නැති Temporary (PDF නැත - ${missingTempInLot.length})</h3><button onclick="removeAllMissingTempVehicles()" class="px-2 py-1 bg-red-600 text-white rounded-lg font-bold">සියල්ල ඉවත්</button></div>${missingTempInLot.map(v => `<div class="bg-slate-950 p-2 rounded-xl flex justify-between"><b class="font-mono">${escapeHtml(v.vehicleNo)}</b><button onclick="deleteTempVehicle('${v.id}','${escapeHtml(v.vehicleNo)}')" class="px-2 py-1 bg-red-900 rounded-lg font-bold">ඉවත්</button></div>`).join('')}</div>` : ''}
+                ${missingTempInLot.length ? `<div class="bg-amber-950/40 border border-amber-600/60 rounded-2xl p-3 space-y-2"><div class="flex justify-between"><h3 class="font-bold text-amber-300">Box එකේ නැති Temporary (${missingTempInLot.length})</h3><button onclick="removeAllMissingTempVehicles()" class="px-2 py-1 bg-red-600 text-white rounded-lg font-bold">සියල්ල ඉවත්</button></div>${missingTempInLot.map(v => `<div class="bg-slate-950 p-2 rounded-xl flex justify-between"><b class="font-mono">${escapeHtml(v.vehicleNo)}</b><button onclick="deleteTempVehicle('${v.id}','${escapeHtml(v.vehicleNo)}')" class="px-2 py-1 bg-red-900 rounded-lg font-bold">ඉවත්</button></div>`).join('')}</div>` : ''}
                 ${notFoundList.length ? `<div class="bg-red-950/50 border border-red-700 rounded-2xl p-3"><h3 class="font-bold text-red-300">හමු නොවූ (${notFoundList.length})</h3><div class="flex flex-wrap gap-1.5 mt-1">${notFoundList.map(n => `<span class="px-2 py-1 bg-red-900 rounded-lg font-mono font-bold">${escapeHtml(n)}</span>`).join('')}</div></div>` : ''}
             `;
         };
-        window.removeAllMissingTempVehicles = () => {
-            const list = state.lastVerifyData.missingTempInLot || [];
-            openConfirmModal('සියල්ල ඉවත්', `${list.length} ක් ඉවත් කරන්නද?`, async (ok) => { if (ok) { await Promise.all(list.map(v => deleteDoc(doc(db, 'temp_vehicles', v.id)))); runVehicleVerification(); } });
-        };
+        window.removeAllMissingTempVehicles = () => { const list = state.lastVerifyData.missingTempInLot || []; openConfirmModal('සියල්ල ඉවත්', `${list.length} ක් ඉවත් කරන්නද?`, async (ok) => { if (ok) { await Promise.all(list.map(v => deleteDoc(doc(db, 'temp_vehicles', v.id)))); runVehicleVerification(); } }); };
 
         window.downloadGroupedPdf = () => { renderPrintTables('පරීක්ෂණ වාර්තාව (A4 PDF)', state.lastVerifyData.officeMatched, state.lastVerifyData.tempMatched, state.lastVerifyData.notFoundList); setTimeout(() => window.print(), 200); };
         window.downloadApprovedVehiclePdf = () => { renderPrintTables('Approved Vehicle ලැයිස්තුව (A4 PDF)', state.officeVehicles, [], []); setTimeout(() => window.print(), 200); };
         window.downloadAllTemporaryVehicles = () => { renderPrintTables('Temporary Vehicle ලැයිස්තුව (A4 PDF)', [], state.tempVehicles, []); setTimeout(() => window.print(), 200); };
         function renderPrintTables(title, approvedList, tempList, unknownList) {
+            const extraHeaders = new Set();
+            approvedList.forEach(v => (v.fields || []).forEach(f => {
+                const k = (f.label || '').trim();
+                if (k && !['vehicle no','වාහන අංකය','type','වර්ගය','reg no','රෙජි අංකය','rank','නිලය','name','නම','unit','ඒකකය','duty station','රාජකාරි ස්ථානය','phone','දුරකථන','දුරකථන අංකය'].includes(k.toLowerCase())) extraHeaders.add(k);
+            }));
+            const extras = [...extraHeaders];
             printReportRoot.innerHTML = `
                 <h1 style="font-size:14pt;font-weight:800;margin-bottom:6px;">${escapeHtml(title)}</h1>
                 <p style="font-size:8.5pt;margin-bottom:10px;">දිනය: ${escapeHtml(formatLiveDateTime(new Date()))}</p>
-                ${approvedList.length ? `<h2 style="font-size:10.5pt;font-weight:800;margin:8px 0;">Approved Vehicle (${approvedList.length})</h2><table><thead><tr><th>#</th><th>වාහන අංකය</th><th>වර්ගය</th><th>රෙජි අංකය</th><th>නිලය</th><th>නම</th><th>ඒකකය</th><th>රාජකාරි ස්ථානය</th><th>දුරකථන අංකය</th></tr></thead><tbody>${approvedList.map((v,i)=>`<tr><td>${i+1}</td><td><b>${escapeHtml(v.vehicleNo)}</b></td><td>${escapeHtml(v.vehicleType)}</td><td>${escapeHtml(v.regNo)}</td><td>${escapeHtml(v.rank)}</td><td>${escapeHtml(v.name)}</td><td>${escapeHtml(v.unit)}</td><td>${escapeHtml(v.dutyStation || '-')}</td><td>${escapeHtml(v.phone)}</td></tr>`).join('')}</tbody></table>` : ''}
-                ${tempList.length ? `<h2 style="font-size:10.5pt;font-weight:800;margin:12px 0 8px;">Temporary Vehicle (${tempList.length})</h2><table><thead><tr><th>#</th><th>වාහන අංකය</th><th>වර්ගය</th><th>රෙජි අංකය</th><th>නිලය</th><th>නම</th><th>ඒකකය</th><th>රාජකාරි ස්ථානය</th><th>දුරකථන අංකය</th><th>අනුමැතිය</th></tr></thead><tbody>${tempList.map((v,i)=>`<tr><td>${i+1}</td><td><b>${escapeHtml(v.vehicleNo)}</b></td><td>${escapeHtml(v.vehicleType)}</td><td>${escapeHtml(v.regNo)}</td><td>${escapeHtml(v.rank)}</td><td>${escapeHtml(v.name)}</td><td>${escapeHtml(v.unit)}</td><td>${escapeHtml(v.dutyStation || '-')}</td><td>${escapeHtml(v.phone)}</td><td>${escapeHtml(v.approvingOfficer)}</td></tr>`).join('')}</tbody></table>` : ''}
+                ${approvedList.length ? `<h2 style="font-size:10.5pt;font-weight:800;margin:8px 0;">Approved Vehicle (${approvedList.length})</h2><table><thead><tr><th>#</th><th>වාහන අංකය</th><th>වර්ගය</th><th>රෙජි අංකය</th><th>නිලය</th><th>නම</th><th>ඒකකය</th><th>රාජකාරි ස්ථානය</th><th>දුරකථන අංකය</th>${extras.map(h=>`<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${approvedList.map((v,i)=>{const fm=Object.fromEntries((v.fields||[]).map(f=>[(f.label||'').trim(),f.value]));return `<tr><td>${i+1}</td><td><b>${escapeHtml(v.vehicleNo)}</b></td><td>${escapeHtml(v.vehicleType)}</td><td>${escapeHtml(v.regNo)}</td><td>${escapeHtml(v.rank)}</td><td>${escapeHtml(v.name)}</td><td>${escapeHtml(v.unit)}</td><td>${escapeHtml(v.dutyStation||'-')}</td><td>${escapeHtml(v.phone)}</td>${extras.map(h=>`<td>${escapeHtml(fm[h]||'-')}</td>`).join('')}</tr>`;}).join('')}</tbody></table>` : ''}
+                ${tempList.length ? `<h2 style="font-size:10.5pt;font-weight:800;margin:12px 0 8px;">Temporary Vehicle (${tempList.length})</h2><table><thead><tr><th>#</th><th>වාහන අංකය</th><th>වර්ගය</th><th>රෙජි අංකය</th><th>නිලය</th><th>නම</th><th>ඒකකය</th><th>රාජකාරි ස්ථානය</th><th>දුරකථන අංකය</th><th>අනුමැතිය</th></tr></thead><tbody>${tempList.map((v,i)=>`<tr><td>${i+1}</td><td><b>${escapeHtml(v.vehicleNo)}</b></td><td>${escapeHtml(v.vehicleType)}</td><td>${escapeHtml(v.regNo)}</td><td>${escapeHtml(v.rank)}</td><td>${escapeHtml(v.name)}</td><td>${escapeHtml(v.unit)}</td><td>${escapeHtml(v.dutyStation||'-')}</td><td>${escapeHtml(v.phone)}</td><td>${escapeHtml(v.approvingOfficer)}</td></tr>`).join('')}</tbody></table>` : ''}
                 ${unknownList.length ? `<h2 style="font-size:10.5pt;font-weight:800;margin:12px 0 8px;">හමු නොවූ අංක (${unknownList.length})</h2><table><thead><tr><th>#</th><th>අංකය</th></tr></thead><tbody>${unknownList.map((n,i)=>`<tr><td>${i+1}</td><td><b>${escapeHtml(n)}</b></td></tr>`).join('')}</tbody></table>` : ''}
             `;
         }
 
-        // ADMIN OPERATOR EDIT & DELETE (GMAIL REQUIRED)
         window.openAdminModal = (sub = 'users') => { switchAdminSubTab(sub); renderAdminUsersList(); renderAdminHintsEditor(); adminSheetUrlInput.value = state.officeSheetUrl; adminGatewayUrlInput.value = state.gatewayWebhookUrl; adminModal.classList.remove('hidden'); };
         window.closeAdminModal = () => { resetAdminUserForm(); adminModal.classList.add('hidden'); };
         window.switchAdminSubTab = (tab) => { ['users', 'sheet', 'hints'].forEach(k => document.getElementById(`admin${k[0].toUpperCase()+k.slice(1)}Section`).classList.toggle('hidden', k !== tab)); };
-        window.editAdminOperator = (regNo) => {
-            const u = state.usersList.find(x => x.regNo === regNo); if (!u) return;
-            userFormHeading.textContent = `✎ Edit: ${u.regNo}`; cancelEditUserBtn.classList.remove('hidden');
-            usrRegNo.value = u.regNo; usrRank.value = u.rank; usrName.value = u.name; usrUnit.value = u.unit; usrEmail.value = u.email || ''; usrPhone.value = u.phone || ''; usrPin.value = u.pin; usrStatus.value = u.status;
-        };
+        window.editAdminOperator = (regNo) => { const u = state.usersList.find(x => x.regNo === regNo); if (!u) return; userFormHeading.textContent = `✎ Edit: ${u.regNo}`; cancelEditUserBtn.classList.remove('hidden'); usrRegNo.value = u.regNo; usrRank.value = u.rank; usrName.value = u.name; usrUnit.value = u.unit; usrEmail.value = u.email || ''; usrPhone.value = u.phone || ''; usrPin.value = u.pin; usrStatus.value = u.status; };
         window.resetAdminUserForm = () => { adminUserForm.reset(); userFormHeading.textContent = '+ නව Operator (Gmail අනිවාර්යයි)'; cancelEditUserBtn.classList.add('hidden'); };
         window.saveAuthorizedUser = async (e) => {
             e.preventDefault();
             const email = usrEmail.value.trim().toLowerCase();
             if (!isValidGmail(email)) return showToast('වලංගු @gmail.com ලිපිනයක් අනිවාර්යයි.');
             const regNo = usrRegNo.value.trim().toUpperCase();
-            await setDoc(doc(db, 'authorized_users', regNo.replace(/[^A-Z0-9_-]/g, '_')), {
-                regNo, rank: usrRank.value, name: usrName.value.trim(), unit: usrUnit.value.trim(),
-                email, phone: usrPhone.value.trim(), pin: usrPin.value.trim(),
-                role: 'OPERATOR', status: usrStatus.value, mustChangePin: false, oneTimeCode: null, oneTimeCodeUsed: true
-            }, { merge: true });
+            await setDoc(doc(db, 'authorized_users', docKeyForReg(regNo)), { regNo, rank: usrRank.value, name: usrName.value.trim(), unit: usrUnit.value.trim(), email, phone: usrPhone.value.trim(), pin: usrPin.value.trim(), role: 'OPERATOR', status: usrStatus.value, mustChangePin: false, oneTimeCode: null, oneTimeCodeUsed: true, oneTimeCodeExpiresAt: 0 }, { merge: true });
             showToast(`${regNo} සුරකින ලදී.`); resetAdminUserForm();
         };
-        window.deleteAdminOperator = (docId, regNo) => {
-            openConfirmModal('ඉවත් කිරීම', `${regNo} Operator ඉවත් කරන්නද?`, async (ok) => { if (ok) { await deleteDoc(doc(db, 'authorized_users', docId)); showToast(`${regNo} ඉවත් කරන ලදී.`); } });
-        };
+        window.deleteAdminOperator = (docId, regNo) => openConfirmModal('ඉවත් කිරීම', `${regNo} Operator ඉවත් කරන්නද?`, async (ok) => { if (ok) { await deleteDoc(doc(db, 'authorized_users', docId)); showToast(`${regNo} ඉවත් කරන ලදී.`); } });
         function renderAdminUsersList() {
-            adminUsersList.innerHTML = state.usersList.map(u => `
-                <div class="bg-slate-950 border border-slate-800 p-2 rounded-xl flex justify-between items-center gap-2">
-                    <div class="min-w-0"><b>${escapeHtml(u.regNo)}</b> • ${escapeHtml(u.rank)} ${escapeHtml(u.name)} <span class="text-amber-300">(${escapeHtml(u.email || 'Gmail නැත')})</span> <span class="text-emerald-400 font-mono">PIN:${escapeHtml(String(u.pin))}</span></div>
-                    <div class="flex gap-1 shrink-0">
-                        <button onclick="editAdminOperator('${escapeHtml(u.regNo)}')" class="px-2 py-1 bg-blue-900 text-blue-200 rounded-lg font-bold">Edit</button>
-                        <button onclick="deleteAdminOperator('${escapeHtml(u.id || u.regNo)}','${escapeHtml(u.regNo)}')" class="px-2 py-1 bg-red-950 text-red-300 rounded-lg font-bold">Del</button>
-                    </div>
-                </div>`).join('');
+            adminUsersList.innerHTML = state.usersList.map(u => `<div class="bg-slate-950 border border-slate-800 p-2 rounded-xl flex justify-between items-center gap-2"><div class="min-w-0"><b>${escapeHtml(u.regNo)}</b> • ${escapeHtml(u.rank)} ${escapeHtml(u.name)} <span class="text-amber-300">(${escapeHtml(u.email || 'Gmail නැත')})</span> <span class="text-emerald-400 font-mono">PIN:${escapeHtml(String(u.pin))}</span></div><div class="flex gap-1 shrink-0"><button onclick="editAdminOperator('${escapeHtml(u.regNo)}')" class="px-2 py-1 bg-blue-900 text-blue-200 rounded-lg font-bold">Edit</button><button onclick="deleteAdminOperator('${escapeHtml(u.id || docKeyForReg(u.regNo))}','${escapeHtml(u.regNo)}')" class="px-2 py-1 bg-red-950 text-red-300 rounded-lg font-bold">Del</button></div></div>`).join('');
         }
-        window.saveGlobalSheetUrl = async () => {
-            await setDoc(doc(db, 'app_settings', 'global'), { officeSheetUrl: adminSheetUrlInput.value.trim(), gatewayWebhookUrl: adminGatewayUrlInput.value.trim() }, { merge: true });
-            showToast('Settings සුරකින ලදී.');
-        };
+        window.saveGlobalSheetUrl = async () => { await setDoc(doc(db, 'app_settings', 'global'), { officeSheetUrl: adminSheetUrlInput.value.trim(), gatewayWebhookUrl: adminGatewayUrlInput.value.trim() }, { merge: true }); showToast('Settings සුරකින ලදී.'); };
         window.showFieldHint = (k) => { hintPopupTitle.textContent = k; hintPopupBody.textContent = state.fieldHints[k] || DEFAULT_HINTS[k] || ''; hintPopupModal.classList.remove('hidden'); };
         function renderAdminHintsEditor() { adminHintsFormContainer.innerHTML = Object.keys(DEFAULT_HINTS).map(k => `<div class="bg-slate-950 p-2 rounded-lg"><label class="block text-slate-400">${k}</label><input id="hintEdit_${k}" value="${escapeHtml(state.fieldHints[k]||'')}" class="w-full px-2 py-1 bg-slate-900 rounded text-white"></div>`).join(''); }
         window.saveCustomHints = async () => { const h = {}; Object.keys(DEFAULT_HINTS).forEach(k => h[k] = document.getElementById(`hintEdit_${k}`).value.trim()); await setDoc(doc(db, 'app_settings', 'global'), { fieldHints: h }, { merge: true }); showToast('Hints සුරකින ලදී.'); };
