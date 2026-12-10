@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="si" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#020617">
+    <title>දේශන සහභාගිත්ව පද්ධතිය</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { fontFamily: { sans: ['"Noto Sans Sinhala"', 'Inter', 'sans-serif'] } } }
+        }
+    </script>
+    <style>
+        html, body { font-family: 'Noto Sans Sinhala', 'Inter', sans-serif; font-size: 8.5pt; }
+        input, button { font-size: 8.5pt !important; }
+        @media print {
+            @page { size: A4 portrait; margin: 8mm; }
+            body { background: #fff !important; color: #0f172a !important; }
+            .no-print { display: none !important; }
+            #printArea { display: block !important; }
+            table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+            th, td { border: 1px solid #cbd5e1; padding: 3px 5px; font-size: 7.5pt; }
+            th { background: #1e293b; color: #fff; }
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen pb-16">
+
+    <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 no-print">
+        <div class="max-w-5xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 min-w-0">
+                <a href="./index.html" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold flex items-center gap-1 shrink-0">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                    <span>වාහන App</span>
+                </a>
+                <div class="min-w-0">
+                    <h1 class="font-extrabold text-violet-300 truncate">දේශන සඳහා සහභාගි වූ අයවලුන්</h1>
+                    <p id="sheetSyncStatus" class="text-slate-400 truncate">Google Sheet link එක ඇතුළත් කර Sync කරන්න</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" onclick="fetchAndParseLectureSheet(true)" class="px-2.5 py-1.5 bg-blue-600 text-white rounded-xl font-bold flex items-center gap-1">
+                    <i id="syncIcon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Sync Sheet</span>
+                </button>
+                <button type="button" onclick="downloadCsv()" class="px-2.5 py-1.5 bg-emerald-600 text-white rounded-xl font-bold">CSV</button>
+                <button type="button" onclick="window.print()" class="px-2.5 py-1.5 bg-violet-600 text-white rounded-xl font-bold">PDF</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-3 pt-3 space-y-3">
+        <!-- Sheet & Webhook Config -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2 no-print">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-slate-300 font-bold mb-1">Lectures Google Sheet Link</label>
+                    <input type="url" id="sheetUrlInput" placeholder="https://docs.google.com/spreadsheets/d/..." class="w-full px-3 py-2 bg-slate-950 border border-violet-600/60 rounded-xl text-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-slate-300 font-bold mb-1">Apps Script Webhook URL (Save සඳහා)</label>
+                    <input type="url" id="webhookUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white outline-none">
+                </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span id="totalStatsPill" class="text-emerald-300 font-bold">Sessions: 0 | Attendees: 0</span>
+                <button type="button" onclick="saveConfigAndSync()" class="px-3.5 py-1.5 bg-amber-500 text-slate-950 font-extrabold rounded-xl">Save Link & Sync</button>
+            </div>
+        </section>
+
+        <!-- Session Header -->
+        <section class="bg-slate-900 border border-violet-700/50 rounded-2xl p-3 space-y-2.5 no-print">
+            <div class="flex items-center justify-between">
+                <h2 class="font-extrabold text-amber-300">දේශන මාතෘකාව / Session Header</h2>
+                <button type="button" onclick="resetSessionHeader()" class="px-2.5 py-1 bg-slate-800 text-slate-200 rounded-lg font-bold">Clear</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input type="text" id="lecTopic" placeholder="මාතෘකාව (දේශනය)" class="sm:col-span-2 px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white outline-none">
+                <input type="text" id="lecLecturer" placeholder="දේශක" class="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white outline-none">
+                <input type="text" id="lecVenue" placeholder="ස්ථානය" class="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white outline-none">
+                <input type="date" id="lecDate" class="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white outline-none">
+                <input type="text" id="lecTime" placeholder="වේලාව (e.g. 1030 - 1230)" class="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white outline-none">
+            </div>
+
+            <!-- Attendee Form -->
+            <form id="attendeeForm" onsubmit="addOrUpdateAttendee(event)" class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span id="formModeTitle" class="font-extrabold text-emerald-400">+ සහභාගි වූ අයගේ විස්තර (SVC NO Auto-Fill)</span>
+                    <button type="button" id="cancelEditBtn" onclick="cancelEdit()" class="hidden text-amber-300 underline font-bold">Cancel</button>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <input type="text" id="fSvcNo" required oninput="autoFillBySvc(this.value)" placeholder="SVC NO" class="uppercase font-mono font-bold px-2.5 py-2 bg-slate-900 border border-emerald-600/60 rounded-xl text-white outline-none">
+                    <input type="text" id="fRank" required placeholder="RANK" class="uppercase px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white outline-none">
+                    <input type="text" id="fName" required placeholder="NAME" class="uppercase px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white outline-none">
+                    <input type="text" id="fUnit" required placeholder="UNIT" class="uppercase px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white outline-none">
+                    <input type="text" id="fWorking" placeholder="WORKING PLACE" class="uppercase px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white outline-none">
+                    <input type="text" id="fSfhq" placeholder="SFHQ" class="uppercase px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white outline-none">
+                    <input type="text" id="fDiv" placeholder="DIV" class="uppercase px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white outline-none">
+                    <input type="text" id="fBde" placeholder="BDE" class="uppercase px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white outline-none">
+                </div>
+                <div class="flex gap-2">
+                    <button type="submit" id="submitRowBtn" class="flex-1 py-2.5 bg-emerald-600 text-white font-extrabold rounded-xl">ADD TO SESSION</button>
+                    <button type="button" id="deleteRowBtn" onclick="deleteEditingRow()" class="hidden px-3 py-2.5 bg-red-600 text-white font-extrabold rounded-xl">Delete</button>
+                </div>
+            </form>
+
+            <!-- Draft Preview -->
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 space-y-2">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <span class="font-extrabold text-violet-300">Draft Rows (<span id="draftCount">0</span>)</span>
+                    <button type="button" onclick="saveSessionToSheet()" class="px-3.5 py-1.5 bg-amber-500 text-slate-950 font-extrabold rounded-xl">SAVE TO SHEET (+2 Rows Gap)</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full border-collapse text-left">
+                        <thead>
+                            <tr class="bg-slate-900 text-slate-300">
+                                <th class="p-1.5 border border-slate-800">S/N</th>
+                                <th class="p-1.5 border border-slate-800">SVC NO</th>
+                                <th class="p-1.5 border border-slate-800">RANK</th>
+                                <th class="p-1.5 border border-slate-800">NAME</th>
+                                <th class="p-1.5 border border-slate-800">UNIT</th>
+                                <th class="p-1.5 border border-slate-800">WORKING PLACE</th>
+                                <th class="p-1.5 border border-slate-800">SFHQ</th>
+                                <th class="p-1.5 border border-slate-800">DIV</th>
+                                <th class="p-1.5 border border-slate-800">BDE</th>
+                            </tr>
+                        </thead>
+                        <tbody id="draftBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search & View Mode -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center gap-2 flex-wrap no-print">
+            <input type="text" id="searchInput" oninput="renderSessions()" placeholder="Search මාතෘකාව, දේශක, SVC NO, NAME, UNIT, DIV..." class="flex-1 min-w-[200px] px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white outline-none">
+            <button type="button" id="viewCardsBtn" onclick="setViewMode('cards')" class="px-3 py-2 bg-blue-600 text-white rounded-xl font-bold">Cards</button>
+            <button type="button" id="viewTableBtn" onclick="setViewMode('table')" class="px-3 py-2 bg-slate-800 text-slate-200 rounded-xl font-bold">Sheet Table</button>
+        </section>
+
+        <!-- Parsed Sessions from Google Sheet -->
+        <section id="sessionsContainer" class="space-y-4 no-print"></section>
+        <section id="printArea" class="hidden"></section>
+    </main>
+
+    <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 hidden bg-slate-800 border border-slate-600 text-white px-4 py-2 rounded-full font-bold shadow-xl z-50"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, collection, addDoc, updateDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const FIREBASE_CONFIG = {
+            apiKey: "AIzaSyB1nSXyDff2uXHxcSY4Uxr0xP9jPZXDKiM",
+            authDomain: "section-fb572.firebaseapp.com",
+            projectId: "section-fb572",
+            storageBucket: "section-fb572.firebasestorage.app",
+            messagingSenderId: "846325687512",
+            appId: "1:846325687512:web:5553cebeb3b275aa3b23ad",
+            measurementId: "G-X6FYSB7L6C"
+        };
+
+        const DEFAULT_SHEET_URL = "https://docs.google.com/spreadsheets/d/1peCIuYHFyKPB77a9RUXH4rb1VdK0rDUo/edit?usp=drivesdk&ouid=104715244605931535511&rtpof=true&sd=true";
+        const app = initializeApp(FIREBASE_CONFIG);
+        const db = getFirestore(app);
+
+        const state = {
+            sheetUrl: DEFAULT_SHEET_URL,
+            webhookUrl: '',
+            sessions: [],
+            draftRows: [],
+            viewMode: 'cards',
+            editingSessionId: null,
+            editingRowIdx: null
+        };
+
+        const norm = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.remove('hidden'); clearTimeout(window._t); window._t = setTimeout(() => el.classList.add('hidden'), 3000); }
+        function parseSheetUrl(url) { const m = String(url || '').match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/); if (!m) return null; const g = String(url).match(/[#?&]gid=([0-9]+)/); return { id: m[1], gid: g ? g[1] : '' }; }
+
+        async function init() {
+            try { await signInAnonymously(getAuth(app)); } catch (_) {}
+            try {
+                const snap = await getDoc(doc(db, 'app_settings', 'global'));
+                if (snap.exists()) {
+                    const d = snap.data();
+                    state.sheetUrl = (d.lectureSheetUrl || DEFAULT_SHEET_URL).trim();
+                    state.webhookUrl = (d.gatewayWebhookUrl || '').trim();
+                }
+            } catch (_) {}
+            sheetUrlInput.value = state.sheetUrl;
+            webhookUrlInput.value = state.webhookUrl;
+            lecDate.value = new Date().toISOString().split('T')[0];
+            await loadFirestoreSessions();
+            await fetchAndParseLectureSheet(false);
+            lucide.createIcons();
+        }
+
+        window.saveConfigAndSync = async () => {
+            state.sheetUrl = sheetUrlInput.value.trim();
+            state.webhookUrl = webhookUrlInput.value.trim();
+            await setDoc(doc(db, 'app_settings', 'global'), { lectureSheetUrl: state.sheetUrl, gatewayWebhookUrl: state.webhookUrl }, { merge: true });
+            toast('Settings saved.');
+            await fetchAndParseLectureSheet(true);
+        };
+
+        async function loadFirestoreSessions() {
+            const snap = await getDocs(collection(db, 'lecture_sessions'));
+            const fsSessions = snap.docs.map(d => ({ id: d.id, source: 'app', ...d.data() }));
+            if (fsSessions.length) state.sessions = fsSessions.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+        }
+
+        // Parse stacked blocks from Google Sheet (supports both Unicode and legacy FM headers)
+        function parseSheetRowsToSessions(rows) {
+            const blocks = [];
+            let current = null;
+            let inTable = false;
+
+            const pushCurrent = () => {
+                if (current && (current.rows.length || current.topic || current.lecturer || current.venue)) {
+                    blocks.push(current);
+                }
+            };
+
+            rows.forEach((r, idx) => {
+                const line = r.join(' ').trim();
+                const c1 = String(r[1] || r[0] || '').trim();
+                const c2 = String(r[2] || r[1] || '').trim();
+
+                const isTopic = /මාතෘකාව|u;dldj|topic/i.test(line);
+                const isLecturer = /දේශක|foayi|lecturer/i.test(line);
+                const isVenue = /ස්ථානය|ia:dkh|venue/i.test(line);
+                const isDateTime = /දිනය|වේලාව|èkh|date/i.test(line);
+                const isTableHeader = /^s\/?n$/i.test(c1) && /svc/i.test(c2);
+
+                if (isTopic && (!current || current.rows.length > 0)) {
+                    pushCurrent();
+                    current = { id: `sheet_${idx}`, source: 'sheet', topic: line, lecturer: '', venue: '', date: '', time: '', rows: [] };
+                    inTable = false;
+                    return;
+                }
+                if (!current) current = { id: `sheet_${idx}`, source: 'sheet', topic: 'දේශනය', lecturer: '', venue: '', date: '', time: '', rows: [] };
+
+                if (isTopic) current.topic = line.replace(/^.*?[:(]\s*/i, '').replace(/\)\s*$/, '').trim() || line;
+                else if (isLecturer) current.lecturer = line.replace(/^.*?[:(]\s*/i, '').replace(/\)\s*$/, '').trim() || line;
+                else if (isVenue) current.venue = line.replace(/^.*?[:(]\s*/i, '').replace(/\)\s*$/, '').trim() || line;
+                else if (isDateTime) {
+                    const dm = line.match(/\d{4}[-/$]\d{1,2}[-/$]\d{1,2}/);
+                    const tm = line.match(/\d{3,4}\s*-\s*\d{3,4}|\d{1,2}\.\d{2}\s*-\s*\d{1,2}\.\d{2}/);
+                    current.date = dm ? dm[0] : line;
+                    current.time = tm ? tm[0] : '';
+                } else if (isTableHeader) {
+                    inTable = true;
+                } else if (inTable && (c2.includes('/') || /^[OS]\/[A-Z0-9]/i.test(c2))) {
+                    current.rows.push({
+                        svcNo: c2,
+                        rank: String(r[3] || '').trim(),
+                        name: String(r[4] || '').trim(),
+                        unit: String(r[5] || '').trim(),
+                        workingPlace: String(r[6] || '').trim(),
+                        sfhq: String(r[7] || '').trim(),
+                        div: String(r[8] || '').trim(),
+                        bde: String(r[9] || '').trim()
+                    });
+                }
+            });
+            pushCurrent();
+            return blocks.reverse();
+        }
+
+        window.fetchAndParseLectureSheet = async (showMsg = false) => {
+            const parsed = parseSheetUrl(state.sheetUrl);
+            if (!parsed) return toast('Invalid Google Sheet URL.');
+            syncIcon.classList.add('animate-spin');
+            try {
+                const res = await fetch(`https://docs.google.com/spreadsheets/d/${parsed.id}/gviz/tq?tqx=out:json${parsed.gid ? `&gid=${parsed.gid}` : ''}&_t=${Date.now()}`);
+                const txt = await res.text();
+                const json = JSON.parse(txt.substring(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
+                const rows = (json.table?.rows || []).map(r => (r.c || []).map(c => c ? String(c.f ?? c.v ?? '').trim() : ''));
+                const parsedBlocks = parseSheetRowsToSessions(rows);
+                const appOnly = state.sessions.filter(s => s.source === 'app');
+                state.sessions = [...appOnly, ...parsedBlocks];
+                sheetSyncStatus.textContent = `Synced ${rows.length} rows • ${state.sessions.length} sessions (${new Date().toLocaleTimeString()})`;
+                renderSessions();
+                if (showMsg) toast('Sheet synced & rendered.');
+            } catch (e) {
+                sheetSyncStatus.textContent = 'Sheet fetch error (check sharing/link).';
+                if (showMsg) toast('Sync failed.');
+            } finally {
+                syncIcon.classList.remove('animate-spin');
+            }
+        };
+
+        function findSvcRecord(svcNo) {
+            const k = norm(svcNo); if (k.length < 3) return null;
+            for (const s of state.sessions) { const f = (s.rows || []).find(r => norm(r.svcNo) === k); if (f) return f; }
+            return state.draftRows.find(r => norm(r.svcNo) === k) || null;
+        }
+        window.autoFillBySvc = (val) => {
+            const rec = findSvcRecord(val); if (!rec) return;
+            if (!fRank.value) fRank.value = rec.rank || '';
+            if (!fName.value) fName.value = rec.name || '';
+            if (!fUnit.value) fUnit.value = rec.unit || '';
+            if (!fWorking.value) fWorking.value = rec.workingPlace || '';
+            if (!fSfhq.value) fSfhq.value = rec.sfhq || '';
+            if (!fDiv.value) fDiv.value = rec.div || '';
+            if (!fBde.value) fBde.value = rec.bde || '';
+        };
+
+        window.addOrUpdateAttendee = async (e) => {
+            e.preventDefault();
+            const row = { svcNo: fSvcNo.value.trim().toUpperCase(), rank: fRank.value.trim().toUpperCase(), name: fName.value.trim().toUpperCase(), unit: fUnit.value.trim().toUpperCase(), workingPlace: fWorking.value.trim().toUpperCase(), sfhq: fSfhq.value.trim().toUpperCase(), div: fDiv.value.trim().toUpperCase(), bde: fBde.value.trim().toUpperCase() };
+            if (state.editingSessionId) {
+                const s = state.sessions.find(x => x.id === state.editingSessionId);
+                if (s && state.editingRowIdx !== null) {
+                    const next = [...(s.rows || [])]; next[state.editingRowIdx] = row; s.rows = next;
+                    if (s.source === 'app') await updateDoc(doc(db, 'lecture_sessions', s.id), { rows: next });
+                    renderSessions(); toast(`Updated ${row.svcNo}`);
+                }
+                cancelEdit(); return;
+            }
+            if (state.editingRowIdx !== null) state.draftRows[state.editingRowIdx] = row;
+            else state.draftRows.push(row);
+            cancelEdit(); renderDraft();
+        };
+
+        window.touchSvcToEdit = (sessionId, rowIdx) => {
+            const rows = sessionId ? (state.sessions.find(x => x.id === sessionId)?.rows || []) : state.draftRows;
+            const r = rows[rowIdx]; if (!r) return;
+            state.editingSessionId = sessionId; state.editingRowIdx = rowIdx;
+            fSvcNo.value = r.svcNo || ''; fRank.value = r.rank || ''; fName.value = r.name || ''; fUnit.value = r.unit || ''; fWorking.value = r.workingPlace || ''; fSfhq.value = r.sfhq || ''; fDiv.value = r.div || ''; fBde.value = r.bde || '';
+            formModeTitle.textContent = `✎ Editing ${r.svcNo}`; submitRowBtn.textContent = 'UPDATE ROW';
+            cancelEditBtn.classList.remove('hidden'); deleteRowBtn.classList.remove('hidden');
+            fSvcNo.focus();
+        };
+        window.cancelEdit = () => { state.editingSessionId = null; state.editingRowIdx = null; attendeeForm.reset(); formModeTitle.textContent = '+ සහභාගි වූ අයගේ විස්තර (SVC NO Auto-Fill)'; submitRowBtn.textContent = 'ADD TO SESSION'; cancelEditBtn.classList.add('hidden'); deleteRowBtn.classList.add('hidden'); };
+        window.deleteEditingRow = async () => {
+            if (state.editingRowIdx === null) return;
+            if (state.editingSessionId) {
+                const s = state.sessions.find(x => x.id === state.editingSessionId);
+                if (s) { s.rows = (s.rows || []).filter((_, i) => i !== state.editingRowIdx); if (s.source === 'app') await updateDoc(doc(db, 'lecture_sessions', s.id), { rows: s.rows }); renderSessions(); }
+            } else { state.draftRows.splice(state.editingRowIdx, 1); renderDraft(); }
+            cancelEdit();
+        };
+        window.resetSessionHeader = () => { lecTopic.value = ''; lecLecturer.value = ''; lecVenue.value = ''; lecTime.value = ''; state.draftRows = []; cancelEdit(); renderDraft(); };
+
+        function renderDraft() {
+            draftCount.textContent = state.draftRows.length;
+            draftBody.innerHTML = state.draftRows.map((r, i) => `<tr><td class="p-1.5 border border-slate-800">${i+1}</td><td class="p-1.5 border border-slate-800 font-mono text-sky-300 underline cursor-pointer" onclick="touchSvcToEdit(null,${i})">${esc(r.svcNo)}</td><td class="p-1.5 border border-slate-800">${esc(r.rank)}</td><td class="p-1.5 border border-slate-800">${esc(r.name)}</td><td class="p-1.5 border border-slate-800">${esc(r.unit)}</td><td class="p-1.5 border border-slate-800">${esc(r.workingPlace)}</td><td class="p-1.5 border border-slate-800">${esc(r.sfhq)}</td><td class="p-1.5 border border-slate-800">${esc(r.div)}</td><td class="p-1.5 border border-slate-800">${esc(r.bde)}</td></tr>`).join('') || '<tr><td colspan="9" class="p-3 text-center text-slate-500">No draft rows</td></tr>';
+        }
+
+        window.saveSessionToSheet = async () => {
+            if (!state.draftRows.length) return toast('Add attendees first.');
+            const sessionDoc = { topic: lecTopic.value.trim() || 'දේශනය', lecturer: lecLecturer.value.trim() || '-', venue: lecVenue.value.trim() || '-', date: lecDate.value || '', time: lecTime.value.trim() || '-', rows: [...state.draftRows], createdAtMs: Date.now(), source: 'app' };
+            const ref = await addDoc(collection(db, 'lecture_sessions'), sessionDoc);
+            state.sessions.unshift({ id: ref.id, ...sessionDoc });
+            if (state.webhookUrl) {
+                await fetch(state.webhookUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'save_lecture_session', sheetUrl: state.sheetUrl, blankRowsAfter: 2, session: sessionDoc }) }).catch(() => {});
+            }
+            state.draftRows = []; lecTopic.value = ''; renderDraft(); renderSessions();
+            toast('Saved (+2 rows gap).');
+        };
+
+        window.setViewMode = (m) => { state.viewMode = m; viewCardsBtn.className = m === 'cards' ? 'px-3 py-2 bg-blue-600 text-white rounded-xl font-bold' : 'px-3 py-2 bg-slate-800 text-slate-200 rounded-xl font-bold'; viewTableBtn.className = m === 'table' ? 'px-3 py-2 bg-blue-600 text-white rounded-xl font-bold' : 'px-3 py-2 bg-slate-800 text-slate-200 rounded-xl font-bold'; renderSessions(); };
+
+        window.renderSessions = () => {
+            const q = searchInput.value.trim().toLowerCase();
+            const list = state.sessions.map(s => ({
+                ...s,
+                filteredRows: (s.rows || []).filter(r => !q || [s.topic, s.lecturer, s.venue, s.date, r.svcNo, r.rank, r.name, r.unit, r.workingPlace, r.sfhq, r.div, r.bde].join(' ').toLowerCase().includes(q))
+            })).filter(s => !q || s.filteredRows.length > 0 || [s.topic, s.lecturer, s.venue, s.date].join(' ').toLowerCase().includes(q));
+
+            const totalAttendees = list.reduce((acc, s) => acc + s.filteredRows.length, 0);
+            totalStatsPill.textContent = `Sessions: ${list.length} | Attendees: ${totalAttendees}`;
+
+            sessionsContainer.innerHTML = list.map((s, idx) => {
+                const bodyHtml = state.viewMode === 'cards'
+                    ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${s.filteredRows.map((r, i) => `<div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 space-y-1"><div class="flex justify-between items-center"><button type="button" onclick="touchSvcToEdit('${s.id}',${i})" class="font-mono font-extrabold text-sky-300 underline">#${i+1} • ${esc(r.svcNo)}</button><span class="px-2 py-0.5 rounded bg-violet-950 text-violet-300 font-bold">${esc(r.rank)}</span></div><div class="font-bold text-white">${esc(r.name)}</div><div class="text-slate-400">Unit: <b class="text-slate-200">${esc(r.unit)}</b> | Work: <b class="text-slate-200">${esc(r.workingPlace || '-')}</b></div><div class="text-slate-400">SFHQ: ${esc(r.sfhq || '-')} | DIV: ${esc(r.div || '-')} | BDE: ${esc(r.bde || '-')}</div></div>`).join('')}</div>`
+                    : `<div class="overflow-x-auto"><table class="w-full border-collapse text-left"><thead><tr class="bg-slate-950 text-slate-300"><th class="p-1.5 border border-slate-800">S/N</th><th class="p-1.5 border border-slate-800">SVC NO</th><th class="p-1.5 border border-slate-800">RANK</th><th class="p-1.5 border border-slate-800">NAME</th><th class="p-1.5 border border-slate-800">UNIT</th><th class="p-1.5 border border-slate-800">WORKING PLACE</th><th class="p-1.5 border border-slate-800">SFHQ</th><th class="p-1.5 border border-slate-800">DIV</th><th class="p-1.5 border border-slate-800">BDE</th></tr></thead><tbody>${s.filteredRows.map((r, i) => `<tr><td class="p-1.5 border border-slate-800">${i+1}</td><td class="p-1.5 border border-slate-800 font-mono text-sky-300 underline cursor-pointer" onclick="touchSvcToEdit('${s.id}',${i})">${esc(r.svcNo)}</td><td class="p-1.5 border border-slate-800">${esc(r.rank)}</td><td class="p-1.5 border border-slate-800">${esc(r.name)}</td><td class="p-1.5 border border-slate-800">${esc(r.unit)}</td><td class="p-1.5 border border-slate-800">${esc(r.workingPlace)}</td><td class="p-1.5 border border-slate-800">${esc(r.sfhq)}</td><td class="p-1.5 border border-slate-800">${esc(r.div)}</td><td class="p-1.5 border border-slate-800">${esc(r.bde)}</td></tr>`).join('')}</tbody></table></div>`;
+
+                return `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2.5"><div class="border-b border-slate-800 pb-2"><div class="font-extrabold text-amber-300">#${idx+1} • දේශනය: ${esc(s.topic)}</div><div class="text-slate-300">දේශක: <b>${esc(s.lecturer || '-')}</b> | ස්ථානය: <b>${esc(s.venue || '-')}</b> | දිනය: <b>${esc(s.date || '-')}</b> | වේලාව: <b>${esc(s.time || '-')}</b> (${s.filteredRows.length})</div></div>${bodyHtml}</div>`;
+            }).join('') || '<div class="text-center py-8 bg-slate-900 border border-slate-800 rounded-2xl text-slate-400 font-bold">No lecture records found</div>';
+
+            printArea.innerHTML = `<h2 style="font-weight:800;margin-bottom:8px;">දේශන සඳහා සහභාගි වූ අයවලුන්</h2>` + list.map(s => `<div style="margin-bottom:12px;"><div style="font-weight:700;margin-bottom:4px;">${esc(s.topic)} | දේශක: ${esc(s.lecturer)} | ස්ථානය: ${esc(s.venue)} | ${esc(s.date)} ${esc(s.time)}</div><table><thead><tr><th>S/N</th><th>SVC NO</th><th>RANK</th><th>NAME</th><th>UNIT</th><th>WORKING PLACE</th><th>SFHQ</th><th>DIV</th><th>BDE</th></tr></thead><tbody>${s.filteredRows.map((r, i) => `<tr><td>${i+1}</td><td>${esc(r.svcNo)}</td><td>${esc(r.rank)}</td><td>${esc(r.name)}</td><td>${esc(r.unit)}</td><td>${esc(r.workingPlace)}</td><td>${esc(r.sfhq)}</td><td>${esc(r.div)}</td><td>${esc(r.bde)}</td></tr>`).join('')}</tbody></table></div>`).join('');
+        };
+
+        window.downloadCsv = () => {
+            const lines = ['TOPIC,LECTURER,VENUE,DATE,TIME,SN,SVC_NO,RANK,NAME,UNIT,WORKING_PLACE,SFHQ,DIV,BDE'];
+            state.sessions.forEach(s => (s.rows || []).forEach((r, i) => lines.push([s.topic, s.lecturer, s.venue, s.date, s.time, i+1, r.svcNo, r.rank, r.name, r.unit, r.workingPlace, r.sfhq, r.div, r.bde].map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(',')));
+            const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'lectures_attendance.csv'; a.click();
+        };
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
