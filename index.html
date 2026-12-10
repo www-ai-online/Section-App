@@ -35,7 +35,7 @@
         @media print {
             @page { size: A4 portrait; margin: 10mm; }
             html, body { background: #fff !important; color: #000 !important; font-size: 8.5pt !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-            #loginScreen, #mainAppShell, #addTempModal, #adminModal, #chatModal, #newOpRequestModal, #changeEmailModal, #exitOpModal, #pinDispatchModal, #confirmModal, #toastBox, #forcePinChangeModal, #adminReviewNewOpModal, #hintPopupModal { display: none !important; }
+            #loginScreen, #mainAppShell, #addTempModal, #adminModal, #chatModal, #changeEmailAuthModal, #changeEmailModal, #newOpRequestModal, #exitOpModal, #pinDispatchModal, #confirmModal, #toastBox, #forcePinChangeModal, #adminReviewNewOpModal, #hintPopupModal { display: none !important; }
             #printReportRoot { display: block !important; position: static !important; width: 100% !important; color: #000 !important; }
             #printReportRoot table { width: 100% !important; border-collapse: collapse !important; }
             #printReportRoot th, #printReportRoot td { border: 1px solid #334155 !important; padding: 4px 5px !important; text-align: left !important; font-size: 8pt !important; word-break: break-word; }
@@ -57,7 +57,7 @@
                         <h1 class="font-extrabold text-white truncate">වාහන පාලන පද්ධතිය</h1>
                         <div id="cloudStatusPill" class="flex items-center gap-1 text-slate-400 truncate">
                             <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
-                            <span>සම්බන්ධ වෙමින්...</span>
+                            <span>Connecting...</span>
                         </div>
                     </div>
                 </div>
@@ -82,7 +82,7 @@
                         <label class="font-bold text-slate-300">Registration Number (Reg No)</label>
                         <button type="button" onclick="showFieldHint('loginRegNo')" class="text-amber-400 font-bold">Hint</button>
                     </div>
-                    <input type="text" id="loginRegNo" required autocomplete="off" oninput="syncGuestRegFromLogin()" class="w-full px-3 py-2 font-bold uppercase bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
+                    <input type="text" id="loginRegNo" required autocomplete="off" class="w-full px-3 py-2 font-bold uppercase bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
                 </div>
                 <div>
                     <div class="flex items-center justify-between mb-1">
@@ -115,7 +115,7 @@
         </div>
     </div>
 
-    <!-- FORCE PIN CHANGE -->
+    <!-- FORCE PIN CHANGE (supports OTP / 1-time code flow) -->
     <div id="forcePinChangeModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-3">
         <div class="bg-slate-900 border border-amber-500/60 rounded-2xl max-w-xs w-full p-4 space-y-3">
             <h4 class="font-extrabold text-amber-400">Set New PIN</h4>
@@ -268,39 +268,54 @@
         </main>
     </div>
 
-    <!-- PRIVATE CHAT MODAL (OWN CHATS ONLY FOR OPERATOR) -->
+    <!-- ZERO-LEAK CHAT MODAL -->
     <div id="chatModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex items-end sm:items-center justify-center p-0 sm:p-3">
         <div class="bg-slate-900 w-full max-w-lg rounded-t-2xl sm:rounded-2xl border border-slate-700 p-4 flex flex-col max-h-[92vh]">
             <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
                 <div>
-                    <h3 id="chatModalTitle" class="font-extrabold text-white">Private Chat</h3>
-                    <p id="chatModalSubtitle" class="text-slate-400">Own records only</p>
+                    <h3 id="chatModalTitle" class="font-extrabold text-white">Request Desk</h3>
+                    <p id="chatModalSubtitle" class="text-slate-400">History hidden outside Admin</p>
                 </div>
                 <button onclick="closeChatModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
-            <div id="chatMessagesContainer" class="flex-1 overflow-y-auto py-3 space-y-2.5 min-h-[180px]"></div>
+            <div id="chatMessagesContainer" class="flex-1 overflow-y-auto py-3 space-y-2.5 min-h-[140px]"></div>
 
-            <!-- Pre-login actions (NO arbitrary email input for reset) -->
+            <!-- Pre-login actions: NO chat history displayed -->
             <div id="guestChatActions" class="pt-2.5 border-t border-slate-800 space-y-2">
-                <input type="text" id="guestReqRegNo" placeholder="Reg No (e.g. S/680746)" oninput="this.value=this.value.toUpperCase(); renderChatMessages();" class="w-full px-2.5 py-2 uppercase bg-slate-800 border border-slate-700 rounded-xl text-white">
+                <input type="text" id="guestReqRegNo" placeholder="Reg No (e.g. S/680746)" oninput="this.value=this.value.toUpperCase()" class="w-full px-2.5 py-2 uppercase bg-slate-800 border border-slate-700 rounded-xl text-white">
                 <div class="grid grid-cols-3 gap-1.5">
                     <button type="button" onclick="sendResetPinRequest()" class="py-2 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-xl font-extrabold">RESET MY PIN</button>
-                    <button type="button" onclick="openChangeEmailModal()" class="py-2 bg-blue-950/70 text-blue-300 border border-blue-700/50 rounded-xl font-extrabold">Change Gmail</button>
+                    <button type="button" onclick="openChangeEmailAuthModal()" class="py-2 bg-blue-950/70 text-blue-300 border border-blue-700/50 rounded-xl font-extrabold">Change Gmail</button>
                     <button type="button" onclick="openNewOperatorRequestModal()" class="py-2 bg-emerald-950/70 text-emerald-300 border border-emerald-700/50 rounded-xl font-extrabold">NEW OP</button>
                 </div>
             </div>
 
-            <!-- Logged-in operator actions -->
+            <!-- Logged-in operator actions: NO chat history displayed -->
             <div id="operatorChatActions" class="hidden pt-2.5 border-t border-slate-800 grid grid-cols-2 gap-1.5">
                 <button type="button" onclick="sendResetPinRequest()" class="py-2 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-xl font-extrabold">RESET MY PIN</button>
-                <button type="button" onclick="openChangeEmailModal()" class="py-2 bg-blue-950/70 text-blue-300 border border-blue-700/50 rounded-xl font-extrabold">Change Gmail</button>
+                <button type="button" onclick="openChangeEmailAuthModal()" class="py-2 bg-blue-950/70 text-blue-300 border border-blue-700/50 rounded-xl font-extrabold">Change Gmail</button>
                 <button type="button" onclick="openExitOperatorModal()" class="py-2 bg-red-950/70 text-red-300 border border-red-700/50 rounded-xl font-extrabold">EXIT MY OP</button>
                 <button type="button" onclick="openNewOperatorRequestModal()" class="py-2 bg-emerald-950/70 text-emerald-300 border border-emerald-700/50 rounded-xl font-extrabold">NEW OP</button>
             </div>
         </div>
     </div>
 
-    <!-- CHANGE GMAIL REQUEST MODAL -->
+    <!-- STEP 1: CHANGE GMAIL AUTH GATE (Reg No + PIN) -->
+    <div id="changeEmailAuthModal" class="hidden fixed inset-0 z-[54] bg-slate-950/90 flex items-center justify-center p-3">
+        <div class="bg-slate-900 border border-blue-600/60 rounded-2xl max-w-xs w-full p-4 space-y-2.5">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+                <h4 class="font-extrabold text-blue-300">Verify Reg No & PIN</h4>
+                <button onclick="closeChangeEmailAuthModal()" class="p-1 bg-slate-800 rounded-lg text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form onsubmit="verifyChangeEmailGate(event)" class="space-y-2">
+                <input type="text" id="chgAuthRegNo" required placeholder="Reg No" oninput="this.value=this.value.toUpperCase()" class="w-full px-2.5 py-2 uppercase bg-slate-800 border border-slate-700 rounded-xl text-white">
+                <input type="password" id="chgAuthPin" required inputmode="numeric" maxlength="6" placeholder="Current PIN" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
+                <button type="submit" class="w-full py-2.5 bg-blue-600 text-white font-bold rounded-xl">Continue</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- STEP 2: CHANGE GMAIL FORM (Only after Reg No + PIN verified) -->
     <div id="changeEmailModal" class="hidden fixed inset-0 z-[55] bg-slate-950/90 flex items-center justify-center p-3">
         <div class="bg-slate-900 border border-blue-600/60 rounded-2xl max-w-md w-full p-4 space-y-2.5">
             <div class="flex justify-between items-center border-b border-slate-800 pb-2">
@@ -310,7 +325,7 @@
             <form id="changeEmailForm" onsubmit="submitChangeEmailRequest(event)" class="space-y-2">
                 <input type="email" id="chgOldEmail" required placeholder="Old Gmail" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
                 <input type="email" id="chgNewEmail" required placeholder="New Gmail" class="w-full px-2.5 py-2 bg-slate-800 border border-blue-500/60 rounded-xl text-white">
-                <input type="text" id="chgRegNo" required placeholder="Reg No" oninput="this.value=this.value.toUpperCase()" class="w-full px-2.5 py-2 uppercase bg-slate-800 border border-slate-700 rounded-xl text-white">
+                <input type="text" id="chgRegNo" readonly class="w-full px-2.5 py-2 uppercase bg-slate-950 border border-slate-800 rounded-xl text-slate-300">
                 <select id="chgRank" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
                     <option value="සා/සෙ">සා/සෙ</option><option value="ලා/කෝ">ලා/කෝ</option><option value="කෝප්‍රල්">කෝප්‍රල්</option><option value="සැරයන්">සැරයන්</option>
                 </select>
@@ -508,7 +523,7 @@
         const CHAT_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
         const ONE_TIME_CODE_TTL_MS = 10 * 60 * 1000;
         const EMAIL_CHANGE_OTP_TTL_MS = 2 * 60 * 1000;
-        const SEEN_CHAT_STORAGE_KEY = "vp_seen_chat_ids_v2";
+        const SEEN_CHAT_STORAGE_KEY = "vp_seen_chat_ids_v3";
 
         const DEFAULT_HINTS = {
             loginRegNo: "S/680746",
@@ -521,6 +536,7 @@
         const state = {
             currentUser: null,
             pendingPinChangeUser: null,
+            verifiedChangeEmailAuth: null,
             adminEmailVerified: false,
             generatedAdminOtp: null,
             otpExpiresAt: 0,
@@ -559,9 +575,7 @@
         }
         function getVisibleChatMessages() {
             if (state.currentUser?.role === 'ADMIN') return state.chatMessages;
-            const reg = (state.currentUser?.regNo || document.getElementById('guestReqRegNo')?.value || '').trim().toUpperCase();
-            if (!reg) return [];
-            return state.chatMessages.filter(m => String(m.senderRegNo || '').toUpperCase() === reg);
+            return []; // Zero history exposure for non-admin / logged-out users
         }
         function markVisibleChatsSeen() {
             getVisibleChatMessages().forEach(m => { if (m?.id) state.seenChatIds.add(m.id); });
@@ -634,7 +648,7 @@
                 if (state.chatModalOpen) markVisibleChatsSeen();
                 else {
                     const currUnread = getVisibleChatMessages().filter(m => !state.seenChatIds.has(m.id)).length;
-                    if (!initialChatSnap && currUnread > prevUnread) { playNotificationChime(); if (state.currentUser) showAlertBanner('New Chat', ''); if (document.hidden) updateAppIconBadge(currUnread); }
+                    if (!initialChatSnap && currUnread > prevUnread && state.currentUser?.role === 'ADMIN') { playNotificationChime(); showAlertBanner('New Request', ''); if (document.hidden) updateAppIconBadge(currUnread); }
                     renderChatBadgesOnly();
                 }
                 initialChatSnap = false;
@@ -650,7 +664,6 @@
             roleTabAdmin.className = !isOp ? 'py-2 rounded-lg font-extrabold bg-amber-500 text-slate-950' : 'py-2 rounded-lg font-extrabold text-slate-400';
             operatorLoginForm.classList.toggle('hidden', !isOp); adminLoginForm.classList.toggle('hidden', isOp);
         };
-        window.syncGuestRegFromLogin = () => { guestReqRegNo.value = loginRegNo.value.trim().toUpperCase(); renderChatBadgesOnly(); };
         window.handleAdminEmailTyping = () => { state.adminEmailVerified = false; adminEmailStatusBadge.classList.add('hidden'); };
         window.sendAdminEmailOtp = async () => {
             const email = adminEmailInput.value.trim().toLowerCase();
@@ -672,12 +685,11 @@
             const regNo = loginRegNo.value.trim().toUpperCase();
             const enteredCode = loginPin.value.trim();
             const u = state.usersList.find(x => String(x.regNo || '').toUpperCase() === regNo);
-            if (!u || u.status !== 'Active') return showLoginError('Inactive operator.');
+            if (!u || u.status !== 'Active') return showLoginError('Invalid credentials.');
 
-            // 1) Email change 1-time OTP (2 min)
             if (u.pendingEmailCode) {
-                if (u.pendingEmailCodeUsed) return showLoginError('Code already used.');
-                if (Date.now() > Number(u.pendingEmailCodeExpiresAt || 0)) return showLoginError('Code expired (2 min).');
+                if (u.pendingEmailCodeUsed) return showLoginError('Code used.');
+                if (Date.now() > Number(u.pendingEmailCodeExpiresAt || 0)) return showLoginError('Code expired.');
                 if (String(u.pendingEmailCode).trim() !== enteredCode) return showLoginError('Invalid code.');
                 const docId = u.id || docKeyForReg(u.regNo);
                 await updateDoc(doc(db, 'authorized_users', docId), { email: u.pendingNewEmail, pendingNewEmail: null, pendingEmailCode: null, pendingEmailCodeUsed: true, pendingEmailCodeExpiresAt: 0, mustChangePin: true });
@@ -685,10 +697,9 @@
                 forcePinChangeModal.classList.remove('hidden'); return;
             }
 
-            // 2) PIN reset 1-time code (10 min)
             if (u.oneTimeCode) {
-                if (u.oneTimeCodeUsed) return showLoginError('Code already used.');
-                if (u.oneTimeCodeExpiresAt && Date.now() > Number(u.oneTimeCodeExpiresAt)) return showLoginError('Code expired (10 min).');
+                if (u.oneTimeCodeUsed) return showLoginError('Code used.');
+                if (u.oneTimeCodeExpiresAt && Date.now() > Number(u.oneTimeCodeExpiresAt)) return showLoginError('Code expired.');
                 if (String(u.oneTimeCode).trim() !== enteredCode) return showLoginError('Invalid code.');
                 const docId = u.id || docKeyForReg(u.regNo);
                 await updateDoc(doc(db, 'authorized_users', docId), { oneTimeCode: null, oneTimeCodeUsed: true, oneTimeCodeExpiresAt: 0, mustChangePin: true });
@@ -696,7 +707,7 @@
                 forcePinChangeModal.classList.remove('hidden'); return;
             }
 
-            if (String(u.pin || '').trim() !== enteredCode) return showLoginError('Invalid Reg No / PIN.');
+            if (String(u.pin || '').trim() !== enteredCode) return showLoginError('Invalid credentials.');
             state.currentUser = { ...u, role: 'OPERATOR' };
             if (u.mustChangePin) { state.pendingPinChangeUser = { ...u, role: 'OPERATOR' }; forcePinChangeModal.classList.remove('hidden'); return; }
             enterMainApp();
@@ -722,20 +733,20 @@
             roleBadgeHeader.textContent = u.role;
             adminNavBtn.classList.toggle('hidden', !isAdmin); officeConfigBtn.classList.toggle('hidden', !isAdmin); officeSetLinkPromptBtn.classList.toggle('hidden', !isAdmin);
             guestChatActions.classList.add('hidden'); operatorChatActions.classList.toggle('hidden', isAdmin);
-            chatModalTitle.textContent = isAdmin ? 'Admin Chat' : `Private Chat (${u.regNo})`;
-            chatModalSubtitle.textContent = isAdmin ? 'All operator requests' : 'Own records only';
+            chatModalTitle.textContent = isAdmin ? 'Admin Requests' : 'Request Desk';
+            chatModalSubtitle.textContent = isAdmin ? 'Pending requests' : 'History hidden';
             updateAppIconBadge(0); renderTempVehicles(); renderOfficeVehicles(); renderChatMessages(); updateSummaryCounters(); startOfficeAutoRefresh(); lucide.createIcons();
         }
         window.handleLogout = () => {
-            stopOfficeAutoRefresh(); state.currentUser = null;
+            stopOfficeAutoRefresh(); state.currentUser = null; state.verifiedChangeEmailAuth = null;
             mainAppShell.classList.add('hidden'); loginScreen.classList.remove('hidden');
             guestChatActions.classList.remove('hidden'); operatorChatActions.classList.add('hidden');
-            chatModalTitle.textContent = 'Private Chat'; chatModalSubtitle.textContent = 'Own records only'; renderChatMessages();
+            chatModalTitle.textContent = 'Request Desk'; chatModalSubtitle.textContent = 'History hidden outside Admin'; renderChatMessages();
         };
 
         async function deliverOneTimeCodeToGmail(targetUser, code, purpose, ttlMinutes = 10, actionName = 'send_one_time_code_gmail') {
             const endpoint = (state.gatewayWebhookUrl || '').trim() || APPS_SCRIPT_OTP_URL;
-            dispatchTargetInfo.textContent = `${targetUser.regNo} • ${targetUser.email} (${ttlMinutes} min)`;
+            dispatchTargetInfo.textContent = `${targetUser.regNo} • ${ttlMinutes} min`;
             dispatchPinDisplay.textContent = code;
             if (!isValidGmail(targetUser.email)) { dispatchStatusNote.className = 'font-bold text-red-400'; dispatchStatusNote.textContent = 'Invalid Gmail.'; pinDispatchModal.classList.remove('hidden'); return; }
             const payload = JSON.stringify({ action: actionName, mode: 'no-reply', oneTimeUse: true, expiresInMinutes: ttlMinutes, regNo: targetUser.regNo, email: targetUser.email.trim().toLowerCase(), phone: targetUser.phone || '', code, purpose });
@@ -752,30 +763,28 @@
             pinDispatchModal.classList.remove('hidden');
         }
 
-        // CHAT
+        // CHAT & REQUESTS
         window.openChatModal = () => {
             state.chatModalOpen = true;
             const isLoggedIn = Boolean(state.currentUser); const isAdmin = state.currentUser?.role === 'ADMIN';
             guestChatActions.classList.toggle('hidden', isLoggedIn);
             operatorChatActions.classList.toggle('hidden', !isLoggedIn || isAdmin);
-            if (!isLoggedIn && !guestReqRegNo.value && loginRegNo.value) guestReqRegNo.value = loginRegNo.value.trim().toUpperCase();
             markVisibleChatsSeen(); updateAppIconBadge(0); renderChatMessages(); chatModal.classList.remove('hidden');
         };
         window.closeChatModal = () => { state.chatModalOpen = false; markVisibleChatsSeen(); chatModal.classList.add('hidden'); };
 
-        // Reset PIN ALWAYS targets the first-registered Gmail on record
+        // Reset PIN: NEVER reveals or echoes Gmail in UI/chat
         window.sendResetPinRequest = async () => {
             const regNo = (state.currentUser?.regNo || guestReqRegNo.value || '').trim().toUpperCase();
             if (!regNo) return showToast('Enter Reg No.');
             const existing = state.usersList.find(u => String(u.regNo || '').toUpperCase() === regNo);
-            if (!existing || !isValidGmail(existing.email)) return showToast('Registered Gmail not found. Use Change Gmail.');
+            if (!existing || !isValidGmail(existing.email)) return showToast('Request submitted for review.');
             const ref = await addDoc(collection(db, 'admin_operator_chat'), {
-                type: 'RESET_PIN', status: 'PENDING', senderRegNo: regNo, senderEmail: existing.email.toLowerCase(),
-                senderFull: `${regNo} - ${existing.rank || ''} ${existing.name || ''}`.trim(),
-                title: 'RESET MY PIN', body: `${regNo} reset requested (registered Gmail only).`,
+                type: 'RESET_PIN', status: 'PENDING', senderRegNo: regNo,
+                title: 'RESET MY PIN', body: `Reg No: ${regNo}`,
                 createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now()
             });
-            state.seenChatIds.add(ref.id); saveSeenChatIds(); showToast('Reset request sent.');
+            state.seenChatIds.add(ref.id); saveSeenChatIds(); showToast('Reset OTP request sent.');
         };
 
         window.adminProcessChatResetPin = async (msgId, targetRegNo) => {
@@ -783,35 +792,50 @@
             if (!target || !isValidGmail(target.email)) return showToast('Registered Gmail missing.');
             const code = generateRandomCode();
             await updateDoc(doc(db, 'authorized_users', target.id || docKeyForReg(targetRegNo)), { oneTimeCode: code, oneTimeCodeUsed: false, oneTimeCodeExpiresAt: Date.now() + ONE_TIME_CODE_TTL_MS, mustChangePin: true });
-            await updateDoc(doc(db, 'admin_operator_chat', msgId), { status: 'COMPLETED', adminReply: `10-min code sent to ${target.email}.` });
-            await deliverOneTimeCodeToGmail(target, code, 'PIN Reset (10-Min 1-Time)', 10, 'send_one_time_code_gmail');
+            await updateDoc(doc(db, 'admin_operator_chat', msgId), { status: 'COMPLETED', adminReply: '10-min OTP dispatched.' });
+            await deliverOneTimeCodeToGmail(target, code, 'PIN Reset OTP', 10, 'send_one_time_code_gmail');
         };
 
-        // CHANGE GMAIL REQUEST & APPROVAL (2-MIN 1-TIME CODE)
-        window.openChangeEmailModal = () => {
+        // Change Gmail gated by Reg No + PIN
+        window.openChangeEmailAuthModal = () => {
+            chgAuthRegNo.value = state.currentUser?.regNo || guestReqRegNo.value.trim().toUpperCase() || '';
+            chgAuthPin.value = '';
+            changeEmailAuthModal.classList.remove('hidden');
+        };
+        window.closeChangeEmailAuthModal = () => changeEmailAuthModal.classList.add('hidden');
+        window.verifyChangeEmailGate = (e) => {
+            e.preventDefault();
+            const regNo = chgAuthRegNo.value.trim().toUpperCase();
+            const pin = chgAuthPin.value.trim();
+            const rec = state.usersList.find(u => String(u.regNo || '').toUpperCase() === regNo && u.status === 'Active');
+            if (!rec || String(rec.pin || '').trim() !== pin) return showToast('Invalid Reg No or PIN.');
+            state.verifiedChangeEmailAuth = rec;
+            closeChangeEmailAuthModal();
             changeEmailForm.reset();
-            const u = state.currentUser;
-            const reg = (u?.regNo || guestReqRegNo.value || '').trim().toUpperCase();
-            const rec = state.usersList.find(x => String(x.regNo || '').toUpperCase() === reg);
-            chgRegNo.value = reg; chgOldEmail.value = rec?.email || ''; chgRank.value = rec?.rank || 'සා/සෙ'; chgName.value = rec?.name || ''; chgUnit.value = rec?.unit || ''; chgPhone.value = rec?.phone || '';
+            chgRegNo.value = rec.regNo;
+            chgRank.value = rec.rank || 'සා/සෙ';
+            chgName.value = rec.name || '';
+            chgUnit.value = rec.unit || '';
+            chgPhone.value = rec.phone || '';
             changeEmailModal.classList.remove('hidden');
         };
         window.closeChangeEmailModal = () => changeEmailModal.classList.add('hidden');
         window.submitChangeEmailRequest = async (e) => {
             e.preventDefault();
+            const authRec = state.verifiedChangeEmailAuth;
+            if (!authRec) return showToast('Verify Reg No & PIN first.');
             const oldEmail = chgOldEmail.value.trim().toLowerCase();
             const newEmail = chgNewEmail.value.trim().toLowerCase();
             if (!isValidGmail(newEmail)) return showToast('Enter valid @gmail.com.');
-            const regNo = chgRegNo.value.trim().toUpperCase();
-            const payload = { regNo, oldEmail, newEmail, rank: chgRank.value, name: chgName.value.trim(), unit: chgUnit.value.trim(), phone: chgPhone.value.trim() };
+            const payload = { regNo: authRec.regNo, oldEmail, newEmail, rank: chgRank.value, name: chgName.value.trim(), unit: chgUnit.value.trim(), phone: chgPhone.value.trim() };
             const ref = await addDoc(collection(db, 'admin_operator_chat'), {
-                type: 'CHANGE_EMAIL', status: 'PENDING', senderRegNo: regNo, senderEmail: oldEmail, newEmail,
-                senderFull: `${regNo} - ${payload.rank} ${payload.name}`, changeEmailData: payload,
-                title: `CHANGE GMAIL (${regNo})`,
-                body: `${regNo} | ${payload.rank} ${payload.name} | ${payload.unit} | ${payload.phone} | ${oldEmail} → ${newEmail}`,
+                type: 'CHANGE_EMAIL', status: 'PENDING', senderRegNo: authRec.regNo, newEmail,
+                changeEmailData: payload,
+                title: `CHANGE GMAIL (${authRec.regNo})`,
+                body: `${payload.rank} ${payload.name} | ${payload.unit} | ${payload.phone} | ${oldEmail} → ${newEmail}`,
                 createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now()
             });
-            state.seenChatIds.add(ref.id); saveSeenChatIds(); closeChangeEmailModal(); showToast('Change Gmail request sent.');
+            state.seenChatIds.add(ref.id); saveSeenChatIds(); state.verifiedChangeEmailAuth = null; closeChangeEmailModal(); showToast('Request sent.');
         };
         window.adminProcessChangeEmail = async (msgId) => {
             const m = state.chatMessages.find(x => x.id === msgId); const d = m?.changeEmailData; if (!d) return;
@@ -821,8 +845,8 @@
             await updateDoc(doc(db, 'authorized_users', target.id || docKeyForReg(d.regNo)), {
                 pendingNewEmail: d.newEmail.toLowerCase(), pendingEmailCode: code, pendingEmailCodeUsed: false, pendingEmailCodeExpiresAt: Date.now() + EMAIL_CHANGE_OTP_TTL_MS, mustChangePin: true
             });
-            await updateDoc(doc(db, 'admin_operator_chat', msgId), { status: 'COMPLETED', adminReply: `2-min 1-time code sent to ${d.newEmail}.` });
-            await deliverOneTimeCodeToGmail({ regNo: d.regNo, email: d.newEmail, phone: d.phone }, code, 'Change Gmail Verification (2-Min 1-Time)', 2, 'send_email_change_otp');
+            await updateDoc(doc(db, 'admin_operator_chat', msgId), { status: 'COMPLETED', adminReply: '2-min 1-time OTP sent to new Gmail.' });
+            await deliverOneTimeCodeToGmail({ regNo: d.regNo, email: d.newEmail, phone: d.phone }, code, 'Change Gmail OTP', 2, 'send_email_change_otp');
         };
 
         window.openExitOperatorModal = () => { exitOpPinInput.value = ''; exitOpModal.classList.remove('hidden'); };
@@ -831,7 +855,7 @@
             e.preventDefault();
             if (exitOpPinInput.value.trim() !== String(state.currentUser.pin)) return showToast('Invalid PIN.');
             const u = state.currentUser;
-            const ref = await addDoc(collection(db, 'admin_operator_chat'), { type: 'EXIT_OPERATOR', status: 'PENDING', senderRegNo: u.regNo, senderFull: `${u.regNo} - ${u.rank} ${u.name}`, title: 'EXIT MY OPERATOR', body: `${u.regNo} exit requested.`, createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now() });
+            const ref = await addDoc(collection(db, 'admin_operator_chat'), { type: 'EXIT_OPERATOR', status: 'PENDING', senderRegNo: u.regNo, title: 'EXIT MY OPERATOR', body: `${u.regNo} exit requested.`, createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now() });
             state.seenChatIds.add(ref.id); saveSeenChatIds(); closeExitOperatorModal();
         };
         window.adminProcessChatExitOperator = (msgId, targetRegNo) => openConfirmModal('Confirm EXIT', `${targetRegNo}?`, async (ok) => {
@@ -848,7 +872,7 @@
             const email = reqOpEmail.value.trim().toLowerCase();
             if (!isValidGmail(email)) return showToast('Valid @gmail.com required.');
             const d = { regNo: reqOpRegNo.value.trim().toUpperCase(), rank: reqOpRank.value, name: reqOpName.value.trim(), unit: reqOpUnit.value.trim(), email, phone: reqOpPhone.value.trim() };
-            const ref = await addDoc(collection(db, 'admin_operator_chat'), { type: 'NEW_OPERATOR', status: 'PENDING', senderRegNo: d.regNo, senderFull: `${d.regNo} - ${d.name}`, newOpData: d, title: `NEW OPERATOR (${d.regNo})`, body: `${d.regNo} | ${d.rank} ${d.name} | ${d.email} | ${d.phone}`, createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now() });
+            const ref = await addDoc(collection(db, 'admin_operator_chat'), { type: 'NEW_OPERATOR', status: 'PENDING', senderRegNo: d.regNo, newOpData: d, title: `NEW OPERATOR (${d.regNo})`, body: `${d.regNo} | ${d.rank} ${d.name} | ${d.email} | ${d.phone}`, createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now() });
             state.seenChatIds.add(ref.id); saveSeenChatIds(); closeNewOperatorRequestModal(); showToast('Request sent.');
         };
 
@@ -864,7 +888,7 @@
             const code = generateRandomCode();
             const payload = { ...d, pin: code, oneTimeCode: code, oneTimeCodeUsed: false, oneTimeCodeExpiresAt: Date.now() + ONE_TIME_CODE_TTL_MS, role: 'OPERATOR', status: 'Active', mustChangePin: true };
             await setDoc(doc(db, 'authorized_users', docKeyForReg(d.regNo)), payload);
-            await updateDoc(doc(db, 'admin_operator_chat', m.id), { status: 'COMPLETED', adminReply: `10-min code sent to ${d.email}.` });
+            await updateDoc(doc(db, 'admin_operator_chat', m.id), { status: 'COMPLETED', adminReply: '10-min OTP dispatched.' });
             closeAdminReviewNewOpModal(); await deliverOneTimeCodeToGmail(payload, code, 'New Operator Access', 10, 'send_one_time_code_gmail');
         };
         window.rejectNewOperatorRequest = async () => {
@@ -875,7 +899,10 @@
 
         function renderChatMessages() {
             renderChatBadgesOnly();
-            const isAdmin = state.currentUser?.role === 'ADMIN';
+            if (state.currentUser?.role !== 'ADMIN') {
+                chatMessagesContainer.innerHTML = '<div class="text-center text-slate-400 py-4">Select an action below.</div>';
+                return;
+            }
             const list = getVisibleChatMessages();
             chatMessagesContainer.innerHTML = list.map(m => {
                 const isNew = !state.seenChatIds.has(m.id);
@@ -883,12 +910,12 @@
                     <div class="flex justify-between items-center"><span class="font-extrabold text-amber-400">${escapeHtml(m.title)} ${isNew ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-red-600 text-white text-[9px]">NEW</span>' : ''}</span><span class="text-slate-500">${escapeHtml(m.createdAtStr || '')}</span></div>
                     <p>${escapeHtml(m.body)}</p>
                     ${m.adminReply ? `<div class="text-emerald-300 font-bold">Admin: ${escapeHtml(m.adminReply)}</div>` : ''}
-                    ${isAdmin && m.status === 'PENDING' && m.type === 'RESET_PIN' ? `<button onclick="adminProcessChatResetPin('${m.id}','${escapeHtml(m.senderRegNo)}')" class="mt-1 w-full py-1.5 bg-amber-500 text-slate-950 font-extrabold rounded-lg">Send 10-Min Code</button>` : ''}
-                    ${isAdmin && m.status === 'PENDING' && m.type === 'CHANGE_EMAIL' ? `<button onclick="adminProcessChangeEmail('${m.id}')" class="mt-1 w-full py-1.5 bg-blue-600 text-white font-extrabold rounded-lg">Change Email (2-Min Code)</button>` : ''}
-                    ${isAdmin && m.status === 'PENDING' && m.type === 'EXIT_OPERATOR' ? `<button onclick="adminProcessChatExitOperator('${m.id}','${escapeHtml(m.senderRegNo)}')" class="mt-1 w-full py-1.5 bg-red-600 text-white font-extrabold rounded-lg">Confirm EXIT</button>` : ''}
-                    ${isAdmin && m.status === 'PENDING' && m.type === 'NEW_OPERATOR' ? `<button onclick="openAdminReviewNewOp('${m.id}')" class="mt-1 w-full py-1.5 bg-emerald-600 text-white font-extrabold rounded-lg">Review</button>` : ''}
+                    ${m.status === 'PENDING' && m.type === 'RESET_PIN' ? `<button onclick="adminProcessChatResetPin('${m.id}','${escapeHtml(m.senderRegNo)}')" class="mt-1 w-full py-1.5 bg-amber-500 text-slate-950 font-extrabold rounded-lg">Send 10-Min Code</button>` : ''}
+                    ${m.status === 'PENDING' && m.type === 'CHANGE_EMAIL' ? `<button onclick="adminProcessChangeEmail('${m.id}')" class="mt-1 w-full py-1.5 bg-blue-600 text-white font-extrabold rounded-lg">Change Email (2-Min Code)</button>` : ''}
+                    ${m.status === 'PENDING' && m.type === 'EXIT_OPERATOR' ? `<button onclick="adminProcessChatExitOperator('${m.id}','${escapeHtml(m.senderRegNo)}')" class="mt-1 w-full py-1.5 bg-red-600 text-white font-extrabold rounded-lg">Confirm EXIT</button>` : ''}
+                    ${m.status === 'PENDING' && m.type === 'NEW_OPERATOR' ? `<button onclick="openAdminReviewNewOp('${m.id}')" class="mt-1 w-full py-1.5 bg-emerald-600 text-white font-extrabold rounded-lg">Review</button>` : ''}
                 </div>`;
-            }).join('') || '<div class="text-center text-slate-500 py-6">No chats</div>';
+            }).join('') || '<div class="text-center text-slate-500 py-6">No requests</div>';
         }
 
         // TABS & COUNTERS
@@ -1003,18 +1030,37 @@
         function startOfficeAutoRefresh() { stopOfficeAutoRefresh(); state.officeTimer = setInterval(() => { if (state.officeSheetUrl) fetchOfficeSheet(false); }, 10000); }
         function stopOfficeAutoRefresh() { if (state.officeTimer) clearInterval(state.officeTimer); }
 
-        // VERIFY & DOWNLOAD
+        // VERIFY & DOWNLOAD (excludes already-added vehicles from suggestions)
         const norm = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        function getAddedVehicleSet() {
+            const tokens = verifyNumbersInput.value.split(/[\n,]+/).map(s => norm(s)).filter(Boolean);
+            return new Set(tokens);
+        }
         window.handleVehicleSuggest = (val) => {
             const q = norm(val); if (!q) return suggestDropdown.classList.add('hidden');
+            const added = getAddedVehicleSet();
+            const seen = new Set();
             const matches = [];
-            state.officeVehicles.forEach(v => { if (norm(v.vehicleNo).includes(q)) matches.push({ plate: v.vehicleNo, type: v.vehicleType, src: 'Approved' }); });
-            state.tempVehicles.forEach(v => { if (norm(v.vehicleNo).includes(q)) matches.push({ plate: v.vehicleNo, type: v.vehicleType, src: 'Temporary' }); });
+            state.officeVehicles.forEach(v => {
+                const k = norm(v.vehicleNo);
+                if (!added.has(k) && !seen.has(k) && k.includes(q)) { seen.add(k); matches.push({ plate: v.vehicleNo, type: v.vehicleType, src: 'Approved' }); }
+            });
+            state.tempVehicles.forEach(v => {
+                const k = norm(v.vehicleNo);
+                if (!added.has(k) && !seen.has(k) && k.includes(q)) { seen.add(k); matches.push({ plate: v.vehicleNo, type: v.vehicleType, src: 'Temporary' }); }
+            });
             suggestDropdown.innerHTML = matches.slice(0, 10).map(m => `<button type="button" onclick="selectSuggestedVehicle('${escapeHtml(m.plate)}')" class="w-full px-3 py-2 text-left hover:bg-slate-800 flex justify-between"><span><b class="font-mono text-white">${escapeHtml(m.plate)}</b> (${escapeHtml(m.type)})</span><span class="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 font-bold">${m.src}</span></button>`).join('') || '<div class="px-3 py-2 text-slate-400">No match</div>';
             suggestDropdown.classList.remove('hidden');
         };
-        window.selectSuggestedVehicle = (plate) => { const arr = verifyNumbersInput.value.split(/[\n,]+/).map(s => s.trim().toUpperCase()).filter(Boolean); if (!arr.includes(plate)) arr.push(plate); verifyNumbersInput.value = arr.join('\n'); quickSuggestInput.value = ''; suggestDropdown.classList.add('hidden'); runVehicleVerification(); };
-        window.clearVerifyInput = () => { verifyNumbersInput.value = ''; quickSuggestInput.value = ''; runVehicleVerification(); };
+        window.selectSuggestedVehicle = (plate) => {
+            const arr = verifyNumbersInput.value.split(/[\n,]+/).map(s => s.trim().toUpperCase()).filter(Boolean);
+            if (!arr.some(x => norm(x) === norm(plate))) arr.push(plate);
+            verifyNumbersInput.value = arr.join('\n');
+            suggestDropdown.classList.add('hidden');
+            runVehicleVerification();
+            if (quickSuggestInput.value.trim()) handleVehicleSuggest(quickSuggestInput.value);
+        };
+        window.clearVerifyInput = () => { verifyNumbersInput.value = ''; quickSuggestInput.value = ''; suggestDropdown.classList.add('hidden'); runVehicleVerification(); };
         window.runVehicleVerification = () => {
             const tokens = [...new Set(verifyNumbersInput.value.split(/[\n,]+/).map(s => s.trim().toUpperCase()).filter(Boolean))];
             const entered = new Set(tokens.map(norm));
