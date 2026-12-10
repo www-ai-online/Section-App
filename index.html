@@ -81,7 +81,7 @@
                 </div>
                 <div>
                     <div class="flex items-center justify-between mb-1">
-                        <label class="font-bold text-slate-300">PIN අංකය</label>
+                        <label class="font-bold text-slate-300">PIN / One-Time Code</label>
                         <button type="button" onclick="showFieldHint('loginPin')" class="text-amber-400 font-bold">? Hint</button>
                     </div>
                     <input type="password" id="loginPin" required inputmode="numeric" maxlength="6" class="w-full px-3 py-2 tracking-[0.35em] font-bold bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
@@ -110,12 +110,12 @@
         </div>
     </div>
 
-    <!-- FORCE PIN CHANGE -->
+    <!-- FORCE PIN CHANGE (ONE-TIME CODE CONSUMPTION) -->
     <div id="forcePinChangeModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-3">
         <div class="bg-slate-900 border border-amber-500/60 rounded-2xl max-w-xs w-full p-4 space-y-3">
-            <h4 class="font-extrabold text-amber-400">නව PIN අංකයක් සකසන්න</h4>
+            <h4 class="font-extrabold text-amber-400">One-Time Code භාවිතා විය — නව PIN සකසන්න</h4>
             <form onsubmit="submitNewUserPin(event)" class="space-y-2.5">
-                <input type="password" id="newCustomPin1" required inputmode="numeric" maxlength="6" placeholder="නව PIN" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
+                <input type="password" id="newCustomPin1" required inputmode="numeric" maxlength="6" placeholder="නව PIN (ඉලක්කම් 4-6)" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
                 <input type="password" id="newCustomPin2" required inputmode="numeric" maxlength="6" placeholder="නැවත PIN" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
                 <button type="submit" class="w-full py-2.5 bg-amber-500 text-slate-950 font-extrabold rounded-xl">සුරකින්න</button>
             </form>
@@ -152,12 +152,12 @@
 
             <div class="bg-slate-950 border-t border-slate-800/80">
                 <div class="max-w-4xl mx-auto px-2.5 py-1.5 grid grid-cols-3 gap-1.5">
-                    <button type="button" onclick="downloadApprovedVehiclePdf()" title="Approved Vehicle PDF Download"
+                    <button type="button" onclick="downloadApprovedVehiclePdf()"
                         class="bg-slate-900 hover:bg-slate-800 border border-blue-800/60 px-2.5 py-1 rounded-xl flex items-center justify-between text-left">
                         <span class="text-blue-300 font-bold truncate">Approved Vehicle</span>
                         <span id="statPermanentCount" class="font-extrabold text-blue-400">0</span>
                     </button>
-                    <button type="button" onclick="downloadAllTemporaryVehicles()" title="Download All Temporary Vehicles"
+                    <button type="button" onclick="downloadAllTemporaryVehicles()"
                         class="bg-slate-900 hover:bg-slate-800 border border-emerald-800/60 px-2.5 py-1 rounded-xl flex items-center justify-between text-left">
                         <span class="text-emerald-300 font-bold truncate">Temporary Vehicle</span>
                         <span id="statTempTotalCount" class="font-extrabold text-emerald-400">0</span>
@@ -274,7 +274,7 @@
             <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
                 <div>
                     <h3 class="font-extrabold text-white">Operator ↔ Admin Chat</h3>
-                    <p class="text-slate-400">දින 7 කින් auto ඉවත් වේ • No-Reply Gateway</p>
+                    <p class="text-slate-400">දින 7 කින් auto ඉවත් වේ • No-Reply Gmail Dispatch</p>
                 </div>
                 <button onclick="closeChatModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
@@ -301,11 +301,11 @@
         </div>
     </div>
 
-    <!-- NEW OP REQUEST MODAL -->
+    <!-- NEW OP REQUEST MODAL (GMAIL REQUIRED) -->
     <div id="newOpRequestModal" class="hidden fixed inset-0 z-[55] bg-slate-950/90 flex items-center justify-center p-3">
         <div class="bg-slate-900 border border-emerald-700/50 rounded-2xl max-w-md w-full p-4 space-y-2.5">
             <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-                <h4 class="font-extrabold text-emerald-400">NEW OPERATOR ඉල්ලීම</h4>
+                <h4 class="font-extrabold text-emerald-400">NEW OPERATOR ඉල්ලීම (Gmail අනිවාර්යයි)</h4>
                 <button onclick="closeNewOperatorRequestModal()" class="p-1 bg-slate-800 rounded-lg text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <form id="newOpReqForm" onsubmit="submitNewOperatorRequest(event)" class="space-y-2">
@@ -315,7 +315,8 @@
                 </select>
                 <input type="text" id="reqOpName" required placeholder="සම්පූර්ණ නම" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
                 <input type="text" id="reqOpUnit" required placeholder="ඒකකය" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
-                <input type="tel" id="reqOpPhone" required placeholder="WhatsApp / SMS අංකය (07XXXXXXXX)" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
+                <input type="email" id="reqOpEmail" required placeholder="Operator Gmail (අනිවාර්යයි - example@gmail.com)" class="w-full px-2.5 py-2 bg-slate-800 border border-emerald-600/60 rounded-xl text-white">
+                <input type="tel" id="reqOpPhone" required placeholder="දුරකථන අංකය (07XXXXXXXX)" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
                 <button type="submit" class="w-full py-2.5 bg-emerald-600 text-white font-bold rounded-xl">Admin වෙත යවන්න</button>
             </form>
         </div>
@@ -329,7 +330,7 @@
                 <button onclick="closeAdminReviewNewOpModal()" class="p-1 bg-slate-800 rounded-lg text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <div id="reviewNewOpDetailsBox" class="bg-slate-950 border border-slate-800 p-3 rounded-xl space-y-1"></div>
-            <button onclick="approveNewOperatorRequest()" class="w-full py-2.5 bg-emerald-600 text-white font-extrabold rounded-xl">Access දී PIN යවන්න</button>
+            <button onclick="approveNewOperatorRequest()" class="w-full py-2.5 bg-emerald-600 text-white font-extrabold rounded-xl">Access දී One-Time Code Gmail වෙත යවන්න</button>
             <input type="text" id="correctionReasonInput" placeholder="වැරදි නම් හේතුව..." class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
             <button onclick="rejectNewOperatorRequest()" class="w-full py-2 bg-red-950 text-red-200 border border-red-700 font-bold rounded-xl">නිවැරදි කර නැවත එවන්න</button>
         </div>
@@ -338,7 +339,7 @@
     <!-- NO-REPLY PIN DISPATCH RESULT MODAL -->
     <div id="pinDispatchModal" class="hidden fixed inset-0 z-[60] bg-slate-950/90 flex items-center justify-center p-3">
         <div class="bg-slate-900 border border-amber-500/60 rounded-2xl max-w-xs w-full p-4 space-y-3 text-center">
-            <h4 class="font-extrabold text-white">PIN Reset Status</h4>
+            <h4 class="font-extrabold text-white">One-Time Code Gmail Status</h4>
             <p id="dispatchTargetInfo" class="text-slate-300"></p>
             <div id="dispatchPinDisplay" class="bg-slate-950 border border-slate-800 py-2 rounded-xl font-mono text-base font-extrabold tracking-[0.35em] text-amber-400"></div>
             <p id="dispatchStatusNote" class="font-bold"></p>
@@ -421,13 +422,13 @@
             </div>
             <div class="grid grid-cols-3 gap-1.5 bg-slate-950 p-1 rounded-xl">
                 <button id="adminSubTabUsers" onclick="switchAdminSubTab('users')" class="py-1.5 rounded-lg font-bold bg-amber-500 text-slate-950">Operators</button>
-                <button id="adminSubTabSheet" onclick="switchAdminSubTab('sheet')" class="py-1.5 rounded-lg font-bold text-slate-400">Sheet & SMS API</button>
+                <button id="adminSubTabSheet" onclick="switchAdminSubTab('sheet')" class="py-1.5 rounded-lg font-bold text-slate-400">Sheet & Gmail API</button>
                 <button id="adminSubTabHints" onclick="switchAdminSubTab('hints')" class="py-1.5 rounded-lg font-bold text-slate-400">Hints</button>
             </div>
             <div id="adminUsersSection" class="space-y-2.5">
                 <form id="adminUserForm" onsubmit="saveAuthorizedUser(event)" class="bg-slate-800/60 p-3 rounded-xl space-y-2">
                     <div class="flex justify-between items-center">
-                        <span id="userFormHeading" class="font-extrabold text-amber-400">+ නව Operator</span>
+                        <span id="userFormHeading" class="font-extrabold text-amber-400">+ නව Operator (Gmail අනිවාර්යයි)</span>
                         <button type="button" id="cancelEditUserBtn" onclick="resetAdminUserForm()" class="hidden text-slate-300 underline">Cancel Edit</button>
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -435,7 +436,8 @@
                         <select id="usrRank" class="px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white"><option value="සා/සෙ">සා/සෙ</option><option value="ලා/කෝ">ලා/කෝ</option><option value="කෝප්‍රල්">කෝප්‍රල්</option><option value="සැරයන්">සැරයන්</option></select>
                         <input type="text" id="usrName" required placeholder="නම" class="px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white">
                         <input type="text" id="usrUnit" required placeholder="ඒකකය" class="px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white">
-                        <input type="tel" id="usrPhone" required placeholder="SMS/WhatsApp (07...)" class="px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white">
+                        <input type="email" id="usrEmail" required placeholder="Operator Gmail *" class="px-2.5 py-1.5 bg-slate-900 border border-amber-500/60 rounded-lg text-amber-200">
+                        <input type="tel" id="usrPhone" required placeholder="දුරකථන (07...)" class="px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white">
                         <input type="text" id="usrPin" required placeholder="PIN" class="px-2.5 py-1.5 font-mono bg-slate-900 border border-slate-700 rounded-lg text-emerald-400">
                         <select id="usrStatus" class="px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white"><option value="Active">Active</option><option value="Blocked">Blocked</option></select>
                         <button type="submit" class="col-span-2 py-1.5 bg-amber-500 text-slate-950 font-extrabold rounded-lg">Save Operator</button>
@@ -446,7 +448,7 @@
             <div id="adminSheetSection" class="hidden space-y-2">
                 <label class="block text-slate-300 font-bold">Google Sheet URL:</label>
                 <input type="url" id="adminSheetUrlInput" placeholder="https://docs.google.com/spreadsheets/d/..." class="w-full px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white">
-                <label class="block text-slate-300 font-bold pt-1">No-Reply SMS/WhatsApp Gateway Webhook URL (Optional):</label>
+                <label class="block text-slate-300 font-bold pt-1">No-Reply Gmail Apps Script Webhook URL:</label>
                 <input type="url" id="adminGatewayUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white">
                 <button onclick="saveGlobalSheetUrl()" class="w-full py-2 bg-blue-600 text-white font-bold rounded-lg">Save Settings</button>
             </div>
@@ -503,7 +505,7 @@
 
         const DEFAULT_HINTS = {
             loginRegNo: "S/123456 ආකෘතියෙන් රෙජි අංකය ඇතුළත් කරන්න.",
-            loginPin: "ඉලක්කම් 4-6 PIN අංකය ඇතුළත් කරන්න.",
+            loginPin: "ඔබගේ PIN හෝ Gmail වෙත එවූ One-Time Code ඇතුළත් කරන්න.",
             tempVehicleNo: "WP ABC-1234 හෝ YM 8790 ආකෘතියෙන් වාහන අංකය ඇතුළත් කරන්න.",
             tempVehicleType: "වාහන වර්ගය තෝරන්න."
         };
@@ -532,6 +534,14 @@
             deferredInstallPrompt: null,
             lastVerifyData: { officeMatched: [], tempMatched: [], missingTempInLot: [], notFoundList: [] }
         };
+
+        function isValidGmail(email) {
+            return /^[a-z0-9._%+-]+@gmail\.com$/i.test(String(email || '').trim());
+        }
+
+        function generateRandomCode() {
+            return String(Math.floor(100000 + Math.random() * 900000));
+        }
 
         function setupPWA() {
             const svg = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#059669"/><path d="M256 76L112 140v116c0 98.5 61.4 190.6 144 220 82.6-29.4 144-121.5 144-220V140L256 76z" fill="#fff"/></svg>`);
@@ -612,7 +622,7 @@
         }
         document.addEventListener('visibilitychange', () => { if (!document.hidden) updateAppIconBadge(0); });
 
-        // AUTH
+        // AUTH + ONE-TIME CODE VALIDATION
         window.switchLoginRole = (role) => {
             const isOp = role === 'OPERATOR';
             document.getElementById('roleTabOperator').className = isOp ? 'py-2 rounded-lg font-extrabold bg-emerald-600 text-white' : 'py-2 rounded-lg font-extrabold text-slate-400';
@@ -625,7 +635,7 @@
             const email = document.getElementById('adminEmailInput').value.trim().toLowerCase();
             if (email !== ADMIN_EMAIL.toLowerCase()) return showLoginError('Email නිවැරදි නැත.');
             state.adminEmailVerified = true; document.getElementById('adminEmailStatusBadge').classList.remove('hidden');
-            const otp = String(Math.floor(100000 + Math.random() * 900000));
+            const otp = generateRandomCode();
             state.generatedAdminOtp = otp; state.otpExpiresAt = Date.now() + 300000;
             await fetch(APPS_SCRIPT_OTP_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'send_otp', otp, email }) });
             document.getElementById('verifyOtpForm').classList.remove('hidden');
@@ -637,25 +647,54 @@
             state.currentUser = { id: 'MASTER_ADMIN', regNo: 'ADMIN', rank: 'Admin', name: 'System Admin', unit: 'HQ', role: 'ADMIN', status: 'Active' };
             enterMainApp();
         };
-        window.handleOperatorLogin = (e) => {
+
+        window.handleOperatorLogin = async (e) => {
             e.preventDefault();
             const regNo = document.getElementById('loginRegNo').value.trim().toUpperCase();
-            const pin = document.getElementById('loginPin').value.trim();
-            const u = state.usersList.find(x => x.regNo.toUpperCase() === regNo && String(x.pin) === pin);
-            if (!u || u.status !== 'Active') return showLoginError('වැරදි Reg No / PIN.');
+            const enteredCode = document.getElementById('loginPin').value.trim();
+            const u = state.usersList.find(x => x.regNo.toUpperCase() === regNo);
+            if (!u || u.status !== 'Active') return showLoginError('Operator සක්‍රීය නැත.');
+
+            // Check unused One-Time Code first
+            const hasUnusedOneTime = Boolean(u.oneTimeCode) && !u.oneTimeCodeUsed;
+            if (hasUnusedOneTime) {
+                if (String(u.oneTimeCode) !== enteredCode) {
+                    return showLoginError('වැරදි One-Time Code හෝ එය දැනටමත් භාවිතා කර ඇත.');
+                }
+                const docId = u.id || u.regNo.replace(/[^A-Z0-9_-]/g, '_');
+                await updateDoc(doc(db, 'authorized_users', docId), {
+                    oneTimeCode: null,
+                    oneTimeCodeUsed: true,
+                    mustChangePin: true
+                });
+                state.currentUser = { ...u, role: 'OPERATOR', oneTimeCode: null, oneTimeCodeUsed: true, mustChangePin: true };
+                document.getElementById('forcePinChangeModal').classList.remove('hidden');
+                return;
+            }
+
+            if (String(u.pin) !== enteredCode) return showLoginError('වැරදි Reg No / PIN.');
             state.currentUser = { ...u, role: 'OPERATOR' };
             if (u.mustChangePin) { document.getElementById('forcePinChangeModal').classList.remove('hidden'); return; }
             enterMainApp();
         };
+
         window.submitNewUserPin = async (e) => {
             e.preventDefault();
             const p1 = document.getElementById('newCustomPin1').value.trim();
-            if (p1 !== document.getElementById('newCustomPin2').value.trim()) return showToast('PIN සමාන නැත.');
-            await updateDoc(doc(db, 'authorized_users', state.currentUser.id || state.currentUser.regNo), { pin: p1, mustChangePin: false });
-            state.currentUser.pin = p1; state.currentUser.mustChangePin = false;
+            if (p1.length < 4 || p1 !== document.getElementById('newCustomPin2').value.trim()) return showToast('PIN සමාන නැත (අවම ඉලක්කම් 4).');
+            const docId = state.currentUser.id || state.currentUser.regNo.replace(/[^A-Z0-9_-]/g, '_');
+            await updateDoc(doc(db, 'authorized_users', docId), {
+                pin: p1,
+                mustChangePin: false,
+                oneTimeCode: null,
+                oneTimeCodeUsed: true
+            });
+            state.currentUser.pin = p1;
+            state.currentUser.mustChangePin = false;
             document.getElementById('forcePinChangeModal').classList.add('hidden');
             enterMainApp();
         };
+
         function showLoginError(m) { document.getElementById('loginErrorText').textContent = m; document.getElementById('loginErrorBox').classList.remove('hidden'); }
         function enterMainApp() {
             const u = state.currentUser;
@@ -674,41 +713,51 @@
         }
         window.handleLogout = () => { stopOfficeAutoRefresh(); state.currentUser = null; document.getElementById('mainAppShell').classList.add('hidden'); document.getElementById('loginScreen').classList.remove('hidden'); };
 
-        // REAL NO-REPLY GATEWAY CHECK (NO FAKE SUCCESS)
-        async function deliverPinViaNoReplyGateway(targetUser, pin, purpose) {
-            const endpoint = state.gatewayWebhookUrl || APPS_SCRIPT_OTP_URL;
-            let delivered = false;
-            let detail = '';
-            try {
-                const res = await fetch(endpoint, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action: 'send_pin_noreply', mode: 'no-reply', regNo: targetUser.regNo, phone: targetUser.phone, pin, purpose })
-                });
-                const text = await res.text();
-                try {
-                    const json = JSON.parse(text);
-                    delivered = Boolean(json.ok || json.delivered || json.sent);
-                    detail = json.message || text;
-                } catch (_) {
-                    // Apps Script opaque/no-cors fallback is NOT guaranteed delivered unless JSON ok is returned
-                    delivered = false;
-                    detail = 'SMS/WhatsApp Gateway JSON confirmation ලැබුණේ නැත.';
-                }
-            } catch (err) {
-                delivered = false;
-                detail = err.message || 'Gateway සම්බන්ධ වීමට නොහැකි විය.';
+        // GMAIL ONE-TIME CODE DISPATCH
+        async function deliverOneTimeCodeToGmail(targetUser, code, purpose) {
+            const endpoint = (state.gatewayWebhookUrl || '').trim() || APPS_SCRIPT_OTP_URL;
+            const statusEl = document.getElementById('dispatchStatusNote');
+            document.getElementById('dispatchTargetInfo').textContent = `${targetUser.regNo} • ${targetUser.email}`;
+            document.getElementById('dispatchPinDisplay').textContent = code;
+
+            if (!isValidGmail(targetUser.email)) {
+                statusEl.className = 'font-bold text-red-400';
+                statusEl.textContent = 'වලංගු @gmail.com ලිපිනයක් නැත.';
+                document.getElementById('pinDispatchModal').classList.remove('hidden');
+                return;
             }
 
-            document.getElementById('dispatchTargetInfo').textContent = `${targetUser.regNo} • ${targetUser.phone || 'අංකයක් නැත'}`;
-            document.getElementById('dispatchPinDisplay').textContent = pin;
-            const statusEl = document.getElementById('dispatchStatusNote');
-            if (delivered) {
-                statusEl.className = 'font-bold text-emerald-400';
-                statusEl.textContent = 'No-Reply Gateway හරහා Operator වෙත PIN යවන ලදී.';
-            } else {
-                statusEl.className = 'font-bold text-red-400';
-                statusEl.textContent = `Delivered නොවීය: ${detail} (Admin Settings → Sheet & SMS API හි valid SMS/WhatsApp webhook සකසන්න)`;
+            const payload = JSON.stringify({
+                action: 'send_one_time_code_gmail',
+                mode: 'no-reply',
+                oneTimeUse: true,
+                regNo: targetUser.regNo,
+                email: targetUser.email.trim().toLowerCase(),
+                phone: targetUser.phone || '',
+                code,
+                purpose
+            });
+
+            try {
+                const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: payload });
+                const text = await res.text();
+                const json = JSON.parse(text);
+                if (json.ok) {
+                    statusEl.className = 'font-bold text-emerald-400';
+                    statusEl.textContent = json.message || `One-Time Code Gmail වෙත යවන ලදී (${targetUser.email}).`;
+                } else {
+                    statusEl.className = 'font-bold text-amber-400';
+                    statusEl.textContent = json.message || 'Gmail dispatch pending.';
+                }
+            } catch (_) {
+                try {
+                    await fetch(endpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: payload });
+                    statusEl.className = 'font-bold text-amber-400';
+                    statusEl.textContent = `Request dispatched to ${targetUser.email} (CORS readback blocked; verify Gmail inbox).`;
+                } catch (e2) {
+                    statusEl.className = 'font-bold text-red-400';
+                    statusEl.textContent = `Delivered නොවීය: ${e2.message || 'Network error'}`;
+                }
             }
             document.getElementById('pinDispatchModal').classList.remove('hidden');
         }
@@ -718,16 +767,23 @@
         window.closeChatModal = () => document.getElementById('chatModal').classList.add('hidden');
         window.sendResetPinRequest = async () => {
             const u = state.currentUser;
-            await addDoc(collection(db, 'admin_operator_chat'), { type: 'RESET_PIN', status: 'PENDING', senderRegNo: u.regNo, senderFull: `${u.regNo} - ${u.rank} ${u.name}`, title: 'RESET MY PIN', body: `${u.regNo} PIN Reset ඉල්ලා ඇත.`, createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now() });
+            await addDoc(collection(db, 'admin_operator_chat'), { type: 'RESET_PIN', status: 'PENDING', senderRegNo: u.regNo, senderFull: `${u.regNo} - ${u.rank} ${u.name}`, title: 'RESET MY PIN', body: `${u.regNo} (${u.email || 'Gmail නැත'}) PIN Reset ඉල්ලා ඇත.`, createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now() });
             showToast('RESET MY PIN ඉල්ලීම යවන ලදී.');
         };
         window.adminProcessChatResetPin = async (msgId, targetRegNo) => {
             const target = state.usersList.find(u => u.regNo === targetRegNo);
             if (!target) return;
-            const pin = String(Math.floor(1000 + Math.random() * 9000));
-            await updateDoc(doc(db, 'authorized_users', target.id || targetRegNo), { pin, mustChangePin: true, status: 'Active' });
-            await updateDoc(doc(db, 'admin_operator_chat', msgId), { status: 'COMPLETED', adminReply: 'PIN Reset triggered.' });
-            await deliverPinViaNoReplyGateway(target, pin, 'PIN Reset');
+            if (!isValidGmail(target.email)) return showToast('Operator Gmail ලිපිනයක් නැත.');
+            const code = generateRandomCode();
+            const docId = target.id || targetRegNo.replace(/[^A-Z0-9_-]/g, '_');
+            await updateDoc(doc(db, 'authorized_users', docId), {
+                oneTimeCode: code,
+                oneTimeCodeUsed: false,
+                mustChangePin: true,
+                status: 'Active'
+            });
+            await updateDoc(doc(db, 'admin_operator_chat', msgId), { status: 'COMPLETED', adminReply: `One-Time Code Gmail (${target.email}) වෙත යවන ලදී.` });
+            await deliverOneTimeCodeToGmail(target, code, 'PIN Reset (One-Time)');
         };
         window.openExitOperatorModal = () => { document.getElementById('exitOpPinInput').value = ''; document.getElementById('exitOpModal').classList.remove('hidden'); };
         window.closeExitOperatorModal = () => document.getElementById('exitOpModal').classList.add('hidden');
@@ -750,30 +806,48 @@
         window.closeNewOperatorRequestModal = () => document.getElementById('newOpRequestModal').classList.add('hidden');
         window.submitNewOperatorRequest = async (e) => {
             e.preventDefault();
-            const d = { regNo: document.getElementById('reqOpRegNo').value.trim().toUpperCase(), rank: document.getElementById('reqOpRank').value, name: document.getElementById('reqOpName').value.trim(), unit: document.getElementById('reqOpUnit').value.trim(), phone: document.getElementById('reqOpPhone').value.trim() };
+            const email = document.getElementById('reqOpEmail').value.trim().toLowerCase();
+            if (!isValidGmail(email)) return showToast('වලංගු @gmail.com ලිපිනයක් ඇතුළත් කරන්න.');
+            const d = {
+                regNo: document.getElementById('reqOpRegNo').value.trim().toUpperCase(),
+                rank: document.getElementById('reqOpRank').value,
+                name: document.getElementById('reqOpName').value.trim(),
+                unit: document.getElementById('reqOpUnit').value.trim(),
+                email,
+                phone: document.getElementById('reqOpPhone').value.trim()
+            };
             const u = state.currentUser;
-            await addDoc(collection(db, 'admin_operator_chat'), { type: 'NEW_OPERATOR', status: 'PENDING', senderRegNo: u.regNo, senderFull: `${u.regNo} - ${u.rank} ${u.name}`, newOpData: d, title: `NEW OPERATOR (${d.regNo})`, body: `${d.regNo} | ${d.rank} ${d.name} | ${d.unit} | ${d.phone}`, createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now() });
+            await addDoc(collection(db, 'admin_operator_chat'), { type: 'NEW_OPERATOR', status: 'PENDING', senderRegNo: u.regNo, senderFull: `${u.regNo} - ${u.rank} ${u.name}`, newOpData: d, title: `NEW OPERATOR (${d.regNo})`, body: `${d.regNo} | ${d.rank} ${d.name} | ${d.email} | ${d.phone}`, createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now() });
             closeNewOperatorRequestModal();
         };
         window.openAdminReviewNewOp = (msgId) => {
             const m = state.chatMessages.find(x => x.id === msgId); if (!m?.newOpData) return;
             state.reviewingChatMsgId = msgId; const d = m.newOpData;
-            document.getElementById('reviewNewOpDetailsBox').innerHTML = `<div><b>Reg:</b> ${escapeHtml(d.regNo)}</div><div><b>Name:</b> ${escapeHtml(d.rank)} ${escapeHtml(d.name)}</div><div><b>Unit:</b> ${escapeHtml(d.unit)}</div><div><b>Phone:</b> ${escapeHtml(d.phone)}</div>`;
+            document.getElementById('reviewNewOpDetailsBox').innerHTML = `<div><b>Reg:</b> ${escapeHtml(d.regNo)}</div><div><b>Name:</b> ${escapeHtml(d.rank)} ${escapeHtml(d.name)}</div><div><b>Unit:</b> ${escapeHtml(d.unit)}</div><div><b>Gmail:</b> ${escapeHtml(d.email || '-')}</div><div><b>Phone:</b> ${escapeHtml(d.phone)}</div>`;
             document.getElementById('adminReviewNewOpModal').classList.remove('hidden');
         };
         window.closeAdminReviewNewOpModal = () => document.getElementById('adminReviewNewOpModal').classList.add('hidden');
         window.approveNewOperatorRequest = async () => {
             const m = state.chatMessages.find(x => x.id === state.reviewingChatMsgId); const d = m?.newOpData; if (!d) return;
-            const pin = String(Math.floor(1000 + Math.random() * 9000));
-            const payload = { ...d, pin, role: 'OPERATOR', status: 'Active', mustChangePin: true };
+            if (!isValidGmail(d.email)) return showToast('New Operator Gmail අනිවාර්යයි. Reject කර නිවැරදි Gmail ඉල්ලන්න.');
+            const oneTimeCode = generateRandomCode();
+            const payload = {
+                ...d,
+                pin: oneTimeCode,
+                oneTimeCode,
+                oneTimeCodeUsed: false,
+                role: 'OPERATOR',
+                status: 'Active',
+                mustChangePin: true
+            };
             await setDoc(doc(db, 'authorized_users', d.regNo.replace(/[^A-Z0-9_-]/g, '_')), payload);
-            await updateDoc(doc(db, 'admin_operator_chat', m.id), { status: 'COMPLETED', adminReply: 'Access ලබා දී ඇත.' });
+            await updateDoc(doc(db, 'admin_operator_chat', m.id), { status: 'COMPLETED', adminReply: `Access ලබා දී One-Time Code Gmail (${d.email}) වෙත යවන ලදී.` });
             closeAdminReviewNewOpModal();
-            await deliverPinViaNoReplyGateway(payload, pin, 'New Operator Access');
+            await deliverOneTimeCodeToGmail(payload, oneTimeCode, 'New Operator Access (One-Time)');
         };
         window.rejectNewOperatorRequest = async () => {
             const m = state.chatMessages.find(x => x.id === state.reviewingChatMsgId);
-            await updateDoc(doc(db, 'admin_operator_chat', m.id), { status: 'REJECTED', adminReply: document.getElementById('correctionReasonInput').value.trim() || 'නිවැරදි කර නැවත එවන්න.' });
+            await updateDoc(doc(db, 'admin_operator_chat', m.id), { status: 'REJECTED', adminReply: document.getElementById('correctionReasonInput').value.trim() || 'නිවැරදි Gmail සමඟ නැවත එවන්න.' });
             closeAdminReviewNewOpModal();
         };
         function renderChatMessages() {
@@ -785,7 +859,7 @@
                     <div class="flex justify-between"><span class="font-extrabold text-amber-400">${escapeHtml(m.title)}</span><span class="text-slate-500">${escapeHtml(m.createdAtStr || '')}</span></div>
                     <p>${escapeHtml(m.body)}</p>
                     ${m.adminReply ? `<div class="text-emerald-300 font-bold">Admin: ${escapeHtml(m.adminReply)}</div>` : ''}
-                    ${isAdmin && m.status === 'PENDING' && m.type === 'RESET_PIN' ? `<button onclick="adminProcessChatResetPin('${m.id}','${escapeHtml(m.senderRegNo)}')" class="mt-1 w-full py-1.5 bg-amber-500 text-slate-950 font-extrabold rounded-lg">Reset PIN</button>` : ''}
+                    ${isAdmin && m.status === 'PENDING' && m.type === 'RESET_PIN' ? `<button onclick="adminProcessChatResetPin('${m.id}','${escapeHtml(m.senderRegNo)}')" class="mt-1 w-full py-1.5 bg-amber-500 text-slate-950 font-extrabold rounded-lg">Send One-Time Code to Gmail</button>` : ''}
                     ${isAdmin && m.status === 'PENDING' && m.type === 'EXIT_OPERATOR' ? `<button onclick="adminProcessChatExitOperator('${m.id}','${escapeHtml(m.senderRegNo)}')" class="mt-1 w-full py-1.5 bg-red-600 text-white font-extrabold rounded-lg">Confirm EXIT</button>` : ''}
                     ${isAdmin && m.status === 'PENDING' && m.type === 'NEW_OPERATOR' ? `<button onclick="openAdminReviewNewOp('${m.id}')" class="mt-1 w-full py-1.5 bg-emerald-600 text-white font-extrabold rounded-lg">Review & Access</button>` : ''}
                 </div>`).join('') || '<div class="text-center text-slate-500 py-6">පණිවිඩ නොමැත.</div>';
@@ -812,7 +886,7 @@
             document.getElementById('tempTabBadge').textContent = state.tempVehicles.length;
         }
 
-        // TEMPORARY VEHICLE (WITH DUTY STATION + CALL ICON RIGHT OF PHONE + 1H PENCIL)
+        // TEMPORARY VEHICLE
         window.openAddTempModal = (editId = null) => {
             document.getElementById('addTempForm').reset(); document.getElementById('editingTempDocId').value = '';
             document.getElementById('tempModalHeading').textContent = 'Temporary Vehicle ඇතුළත් කිරීම';
@@ -943,7 +1017,7 @@
         function startOfficeAutoRefresh() { stopOfficeAutoRefresh(); state.officeTimer = setInterval(() => { if (state.officeSheetUrl) fetchOfficeSheet(false); }, 10000); }
         function stopOfficeAutoRefresh() { if (state.officeTimer) clearInterval(state.officeTimer); }
 
-        // AUTO-SUGGEST & VERIFICATION
+        // VERIFICATION & PDF
         const norm = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
         window.handleVehicleSuggest = (val) => {
             const dd = document.getElementById('suggestDropdown'); const q = norm(val);
@@ -982,7 +1056,6 @@
             openConfirmModal('සියල්ල ඉවත්', `${list.length} ක් ඉවත් කරන්නද?`, async (ok) => { if (ok) { await Promise.all(list.map(v => deleteDoc(doc(db, 'temp_vehicles', v.id)))); runVehicleVerification(); } });
         };
 
-        // SEPARATE COLUMNS IN A4 PDF
         window.downloadGroupedPdf = () => { renderPrintTables('පරීක්ෂණ වාර්තාව (A4 PDF)', state.lastVerifyData.officeMatched, state.lastVerifyData.tempMatched, state.lastVerifyData.notFoundList); setTimeout(() => window.print(), 200); };
         window.downloadApprovedVehiclePdf = () => { renderPrintTables('Approved Vehicle ලැයිස්තුව (A4 PDF)', state.officeVehicles, [], []); setTimeout(() => window.print(), 200); };
         window.downloadAllTemporaryVehicles = () => { renderPrintTables('Temporary Vehicle ලැයිස්තුව (A4 PDF)', [], state.tempVehicles, []); setTimeout(() => window.print(), 200); };
@@ -996,20 +1069,26 @@
             `;
         }
 
-        // ADMIN OPERATOR EDIT & DELETE
+        // ADMIN OPERATOR EDIT & DELETE (GMAIL REQUIRED)
         window.openAdminModal = (sub = 'users') => { switchAdminSubTab(sub); renderAdminUsersList(); renderAdminHintsEditor(); adminSheetUrlInput.value = state.officeSheetUrl; adminGatewayUrlInput.value = state.gatewayWebhookUrl; adminModal.classList.remove('hidden'); };
         window.closeAdminModal = () => { resetAdminUserForm(); adminModal.classList.add('hidden'); };
         window.switchAdminSubTab = (tab) => { ['users', 'sheet', 'hints'].forEach(k => document.getElementById(`admin${k[0].toUpperCase()+k.slice(1)}Section`).classList.toggle('hidden', k !== tab)); };
         window.editAdminOperator = (regNo) => {
             const u = state.usersList.find(x => x.regNo === regNo); if (!u) return;
             userFormHeading.textContent = `✎ Edit: ${u.regNo}`; cancelEditUserBtn.classList.remove('hidden');
-            usrRegNo.value = u.regNo; usrRank.value = u.rank; usrName.value = u.name; usrUnit.value = u.unit; usrPhone.value = u.phone || ''; usrPin.value = u.pin; usrStatus.value = u.status;
+            usrRegNo.value = u.regNo; usrRank.value = u.rank; usrName.value = u.name; usrUnit.value = u.unit; usrEmail.value = u.email || ''; usrPhone.value = u.phone || ''; usrPin.value = u.pin; usrStatus.value = u.status;
         };
-        window.resetAdminUserForm = () => { adminUserForm.reset(); userFormHeading.textContent = '+ නව Operator'; cancelEditUserBtn.classList.add('hidden'); };
+        window.resetAdminUserForm = () => { adminUserForm.reset(); userFormHeading.textContent = '+ නව Operator (Gmail අනිවාර්යයි)'; cancelEditUserBtn.classList.add('hidden'); };
         window.saveAuthorizedUser = async (e) => {
             e.preventDefault();
+            const email = usrEmail.value.trim().toLowerCase();
+            if (!isValidGmail(email)) return showToast('වලංගු @gmail.com ලිපිනයක් අනිවාර්යයි.');
             const regNo = usrRegNo.value.trim().toUpperCase();
-            await setDoc(doc(db, 'authorized_users', regNo.replace(/[^A-Z0-9_-]/g, '_')), { regNo, rank: usrRank.value, name: usrName.value.trim(), unit: usrUnit.value.trim(), phone: usrPhone.value.trim(), pin: usrPin.value.trim(), role: 'OPERATOR', status: usrStatus.value, mustChangePin: false });
+            await setDoc(doc(db, 'authorized_users', regNo.replace(/[^A-Z0-9_-]/g, '_')), {
+                regNo, rank: usrRank.value, name: usrName.value.trim(), unit: usrUnit.value.trim(),
+                email, phone: usrPhone.value.trim(), pin: usrPin.value.trim(),
+                role: 'OPERATOR', status: usrStatus.value, mustChangePin: false, oneTimeCode: null, oneTimeCodeUsed: true
+            }, { merge: true });
             showToast(`${regNo} සුරකින ලදී.`); resetAdminUserForm();
         };
         window.deleteAdminOperator = (docId, regNo) => {
@@ -1018,7 +1097,7 @@
         function renderAdminUsersList() {
             adminUsersList.innerHTML = state.usersList.map(u => `
                 <div class="bg-slate-950 border border-slate-800 p-2 rounded-xl flex justify-between items-center gap-2">
-                    <div class="min-w-0"><b>${escapeHtml(u.regNo)}</b> • ${escapeHtml(u.rank)} ${escapeHtml(u.name)} <span class="text-slate-400">(${escapeHtml(u.phone || '-')})</span> <span class="text-emerald-400 font-mono">PIN:${escapeHtml(String(u.pin))}</span></div>
+                    <div class="min-w-0"><b>${escapeHtml(u.regNo)}</b> • ${escapeHtml(u.rank)} ${escapeHtml(u.name)} <span class="text-amber-300">(${escapeHtml(u.email || 'Gmail නැත')})</span> <span class="text-emerald-400 font-mono">PIN:${escapeHtml(String(u.pin))}</span></div>
                     <div class="flex gap-1 shrink-0">
                         <button onclick="editAdminOperator('${escapeHtml(u.regNo)}')" class="px-2 py-1 bg-blue-900 text-blue-200 rounded-lg font-bold">Edit</button>
                         <button onclick="deleteAdminOperator('${escapeHtml(u.id || u.regNo)}','${escapeHtml(u.regNo)}')" class="px-2 py-1 bg-red-950 text-red-300 rounded-lg font-bold">Del</button>
