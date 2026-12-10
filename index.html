@@ -17,8 +17,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- html2pdf.js for direct A4 PDF file download -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
     <script>
         tailwind.config = {
@@ -35,11 +33,11 @@
     <style>
         html, body {
             font-family: 'Noto Sans Sinhala', 'Inter', sans-serif;
-            font-size: 8pt;
+            font-size: 8.5pt;
             -webkit-tap-highlight-color: transparent;
         }
         input, select, textarea, button {
-            font-size: 8pt !important;
+            font-size: 8.5pt !important;
         }
         @keyframes pulse-border {
             0%, 100% { border-color: rgba(16, 185, 129, 0.9); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
@@ -60,6 +58,56 @@
         ::-webkit-scrollbar { width: 4px; height: 4px; }
         ::-webkit-scrollbar-track { background: #0f172a; }
         ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+
+        /* CRISP VECTOR A4 PDF PRINT STYLES */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm;
+            }
+            html, body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                font-size: 9.5pt !important;
+                line-height: 1.45 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            #loginScreen, #mainAppShell, #addTempModal, #adminModal, #chatModal,
+            #newOpRequestModal, #exitOpModal, #pinDispatchModal, #hintEditorModal,
+            #confirmModal, #toastBox, #forcePinChangeModal, #adminReviewNewOpModal {
+                display: none !important;
+            }
+            #printReportRoot {
+                display: block !important;
+                position: static !important;
+                width: 100% !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+            #printReportRoot table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+                page-break-inside: auto;
+            }
+            #printReportRoot tr {
+                page-break-inside: avoid;
+                page-break-after: auto;
+            }
+            #printReportRoot th, #printReportRoot td {
+                border: 1px solid #334155 !important;
+                padding: 6px 7px !important;
+                text-align: left !important;
+                color: #000000 !important;
+                font-size: 9pt !important;
+            }
+            #printReportRoot th {
+                background-color: #e2e8f0 !important;
+                font-weight: 800 !important;
+            }
+        }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen pb-16">
@@ -84,7 +132,6 @@
                     </div>
                 </div>
 
-                <!-- Install PWA Button -->
                 <button id="installAppBtnLogin" onclick="triggerInstallPWA()" class="hidden px-2 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded-lg font-bold flex items-center gap-1">
                     <i data-lucide="download" class="w-3 h-3"></i>
                     <span>Install</span>
@@ -108,13 +155,23 @@
             <!-- A. OPERATOR LOGIN FORM -->
             <form id="operatorLoginForm" onsubmit="handleOperatorLogin(event)" class="hidden space-y-2.5">
                 <div>
-                    <label class="block font-bold text-slate-300 mb-1">රෙජිමේන්තු අංකය (Reg No)</label>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="font-bold text-slate-300">රෙජිමේන්තු අංකය (Reg No)</label>
+                        <button type="button" onclick="showFieldHint('loginRegNo')" class="text-amber-400 font-bold flex items-center gap-0.5">
+                            <i data-lucide="help-circle" class="w-3 h-3"></i><span>Hint</span>
+                        </button>
+                    </div>
                     <input type="text" id="loginRegNo" required autocomplete="off"
                         class="w-full px-3 py-2 font-bold uppercase bg-slate-800 border border-slate-700 focus:border-emerald-500 rounded-xl text-white outline-none">
                 </div>
 
                 <div>
-                    <label class="block font-bold text-slate-300 mb-1">PIN අංකය</label>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="font-bold text-slate-300">PIN අංකය</label>
+                        <button type="button" onclick="showFieldHint('loginPin')" class="text-amber-400 font-bold flex items-center gap-0.5">
+                            <i data-lucide="help-circle" class="w-3 h-3"></i><span>Hint</span>
+                        </button>
+                    </div>
                     <input type="password" id="loginPin" required inputmode="numeric" maxlength="6" pattern="[0-9]{4,6}"
                         class="w-full px-3 py-2 tracking-[0.35em] font-bold bg-slate-800 border border-slate-700 focus:border-emerald-500 rounded-xl text-white outline-none">
                 </div>
@@ -169,7 +226,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 2. FORCE PIN CHANGE MODAL (AFTER ADMIN RESETS OPERATOR PIN)           -->
+    <!-- 2. FORCE PIN CHANGE MODAL (AFTER RANDOM PIN LOGIN)                    -->
     <!-- ===================================================================== -->
     <div id="forcePinChangeModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-3">
         <div class="bg-slate-900 border border-amber-500/60 rounded-2xl max-w-xs w-full p-4 space-y-3 shadow-2xl">
@@ -177,6 +234,7 @@
                 <i data-lucide="key-round" class="w-4 h-4"></i>
                 <span>නව PIN අංකයක් සකසන්න</span>
             </div>
+            <p class="text-slate-300">ඔබගේ ආරක්ෂාව සඳහා නව PIN අංකයක් දෙවරක් ඇතුළත් කර සුරකින්න.</p>
             <form onsubmit="submitNewUserPin(event)" class="space-y-2.5">
                 <div>
                     <label class="block text-slate-300 font-bold mb-1">නව PIN අංකය (ඉලක්කම් 4-6)</label>
@@ -189,7 +247,7 @@
                         class="w-full px-3 py-2 tracking-[0.3em] font-bold bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
                 </div>
                 <button type="submit" class="w-full py-2.5 bg-amber-500 text-slate-950 font-extrabold rounded-xl">
-                    PIN අංකය සුරකින්න
+                    නව PIN අංකය සුරකින්න
                 </button>
             </form>
         </div>
@@ -219,9 +277,15 @@
                 </div>
 
                 <div class="flex items-center gap-1 shrink-0">
+                    <!-- OPERATOR <-> ADMIN CHAT BUTTON -->
+                    <button onclick="openChatModal()" class="relative px-2.5 py-1.5 rounded-xl bg-blue-600/20 text-blue-300 border border-blue-500/40 font-bold flex items-center gap-1">
+                        <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+                        <span>Chat</span>
+                        <span id="chatUnreadBadge" class="hidden px-1.5 py-0.2 rounded-full bg-red-600 text-white font-extrabold">0</span>
+                    </button>
+
                     <button id="installAppBtnHeader" onclick="triggerInstallPWA()" class="hidden px-2 py-1.5 rounded-xl bg-blue-600 text-white font-bold flex items-center gap-1">
                         <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                        <span>App</span>
                     </button>
 
                     <button id="soundToggleBtn" onclick="toggleSound()" class="p-2 rounded-xl bg-slate-800 text-slate-300 border border-slate-700">
@@ -392,14 +456,14 @@
             </section>
 
             <!-- =============================================================== -->
-            <!-- TAB 3: INSIDE VEHICLE VERIFICATION & AUTO-SUGGEST & PDF REPORT  -->
+            <!-- TAB 3: INSIDE VEHICLE VERIFICATION & CRISP A4 PDF REPORT        -->
             <!-- =============================================================== -->
             <section id="verifyPdfView" class="hidden space-y-3">
                 <div class="bg-slate-900 border border-slate-800 p-3 rounded-2xl space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
                         <h2 class="font-bold text-white flex items-center gap-1.5">
                             <i data-lucide="search-check" class="w-3.5 h-3.5 text-emerald-400"></i>
-                            <span>ඇතුළත ඇති වාහන පරීක්ෂාව සහ PDF වාර්තාව</span>
+                            <span>ඇතුළත ඇති වාහන පරීක්ෂාව සහ A4 PDF වාර්තාව</span>
                         </h2>
                         <button onclick="clearVerifyInput()" class="px-2 py-1 bg-slate-800 text-slate-300 rounded-lg font-bold">
                             Clear
@@ -429,8 +493,8 @@
 
                         <button onclick="downloadGroupedPdf()"
                             class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl shadow-lg flex items-center gap-1.5">
-                            <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
-                            <span>PDF බාගත කරන්න</span>
+                            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                            <span>පැහැදිලි A4 PDF සකසන්න</span>
                         </button>
                     </div>
                 </div>
@@ -442,7 +506,228 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 4. ADD TEMPORARY VEHICLE MODAL                                        -->
+    <!-- 4. OPERATOR <-> ADMIN STRUCTURED CHAT MODAL                           -->
+    <!-- ===================================================================== -->
+    <div id="chatModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex items-end sm:items-center justify-center p-0 sm:p-3">
+        <div class="bg-slate-900 w-full max-w-lg rounded-t-2xl sm:rounded-2xl border border-slate-700 p-4 shadow-2xl flex flex-col max-h-[90vh]">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5 shrink-0">
+                <div>
+                    <h3 class="font-extrabold text-white flex items-center gap-1.5">
+                        <i data-lucide="message-square-lock" class="w-4 h-4 text-blue-400"></i>
+                        <span>Operator ↔ Admin නිල පණිවිඩ හුවමාරුව</span>
+                    </h3>
+                    <p class="text-slate-400">PIN Reset, Exit Operator සහ New Operator ඉල්ලීම් පමණි</p>
+                </div>
+                <button onclick="closeChatModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-400">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Messages Stream -->
+            <div id="chatMessagesContainer" class="flex-1 overflow-y-auto py-3 space-y-2.5 min-h-[220px]"></div>
+
+            <!-- OPERATOR RESTRICTED ACTION BUTTONS (NO FREE TEXT) -->
+            <div id="operatorChatActions" class="hidden pt-2.5 border-t border-slate-800 space-y-2 shrink-0">
+                <p class="text-slate-400 font-bold">පහත විකල්ප වලින් පමණක් Admin වෙත ඉල්ලීම යොමු කරන්න:</p>
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button type="button" onclick="sendResetPinRequest()"
+                        class="py-2 px-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 rounded-xl font-extrabold flex flex-col items-center justify-center gap-1 text-center">
+                        <i data-lucide="key-round" class="w-4 h-4"></i>
+                        <span>RESET MY PIN</span>
+                    </button>
+
+                    <button type="button" onclick="openExitOperatorModal()"
+                        class="py-2 px-1.5 bg-red-950/70 hover:bg-red-900/70 text-red-300 border border-red-700/50 rounded-xl font-extrabold flex flex-col items-center justify-center gap-1 text-center">
+                        <i data-lucide="user-minus" class="w-4 h-4"></i>
+                        <span>EXIT MY OPERATOR</span>
+                    </button>
+
+                    <button type="button" onclick="openNewOperatorRequestModal()"
+                        class="py-2 px-1.5 bg-emerald-950/70 hover:bg-emerald-900/70 text-emerald-300 border border-emerald-700/50 rounded-xl font-extrabold flex flex-col items-center justify-center gap-1 text-center">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span>NEW OPERATOR</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ADMIN INFO BAR IN CHAT -->
+            <div id="adminChatInfoBar" class="hidden pt-2.5 border-t border-slate-800 text-slate-400 shrink-0">
+                Operator ඉල්ලීම් පරීක්ෂා කර Reset PIN, Confirm Exit, හෝ New Operator Access ලබා දෙන්න.
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 4B. EXIT MY OPERATOR CONFIRMATION MODAL (PIN REQUIRED)                -->
+    <!-- ===================================================================== -->
+    <div id="exitOpModal" class="hidden fixed inset-0 z-[55] bg-slate-950/90 flex items-center justify-center p-3">
+        <div class="bg-slate-900 border border-red-700/60 rounded-2xl max-w-xs w-full p-4 space-y-3 shadow-2xl">
+            <h4 class="font-extrabold text-red-400 flex items-center gap-1.5">
+                <i data-lucide="user-x" class="w-4 h-4"></i>
+                <span>EXIT MY OPERATOR ඉල්ලීම</span>
+            </h4>
+            <p class="text-slate-300">ඔබව Operator ලැයිස්තුවෙන් ඉවත් කිරීමට Admin වෙත පණිවිඩය යැවීම සඳහා ඔබගේ වත්මන් PIN අංකය ඇතුළත් කරන්න.</p>
+            <form onsubmit="submitExitOperatorRequest(event)" class="space-y-2.5">
+                <input type="password" id="exitOpPinInput" required inputmode="numeric" maxlength="6" placeholder="ඔබගේ PIN අංකය"
+                    class="w-full px-3 py-2 text-center tracking-[0.35em] font-bold bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
+                <div class="flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeExitOperatorModal()" class="px-3 py-1.5 bg-slate-800 text-slate-300 rounded-lg font-bold">අවලංගු</button>
+                    <button type="submit" class="px-3 py-1.5 bg-red-600 text-white rounded-lg font-bold">Admin ට යවන්න</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 4C. NEW OPERATOR REQUEST FORM MODAL (SUBMITTED BY OPERATOR)           -->
+    <!-- ===================================================================== -->
+    <div id="newOpRequestModal" class="hidden fixed inset-0 z-[55] bg-slate-950/90 flex items-end sm:items-center justify-center p-0 sm:p-3 overflow-y-auto">
+        <div class="bg-slate-900 w-full max-w-md rounded-t-2xl sm:rounded-2xl border border-emerald-700/50 p-4 shadow-2xl space-y-3 my-auto">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <h4 class="font-extrabold text-emerald-400 flex items-center gap-1.5">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                    <span>නව Operator කෙනෙකු එකතු කිරීමේ ඉල්ලීම</span>
+                </h4>
+                <button onclick="closeNewOperatorRequestModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-400">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form id="newOpReqForm" onsubmit="submitNewOperatorRequest(event)" class="space-y-2.5">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="font-bold text-slate-300">රෙජි අංකය *</label>
+                            <button type="button" onclick="showFieldHint('reqRegNo')" class="text-amber-400 font-bold">? Hint</button>
+                        </div>
+                        <input type="text" id="reqOpRegNo" required oninput="this.value = this.value.toUpperCase()"
+                            class="w-full px-2.5 py-2 font-bold uppercase bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="font-bold text-slate-300">නිලය *</label>
+                            <button type="button" onclick="showFieldHint('reqRank')" class="text-amber-400 font-bold">? Hint</button>
+                        </div>
+                        <select id="reqOpRank" required class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
+                            <option value="සා/සෙ">සා/සෙ</option>
+                            <option value="ලා/කෝ">ලා/කෝ</option>
+                            <option value="කෝප්‍රල්">කෝප්‍රල්</option>
+                            <option value="සැරයන්">සැරයන්</option>
+                            <option value="මා/සැ">මා/සැ</option>
+                            <option value="බ/නි II">බ/නි II</option>
+                            <option value="බ/නි I">බ/නි I</option>
+                            <option value="ලුතිනන්">ලුතිනන්</option>
+                            <option value="කපිතාන්">කපිතාන්</option>
+                            <option value="මේජර්">මේජර්</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="font-bold text-slate-300">සම්පූර්ණ නම *</label>
+                        <button type="button" onclick="showFieldHint('reqName')" class="text-amber-400 font-bold">? Hint</button>
+                    </div>
+                    <input type="text" id="reqOpName" required
+                        class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="font-bold text-slate-300">ඒකකය *</label>
+                            <button type="button" onclick="showFieldHint('reqUnit')" class="text-amber-400 font-bold">? Hint</button>
+                        </div>
+                        <input type="text" id="reqOpUnit" required
+                            class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="font-bold text-slate-300">WhatsApp / දුරකථන *</label>
+                            <button type="button" onclick="showFieldHint('reqPhone')" class="text-amber-400 font-bold">? Hint</button>
+                        </div>
+                        <input type="tel" id="reqOpPhone" required
+                            class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
+                    </div>
+                </div>
+
+                <div class="bg-amber-950/50 border border-amber-700/50 p-2 rounded-xl text-amber-200">
+                    <strong>සැ.යු:</strong> <span id="inlineWhatsappHintNote">PIN අංකය WhatsApp හෝ SMS මගින් එවන බැවින් නිවැරදි WhatsApp අංකය පමණක් ඇතුළත් කරන්න.</span>
+                </div>
+
+                <button type="submit" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl">
+                    Admin වෙත ඉල්ලීම යවන්න
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 4D. ADMIN REVIEW NEW OPERATOR REQUEST MODAL                           -->
+    <!-- ===================================================================== -->
+    <div id="adminReviewNewOpModal" class="hidden fixed inset-0 z-[56] bg-slate-950/90 flex items-center justify-center p-3">
+        <div class="bg-slate-900 border border-amber-500/60 rounded-2xl max-w-sm w-full p-4 space-y-3 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <h4 class="font-extrabold text-amber-400">නව Operator දත්ත පරීක්ෂාව</h4>
+                <button onclick="closeAdminReviewNewOpModal()" class="p-1 bg-slate-800 rounded-lg text-slate-400">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div id="reviewNewOpDetailsBox" class="bg-slate-950 border border-slate-800 p-3 rounded-xl space-y-1.5 text-slate-200"></div>
+
+            <div class="space-y-2 pt-1">
+                <button type="button" onclick="approveNewOperatorRequest()"
+                    class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold rounded-xl flex items-center justify-center gap-1.5">
+                    <i data-lucide="check-circle" class="w-4 h-4"></i>
+                    <span>Access දී Random PIN යවන්න</span>
+                </button>
+
+                <div class="border-t border-slate-800 pt-2 space-y-1.5">
+                    <label class="block text-slate-400 font-bold">දත්ත වැරදි නම් නිවැරදි කර නැවත එවන ලෙස දන්වන්න:</label>
+                    <input type="text" id="correctionReasonInput" placeholder="වැරදි දේ සඳහන් කරන්න (උදා: රෙජි අංකය වැරදියි)"
+                        class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
+                    <button type="button" onclick="rejectNewOperatorRequest()"
+                        class="w-full py-2 bg-red-950 hover:bg-red-900 text-red-200 border border-red-700/60 font-bold rounded-xl">
+                        නිවැරදි කර නැවත එවන ලෙස දන්වන්න
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 4E. WHATSAPP / NORMAL SMS PIN DISPATCH MODAL                          -->
+    <!-- ===================================================================== -->
+    <div id="pinDispatchModal" class="hidden fixed inset-0 z-[60] bg-slate-950/90 flex items-center justify-center p-3">
+        <div class="bg-slate-900 border border-emerald-500/60 rounded-2xl max-w-xs w-full p-4 space-y-3 shadow-2xl text-center">
+            <div class="w-10 h-10 rounded-full bg-emerald-600/20 text-emerald-400 mx-auto flex items-center justify-center">
+                <i data-lucide="send" class="w-5 h-5"></i>
+            </div>
+            <h4 class="font-extrabold text-white">Random PIN සකසා ඇත!</h4>
+            <p id="dispatchTargetInfo" class="text-slate-300"></p>
+            <div class="bg-slate-950 border border-slate-800 py-2 px-3 rounded-xl font-mono text-base font-extrabold tracking-[0.35em] text-amber-400" id="dispatchPinDisplay"></div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <a id="dispatchWhatsappLink" href="#" target="_blank"
+                    class="py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl flex items-center justify-center gap-1">
+                    <span>WhatsApp යවන්න</span>
+                </a>
+                <a id="dispatchSmsLink" href="#"
+                    class="py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl flex items-center justify-center gap-1">
+                    <span>Normal SMS</span>
+                </a>
+            </div>
+            <button onclick="closePinDispatchModal()" class="w-full py-1.5 bg-slate-800 text-slate-300 rounded-xl font-bold">
+                අවසන් (Close)
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 5. ADD TEMPORARY VEHICLE MODAL (WITH FIELD HINTS)                     -->
     <!-- ===================================================================== -->
     <div id="addTempModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex items-end sm:items-center justify-center p-0 sm:p-3 overflow-y-auto">
         <div class="bg-slate-900 w-full max-w-lg rounded-t-2xl sm:rounded-2xl border border-slate-700 p-4 shadow-2xl space-y-3 my-auto max-h-[92vh] overflow-y-auto">
@@ -459,13 +744,19 @@
             <form id="addTempForm" onsubmit="submitTempVehicle(event)" class="space-y-2.5">
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="block font-bold text-slate-300 mb-1">වාහන අංකය *</label>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="font-bold text-slate-300">වාහන අංකය *</label>
+                            <button type="button" onclick="showFieldHint('tempVehicleNo')" class="text-amber-400 font-bold">? Hint</button>
+                        </div>
                         <input type="text" id="tempVehicleNo" required oninput="this.value = this.value.toUpperCase()"
                             class="w-full px-2.5 py-2 font-extrabold uppercase bg-slate-800 border border-slate-700 focus:border-emerald-500 rounded-xl text-white outline-none">
                     </div>
 
                     <div>
-                        <label class="block font-bold text-slate-300 mb-1">වාහන වර්ගය *</label>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="font-bold text-slate-300">වාහන වර්ගය *</label>
+                            <button type="button" onclick="showFieldHint('tempVehicleType')" class="text-amber-400 font-bold">? Hint</button>
+                        </div>
                         <select id="tempVehicleType" required
                             class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 focus:border-emerald-500 rounded-xl text-white outline-none">
                             <option value="Car">Car</option>
@@ -482,13 +773,19 @@
 
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="block font-bold text-slate-300 mb-1">රෙජි අංකය *</label>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="font-bold text-slate-300">රෙජි අංකය *</label>
+                            <button type="button" onclick="showFieldHint('tempRegNo')" class="text-amber-400 font-bold">? Hint</button>
+                        </div>
                         <input type="text" id="tempRegNo" required oninput="this.value = this.value.toUpperCase()"
                             class="w-full px-2.5 py-2 font-bold uppercase bg-slate-800 border border-slate-700 focus:border-emerald-500 rounded-xl text-white outline-none">
                     </div>
 
                     <div>
-                        <label class="block font-bold text-slate-300 mb-1">නිලය *</label>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="font-bold text-slate-300">නිලය *</label>
+                            <button type="button" onclick="showFieldHint('tempRank')" class="text-amber-400 font-bold">? Hint</button>
+                        </div>
                         <select id="tempRank" required
                             class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 focus:border-emerald-500 rounded-xl text-white outline-none">
                             <option value="සා/සෙ">සා/සෙ</option>
@@ -511,13 +808,19 @@
 
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="block font-bold text-slate-300 mb-1">නම *</label>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="font-bold text-slate-300">නම *</label>
+                            <button type="button" onclick="showFieldHint('tempName')" class="text-amber-400 font-bold">? Hint</button>
+                        </div>
                         <input type="text" id="tempName" required
                             class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 focus:border-emerald-500 rounded-xl text-white outline-none">
                     </div>
 
                     <div>
-                        <label class="block font-bold text-slate-300 mb-1">ඒකකය *</label>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="font-bold text-slate-300">ඒකකය *</label>
+                            <button type="button" onclick="showFieldHint('tempUnit')" class="text-amber-400 font-bold">? Hint</button>
+                        </div>
                         <input type="text" id="tempUnit" required
                             class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 focus:border-emerald-500 rounded-xl text-white outline-none">
                     </div>
@@ -525,13 +828,19 @@
 
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="block font-bold text-slate-300 mb-1">දුරකථන අංකය *</label>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="font-bold text-slate-300">දුරකථන අංකය *</label>
+                            <button type="button" onclick="showFieldHint('tempPhone')" class="text-amber-400 font-bold">? Hint</button>
+                        </div>
                         <input type="tel" id="tempPhone" required
                             class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 focus:border-emerald-500 rounded-xl text-white outline-none">
                     </div>
 
                     <div>
-                        <label class="block font-bold text-slate-300 mb-1">අනුමැතිය ලබා දුන් නිලධාරි *</label>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="font-bold text-slate-300">අනුමැතිය දුන් නිලධාරි *</label>
+                            <button type="button" onclick="showFieldHint('tempApprovingOfficer')" class="text-amber-400 font-bold">? Hint</button>
+                        </div>
                         <input type="text" id="tempApprovingOfficer" required
                             class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 focus:border-emerald-500 rounded-xl text-white outline-none">
                     </div>
@@ -572,7 +881,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 5. ADMIN CONTROL PANEL MODAL (OPERATOR LIST + PIN RESET + SHEET URL)  -->
+    <!-- 6. ADMIN CONTROL PANEL MODAL (OPERATORS + SHEET + EDITABLE HINTS)     -->
     <!-- ===================================================================== -->
     <div id="adminModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex items-end sm:items-center justify-center p-0 sm:p-3 overflow-y-auto">
         <div class="bg-slate-900 w-full max-w-xl rounded-t-2xl sm:rounded-2xl border border-slate-700 p-4 shadow-2xl space-y-3 my-auto max-h-[92vh] overflow-y-auto">
@@ -586,14 +895,18 @@
                 </button>
             </div>
 
-            <div class="grid grid-cols-2 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+            <div class="grid grid-cols-3 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
                 <button id="adminSubTabUsers" onclick="switchAdminSubTab('users')"
                     class="py-1.5 rounded-lg font-bold bg-amber-500 text-slate-950">
-                    Operator List & PIN Reset
+                    Operator List
                 </button>
                 <button id="adminSubTabSheet" onclick="switchAdminSubTab('sheet')"
                     class="py-1.5 rounded-lg font-bold text-slate-400">
                     Google Sheet Link
+                </button>
+                <button id="adminSubTabHints" onclick="switchAdminSubTab('hints')"
+                    class="py-1.5 rounded-lg font-bold text-slate-400">
+                    Hints සැකසුම්
                 </button>
             </div>
 
@@ -639,11 +952,19 @@
                         </div>
 
                         <div>
-                            <label class="block text-slate-300 mb-0.5">ආරම්භක PIN *</label>
+                            <label class="block text-slate-300 mb-0.5">WhatsApp අංකය *</label>
+                            <input type="tel" id="usrPhone" required placeholder="07XXXXXXXX"
+                                class="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-slate-300 mb-0.5">PIN අංකය *</label>
                             <input type="text" id="usrPin" required inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6"
                                 class="w-full px-2.5 py-1.5 font-mono font-bold bg-slate-900 border border-slate-700 rounded-lg text-emerald-400 outline-none">
                         </div>
+                    </div>
 
+                    <div class="grid grid-cols-2 gap-2">
                         <div>
                             <label class="block text-slate-300 mb-0.5">තත්ත්වය (Status)</label>
                             <select id="usrStatus" class="w-full px-2 py-1.5 font-bold bg-slate-900 border border-slate-700 rounded-lg text-white outline-none">
@@ -651,14 +972,15 @@
                                 <option value="Blocked">Blocked</option>
                             </select>
                         </div>
+                        <div class="flex items-end">
+                            <button type="submit" class="w-full py-2 bg-amber-500 text-slate-950 font-extrabold rounded-lg">
+                                සුරකින්න (Save Operator)
+                            </button>
+                        </div>
                     </div>
-
-                    <button type="submit" class="w-full py-2 bg-amber-500 text-slate-950 font-extrabold rounded-lg">
-                        සුරකින්න (Save Operator)
-                    </button>
                 </form>
 
-                <!-- Dedicated Operator List Section -->
+                <!-- Dedicated Operator List -->
                 <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 space-y-2">
                     <div class="flex items-center justify-between">
                         <span class="font-extrabold text-white flex items-center gap-1">
@@ -682,6 +1004,30 @@
                     </button>
                 </div>
             </div>
+
+            <!-- SUB-TAB C: ADMIN EDITABLE FIELD HINTS -->
+            <div id="adminHintsSection" class="hidden space-y-2.5">
+                <div class="bg-slate-800/60 border border-slate-700 p-3 rounded-xl space-y-2">
+                    <p class="text-amber-300 font-bold">සෑම Fill Box එකක් සඳහාම පරිශීලකයාට පෙන්වන Hint පණිවිඩ මෙතැනින් වෙනස් කරන්න:</p>
+                    <div id="adminHintsFormContainer" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+                    <button onclick="saveCustomHints()" class="w-full py-2 bg-emerald-600 text-white font-bold rounded-lg">
+                        සියලුම Hints සුරකින්න
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hint Popup Modal -->
+    <div id="hintPopupModal" class="hidden fixed inset-0 z-[65] bg-slate-950/85 flex items-center justify-center p-3">
+        <div class="bg-slate-900 border border-amber-500/60 rounded-2xl max-w-xs w-full p-4 space-y-2.5 shadow-2xl">
+            <div class="flex items-center justify-between text-amber-400 font-extrabold">
+                <span class="flex items-center gap-1"><i data-lucide="help-circle" class="w-4 h-4"></i> <span id="hintPopupTitle">උපදෙස් (Hint)</span></span>
+                <button onclick="document.getElementById('hintPopupModal').classList.add('hidden')" class="p-1 bg-slate-800 rounded-lg text-slate-300">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+            <p id="hintPopupBody" class="text-slate-200 leading-relaxed"></p>
         </div>
     </div>
 
@@ -697,29 +1043,14 @@
         </div>
     </div>
 
-    <!-- Reset PIN Prompt Modal -->
-    <div id="resetPinModal" class="hidden fixed inset-0 z-[60] bg-slate-950/85 flex items-center justify-center p-3">
-        <div class="bg-slate-900 border border-amber-500/50 rounded-2xl max-w-xs w-full p-4 space-y-3">
-            <h4 class="font-bold text-amber-400">PIN Reset (<span id="resetPinTargetLabel"></span>)</h4>
-            <input type="text" id="tempResetPinValue" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" placeholder="තාවකාලික PIN (උදා: 0000)"
-                class="w-full px-3 py-2 font-mono font-bold bg-slate-800 border border-slate-700 rounded-lg text-white outline-none">
-            <div class="flex items-center justify-end gap-2">
-                <button onclick="closeResetPinModal()" class="px-3 py-1.5 bg-slate-800 text-slate-300 rounded-lg font-bold">අවලංගු</button>
-                <button onclick="confirmOperatorPinReset()" class="px-3 py-1.5 bg-amber-500 text-slate-950 rounded-lg font-bold">Reset කරන්න</button>
-            </div>
-        </div>
-    </div>
-
     <!-- Toast Notification -->
     <div id="toastBox" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[70] hidden bg-slate-800 border border-slate-700 text-white px-3.5 py-2 rounded-full shadow-2xl font-bold flex items-center gap-1.5">
         <i data-lucide="info" class="w-3.5 h-3.5 text-emerald-400"></i>
         <span id="toastText"></span>
     </div>
 
-    <!-- Hidden A4 PDF Printable Template -->
-    <div class="fixed -left-[9999px] top-0">
-        <div id="pdfRenderArea" class="bg-white text-black p-6 w-[794px]" style="font-family: 'Noto Sans Sinhala', 'Inter', sans-serif; font-size: 9pt;"></div>
-    </div>
+    <!-- CRISP VECTOR A4 PRINTABLE REPORT AREA (HIDDEN ON SCREEN, SHOWN ON PRINT/PDF) -->
+    <div id="printReportRoot" class="hidden"></div>
 
     <!-- ===================================================================== -->
     <!-- FIREBASE & APPLICATION LOGIC                                          -->
@@ -727,7 +1058,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection, query, orderBy } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const FIREBASE_CONFIG = {
             apiKey: "AIzaSyB1nSXyDff2uXHxcSY4Uxr0xP9jPZXDKiM",
@@ -742,9 +1073,44 @@
         const APPS_SCRIPT_OTP_URL = "https://script.google.com/macros/s/AKfycbxxZixJY-oa7oMJTr-mQZRHu3rIxL11uYq8VHtEY74teaHOAcUlXwtQ3GZSpqXQ89VY/exec";
         const ADMIN_EMAIL = "amilalasantha940703@gmail.com";
 
+        const DEFAULT_HINTS = {
+            loginRegNo: "ඔබගේ රෙජිමේන්තු අංකය නිවැරදිව ඇතුළත් කරන්න (උදා: S/123456).",
+            loginPin: "Admin විසින් ඔබගේ WhatsApp හෝ SMS වෙත එවූ ඉලක්කම් 4-6 PIN අංකය ඇතුළත් කරන්න.",
+            tempVehicleNo: "වාහනයේ ලියාපදිංචි අංක තහඩුවේ ඇති අංකය පැහැදිලිව ඇතුළත් කරන්න (උදා: WP ABC-1234).",
+            tempVehicleType: "ලැයිස්තුවෙන් නිවැරදි වාහන වර්ගය තෝරන්න (Car, Van, Motorbike ආදිය).",
+            tempRegNo: "වාහනය පැමිණි පුද්ගලයාගේ රෙජිමේන්තු අංකය ඇතුළත් කරන්න (සිවිල් නම් NIC අංකය).",
+            tempRank: "අදාළ පුද්ගලයාගේ නිලය තෝරන්න.",
+            tempName: "මුලකුරු සමඟ නම පැහැදිලිව ඇතුළත් කරන්න.",
+            tempUnit: "අයත් ඒකකය හෝ කඳවුර සඳහන් කරන්න.",
+            tempPhone: "සම්බන්ධ කර ගත හැකි ජංගම දුරකථන අංකය ඇතුළත් කරන්න (07XXXXXXXX).",
+            tempApprovingOfficer: "වාහනය ඇතුළු කිරීමට අවසර ලබා දුන් නිලධාරියාගේ නිලය සහ නම ඇතුළත් කරන්න.",
+            reqRegNo: "නව Operator ගේ නිල රෙජිමේන්තු අංකය ඇතුළත් කරන්න.",
+            reqRank: "නව Operator ගේ නිලය තෝරන්න.",
+            reqName: "නව Operator ගේ සම්පූර්ණ නම ඇතුළත් කරන්න.",
+            reqUnit: "නව Operator අයත් ඒකකය ඇතුළත් කරන්න.",
+            reqPhone: "PIN අංකය WhatsApp වෙත යවන බැවින් අදාළ Operator ගේ WhatsApp අංකය පමණක් නිවැරදිව ඇතුළත් කරන්න (උදා: 0771234567)."
+        };
+
+        const HINT_LABELS = {
+            loginRegNo: "Login - රෙජිමේන්තු අංකය",
+            loginPin: "Login - PIN අංකය",
+            tempVehicleNo: "තාවකාලික - වාහන අංකය",
+            tempVehicleType: "තාවකාලික - වාහන වර්ගය",
+            tempRegNo: "තාවකාලික - රෙජි අංකය",
+            tempRank: "තාවකාලික - නිලය",
+            tempName: "තාවකාලික - නම",
+            tempUnit: "තාවකාලික - ඒකකය",
+            tempPhone: "තාවකාලික - දුරකථන අංකය",
+            tempApprovingOfficer: "තාවකාලික - අනුමැතිය දුන් නිලධාරි",
+            reqRegNo: "New Operator - රෙජි අංකය",
+            reqRank: "New Operator - නිලය",
+            reqName: "New Operator - නම",
+            reqUnit: "New Operator - ඒකකය",
+            reqPhone: "New Operator - WhatsApp අංකය"
+        };
+
         let db = null;
         let auth = null;
-        let firebaseUser = null;
         let isCloudReady = false;
 
         const state = {
@@ -761,12 +1127,14 @@
             officeCategoryFilter: 'ALL',
             officeKnownHashes: new Set(),
             isFirstOfficeLoad: true,
+            chatMessages: [],
+            fieldHints: { ...DEFAULT_HINTS },
+            reviewingChatMsgId: null,
             activeTab: 'temp',
             soundEnabled: true,
             timestampInterval: null,
             officeTimer: null,
             confirmCallback: null,
-            resetTargetRegNo: null,
             deferredInstallPrompt: null,
             lastVerifyData: { officeMatched: [], tempMatched: [], notFoundList: [] }
         };
@@ -792,14 +1160,8 @@
             manifestLink.href = URL.createObjectURL(manifestBlob);
             document.head.appendChild(manifestLink);
 
-            if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-                const swCode = `
-                    self.addEventListener('install', e => self.skipWaiting());
-                    self.addEventListener('activate', e => self.clients.claim());
-                    self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));
-                `;
-                const swBlob = new Blob([swCode], { type: 'application/javascript' });
-                navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission().catch(() => {});
             }
         }
 
@@ -825,21 +1187,16 @@
                 const app = initializeApp(FIREBASE_CONFIG);
                 db = getFirestore(app);
                 auth = getAuth(app);
-
                 try {
-                    const cred = await signInAnonymously(auth);
-                    firebaseUser = cred.user;
-                } catch (authErr) {
-                    console.warn('Anonymous auth fallback (Firestore open rules active):', authErr);
-                }
+                    await signInAnonymously(auth);
+                } catch (e) {}
 
                 isCloudReady = true;
                 updateCloudStatusPill(true, 'Cloud Live Sync සක්‍රීයයි');
                 subscribeToFirestoreCollections();
             } catch (err) {
-                console.error('Firebase initialization error:', err);
                 isCloudReady = false;
-                updateCloudStatusPill(false, 'Cloud සම්බන්ධතා දෝෂයකි (' + (err.code || err.message) + ')');
+                updateCloudStatusPill(false, 'Cloud සම්බන්ධතා දෝෂයකි');
             }
         }
 
@@ -854,6 +1211,7 @@
         function subscribeToFirestoreCollections() {
             if (!isCloudReady || !db) return;
 
+            // 1. Authorized Operators (Auto-kick & refresh if exited or blocked by Admin)
             onSnapshot(collection(db, 'authorized_users'), (snapshot) => {
                 const list = [];
                 snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
@@ -862,18 +1220,16 @@
                 if (state.currentUser && state.currentUser.role === 'OPERATOR') {
                     const freshSelf = state.usersList.find(u => u.regNo === state.currentUser.regNo);
                     if (!freshSelf || freshSelf.status !== 'Active') {
-                        handleLogout();
-                        showLoginError('ඔබගේ පිවිසුම් අවසරය Admin විසින් අවහිර කර ඇත!');
+                        alert('Admin විසින් ඔබගේ Operator පිවිසුම ඉවත් කර ඇත. පද්ධතියෙන් ඉවත් වේ.');
+                        window.location.reload();
                         return;
                     }
-                    state.currentUser = freshSelf;
+                    state.currentUser = { ...freshSelf, role: 'OPERATOR' };
                 }
                 renderAdminUsersList();
-            }, (err) => {
-                console.error('Users snapshot error:', err);
-                updateCloudStatusPill(false, 'Firestore Read Error: ' + (err.code || 'Permission'));
             });
 
+            // 2. Temporary Vehicles
             let initialTempSnapshot = true;
             onSnapshot(collection(db, 'temp_vehicles'), (snapshot) => {
                 const list = [];
@@ -897,9 +1253,17 @@
                 if (state.activeTab === 'verify') runVehicleVerification();
             });
 
+            // 3. Global Settings & Editable Hints
             onSnapshot(doc(db, 'app_settings', 'global'), (snap) => {
                 if (snap.exists()) {
                     const data = snap.data();
+                    if (data.fieldHints) {
+                        state.fieldHints = { ...DEFAULT_HINTS, ...data.fieldHints };
+                        const noteEl = document.getElementById('inlineWhatsappHintNote');
+                        if (noteEl && state.fieldHints.reqPhone) {
+                            noteEl.textContent = state.fieldHints.reqPhone;
+                        }
+                    }
                     const newUrl = (data.officeSheetUrl || '').trim();
                     if (newUrl !== state.officeSheetUrl) {
                         state.officeSheetUrl = newUrl;
@@ -914,8 +1278,69 @@
                     }
                 }
             });
+
+            // 4. Structured Chat Messages (Operator <-> Admin)
+            let initialChatLoad = true;
+            onSnapshot(collection(db, 'admin_operator_chat'), (snapshot) => {
+                const msgs = [];
+                snapshot.forEach(d => msgs.push({ id: d.id, ...d.data() }));
+                msgs.sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
+
+                if (!initialChatLoad && msgs.length > state.chatMessages.length && state.currentUser) {
+                    const lastMsg = msgs[msgs.length - 1];
+                    if (lastMsg && lastMsg.senderRegNo !== state.currentUser.regNo) {
+                        playNotificationChime();
+                        showToast(`නව Chat පණිවිඩයක්: ${lastMsg.title || lastMsg.type}`);
+                    }
+                }
+                initialChatLoad = false;
+                state.chatMessages = msgs;
+                renderChatMessages();
+            });
         }
 
+        // =====================================================================
+        // HINTS SYSTEM (ADMIN EDITABLE)
+        // =====================================================================
+        window.showFieldHint = function(key) {
+            const title = HINT_LABELS[key] || 'උපදෙස් (Hint)';
+            const body = state.fieldHints[key] || DEFAULT_HINTS[key] || 'නිවැරදි තොරතුරු ඇතුළත් කරන්න.';
+            document.getElementById('hintPopupTitle').textContent = title;
+            document.getElementById('hintPopupBody').textContent = body;
+            document.getElementById('hintPopupModal').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        function renderAdminHintsEditor() {
+            const container = document.getElementById('adminHintsFormContainer');
+            if (!container) return;
+            container.innerHTML = Object.keys(HINT_LABELS).map(key => `
+                <div class="bg-slate-900 border border-slate-700 p-2 rounded-lg space-y-1">
+                    <label class="block font-bold text-slate-300">${escapeHtml(HINT_LABELS[key])}</label>
+                    <input type="text" id="hintEdit_${key}" value="${escapeHtml(state.fieldHints[key] || '')}"
+                        class="w-full px-2 py-1.5 bg-slate-950 border border-slate-700 rounded text-white outline-none">
+                </div>
+            `).join('');
+        }
+
+        window.saveCustomHints = async function() {
+            const updated = {};
+            Object.keys(HINT_LABELS).forEach(key => {
+                const inp = document.getElementById(`hintEdit_${key}`);
+                if (inp) updated[key] = inp.value.trim();
+            });
+            try {
+                await setDoc(doc(db, 'app_settings', 'global'), { fieldHints: updated }, { merge: true });
+                state.fieldHints = { ...DEFAULT_HINTS, ...updated };
+                showToast('සියලුම Hints යාවත්කාලීන කරන ලදී!');
+            } catch (err) {
+                showToast('Hints සුරැකීමේ දෝෂයකි.');
+            }
+        };
+
+        // =====================================================================
+        // LOGIN & AUTHENTICATION
+        // =====================================================================
         window.switchLoginRole = function(role) {
             state.loginRole = role;
             document.getElementById('loginErrorBox').classList.add('hidden');
@@ -976,7 +1401,7 @@
                 document.getElementById('verifyOtpForm').classList.remove('hidden');
                 showToast('Email Verified! OTP කේතය යවන ලදී.');
             } catch (err) {
-                showLoginError('OTP කේතය යැවීමට නොහැකි විය. අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කරන්න.');
+                showLoginError('OTP කේතය යැවීමට නොහැකි විය.');
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = `<i data-lucide="mail" class="w-3.5 h-3.5"></i><span>නැවත OTP Code යවන්න</span>`;
@@ -1032,7 +1457,7 @@
             }
 
             if (matchedUser.status !== 'Active') {
-                showLoginError('ඔබගේ ගිණුම Admin විසින් අවහිර කර ඇත.');
+                showLoginError('ඔබගේ Operator ගිණුම ඉවත් කර හෝ අවහිර කර ඇත. Admin අවසරය ලබා ගන්න.');
                 return;
             }
 
@@ -1091,15 +1516,20 @@
                 document.getElementById('adminNavBtn').classList.remove('hidden');
                 document.getElementById('officeConfigBtn').classList.remove('hidden');
                 document.getElementById('officeSetLinkPromptBtn').classList.remove('hidden');
+                document.getElementById('operatorChatActions').classList.add('hidden');
+                document.getElementById('adminChatInfoBar').classList.remove('hidden');
             } else {
                 roleBadge.className = 'px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-700/60 font-extrabold uppercase shrink-0';
                 document.getElementById('adminNavBtn').classList.add('hidden');
                 document.getElementById('officeConfigBtn').classList.add('hidden');
                 document.getElementById('officeSetLinkPromptBtn').classList.add('hidden');
+                document.getElementById('operatorChatActions').classList.remove('hidden');
+                document.getElementById('adminChatInfoBar').classList.add('hidden');
             }
 
             renderTempVehicles();
             renderOfficeVehicles();
+            renderChatMessages();
             updateSummaryCounters();
             startOfficeAutoRefresh();
             lucide.createIcons();
@@ -1112,8 +1542,339 @@
             document.getElementById('loginScreen').classList.remove('hidden');
             closeAddTempModal();
             closeAdminModal();
+            closeChatModal();
         };
 
+        // =====================================================================
+        // STRUCTURED CHAT (RESET MY PIN / EXIT MY OPERATOR / NEW OPERATOR)
+        // =====================================================================
+        window.openChatModal = function() {
+            renderChatMessages();
+            document.getElementById('chatModal').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closeChatModal = function() {
+            document.getElementById('chatModal').classList.add('hidden');
+        };
+
+        function generateRandom4DigitPin() {
+            return String(Math.floor(1000 + Math.random() * 9000));
+        }
+
+        function openPinDispatch(phone, personName, regNo, pin, purposeText) {
+            const cleanPhone = String(phone || '').replace(/[^0-9]/g, '');
+            const waPhone = cleanPhone.startsWith('0') ? '94' + cleanPhone.slice(1) : cleanPhone;
+            const msgText = `වාහන පාලන පද්ධතිය (${purposeText}):\nReg No: ${regNo}\nනම: ${personName}\nඔබගේ තාවකාලික PIN අංකය: ${pin}\nපිවිසුණු පසු නව PIN අංකයක් සකසා ගන්න.`;
+
+            document.getElementById('dispatchTargetInfo').textContent = `${regNo} - ${personName} (${phone || 'දුරකථන අංකයක් නැත'})`;
+            document.getElementById('dispatchPinDisplay').textContent = pin;
+
+            const waLink = document.getElementById('dispatchWhatsappLink');
+            const smsLink = document.getElementById('dispatchSmsLink');
+            waLink.href = waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msgText)}` : `https://wa.me/?text=${encodeURIComponent(msgText)}`;
+            smsLink.href = `sms:${cleanPhone}?body=${encodeURIComponent(msgText)}`;
+
+            document.getElementById('pinDispatchModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        window.closePinDispatchModal = function() {
+            document.getElementById('pinDispatchModal').classList.add('hidden');
+        };
+
+        // 1. Operator sends RESET MY PIN
+        window.sendResetPinRequest = async function() {
+            const u = state.currentUser;
+            if (!u || u.role !== 'OPERATOR') return;
+            try {
+                await addDoc(collection(db, 'admin_operator_chat'), {
+                    type: 'RESET_PIN',
+                    status: 'PENDING',
+                    senderRegNo: u.regNo,
+                    senderFull: `${u.regNo} - ${u.rank} ${u.name}`,
+                    senderPhone: u.phone || '',
+                    title: 'RESET MY PIN ඉල්ලීම',
+                    body: `${u.regNo} (${u.rank} ${u.name}) විසින් තම PIN අංකය Reset කර දෙන ලෙස ඉල්ලා ඇත.`,
+                    createdAtStr: formatLiveDateTime(new Date()),
+                    createdAtMs: Date.now()
+                });
+                showToast('PIN Reset ඉල්ලීම Admin වෙත යවන ලදී!');
+            } catch (err) {
+                showToast('පණිවිඩය යැවීමේ දෝෂයකි.');
+            }
+        };
+
+        // Admin clicks Reset PIN inside Chat
+        window.adminProcessChatResetPin = async function(msgId, targetRegNo) {
+            const targetUser = state.usersList.find(u => u.regNo === targetRegNo);
+            if (!targetUser) {
+                showToast('අදාළ Operator හමු නොවීය.');
+                return;
+            }
+            const randomPin = generateRandom4DigitPin();
+            const docId = targetUser.id || targetRegNo.replace(/[^A-Z0-9_-]/g, '_');
+
+            try {
+                await updateDoc(doc(db, 'authorized_users', docId), {
+                    pin: randomPin,
+                    mustChangePin: true,
+                    status: 'Active'
+                });
+                await updateDoc(doc(db, 'admin_operator_chat', msgId), {
+                    status: 'COMPLETED',
+                    adminReply: `PIN Reset කරන ලදී. Random PIN එක (${targetUser.phone || 'දුරකථනය'}) වෙත යවා ඇත.`
+                });
+                openPinDispatch(targetUser.phone, `${targetUser.rank} ${targetUser.name}`, targetUser.regNo, randomPin, 'PIN Reset');
+            } catch (err) {
+                showToast('PIN Reset කිරීමේ දෝෂයකි.');
+            }
+        };
+
+        // 2. Operator opens & submits EXIT MY OPERATOR (PIN verification required)
+        window.openExitOperatorModal = function() {
+            document.getElementById('exitOpPinInput').value = '';
+            document.getElementById('exitOpModal').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closeExitOperatorModal = function() {
+            document.getElementById('exitOpModal').classList.add('hidden');
+        };
+
+        window.submitExitOperatorRequest = async function(e) {
+            e.preventDefault();
+            const u = state.currentUser;
+            const enteredPin = document.getElementById('exitOpPinInput').value.trim();
+            if (!u || String(u.pin) !== enteredPin) {
+                showToast('වැරදි PIN අංකයකි!');
+                return;
+            }
+            try {
+                await addDoc(collection(db, 'admin_operator_chat'), {
+                    type: 'EXIT_OPERATOR',
+                    status: 'PENDING',
+                    senderRegNo: u.regNo,
+                    senderFull: `${u.regNo} - ${u.rank} ${u.name}`,
+                    title: 'EXIT MY OPERATOR ඉල්ලීම',
+                    body: `${u.regNo} (${u.rank} ${u.name}) විසින් තමන්ව Operator තනතුරෙන් ඉවත් කරන ලෙස PIN තහවුරු කර ඉල්ලා ඇත.`,
+                    createdAtStr: formatLiveDateTime(new Date()),
+                    createdAtMs: Date.now()
+                });
+                closeExitOperatorModal();
+                showToast('Exit Operator ඉල්ලීම Admin වෙත යවන ලදී!');
+            } catch (err) {
+                showToast('ඉල්ලීම යැවීමේ දෝෂයකි.');
+            }
+        };
+
+        // Admin confirms EXIT MY OPERATOR -> deletes/blocks user immediately -> user auto-exits & page refreshes
+        window.adminProcessChatExitOperator = function(msgId, targetRegNo) {
+            openConfirmModal(
+                'Operator ඉවත් කිරීම තහවුරු කරන්න',
+                `${targetRegNo} Operator ලැයිස්තුවෙන් ඉවත් කළ සැනින් ඔහු පද්ධතියෙන් Exit වී Web පිටුව Refresh වනු ඇත. තහවුරු කරන්නද?`,
+                async (confirmed) => {
+                    if (!confirmed) return;
+                    const targetUser = state.usersList.find(u => u.regNo === targetRegNo);
+                    const docId = (targetUser && targetUser.id) || targetRegNo.replace(/[^A-Z0-9_-]/g, '_');
+                    try {
+                        await deleteDoc(doc(db, 'authorized_users', docId));
+                        await updateDoc(doc(db, 'admin_operator_chat', msgId), {
+                            status: 'COMPLETED',
+                            adminReply: `${targetRegNo} Operator ලැයිස්තුවෙන් සාර්ථකව ඉවත් කරන ලදී.`
+                        });
+                        showToast(`${targetRegNo} ඉවත් කරන ලදී!`);
+                    } catch (err) {
+                        showToast('ඉවත් කිරීමේ දෝෂයකි.');
+                    }
+                }
+            );
+        };
+
+        // 3. Operator opens & submits NEW OPERATOR REQUEST
+        window.openNewOperatorRequestModal = function() {
+            document.getElementById('newOpReqForm').reset();
+            document.getElementById('newOpRequestModal').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closeNewOperatorRequestModal = function() {
+            document.getElementById('newOpRequestModal').classList.add('hidden');
+        };
+
+        window.submitNewOperatorRequest = async function(e) {
+            e.preventDefault();
+            const u = state.currentUser;
+            if (!u) return;
+
+            const newOpData = {
+                regNo: document.getElementById('reqOpRegNo').value.trim().toUpperCase(),
+                rank: document.getElementById('reqOpRank').value,
+                name: document.getElementById('reqOpName').value.trim(),
+                unit: document.getElementById('reqOpUnit').value.trim(),
+                phone: document.getElementById('reqOpPhone').value.trim()
+            };
+
+            try {
+                await addDoc(collection(db, 'admin_operator_chat'), {
+                    type: 'NEW_OPERATOR',
+                    status: 'PENDING',
+                    senderRegNo: u.regNo,
+                    senderFull: `${u.regNo} - ${u.rank} ${u.name}`,
+                    newOpData,
+                    title: `NEW OPERATOR ඉල්ලීම (${newOpData.regNo})`,
+                    body: `නව Operator: ${newOpData.regNo} | ${newOpData.rank} ${newOpData.name} (${newOpData.unit}) | WhatsApp: ${newOpData.phone}`,
+                    createdAtStr: formatLiveDateTime(new Date()),
+                    createdAtMs: Date.now()
+                });
+                closeNewOperatorRequestModal();
+                showToast('නව Operator ඉල්ලීම Admin වෙත යවන ලදී!');
+            } catch (err) {
+                showToast('ඉල්ලීම යැවීමේ දෝෂයකි.');
+            }
+        };
+
+        // Admin reviews NEW OPERATOR request
+        window.openAdminReviewNewOp = function(msgId) {
+            const msg = state.chatMessages.find(m => m.id === msgId);
+            if (!msg || !msg.newOpData) return;
+            state.reviewingChatMsgId = msgId;
+            const d = msg.newOpData;
+            document.getElementById('correctionReasonInput').value = '';
+            document.getElementById('reviewNewOpDetailsBox').innerHTML = `
+                <div><strong>රෙජි අංකය:</strong> ${escapeHtml(d.regNo)}</div>
+                <div><strong>නිලය හා නම:</strong> ${escapeHtml(d.rank)} ${escapeHtml(d.name)}</div>
+                <div><strong>ඒකකය:</strong> ${escapeHtml(d.unit)}</div>
+                <div><strong>WhatsApp / දුරකථන:</strong> <span class="text-emerald-400 font-bold">${escapeHtml(d.phone)}</span></div>
+                <div class="text-slate-400 pt-1 border-t border-slate-800">ඉල්ලීම එවූ අය: ${escapeHtml(msg.senderFull)}</div>
+            `;
+            document.getElementById('adminReviewNewOpModal').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closeAdminReviewNewOpModal = function() {
+            document.getElementById('adminReviewNewOpModal').classList.add('hidden');
+            state.reviewingChatMsgId = null;
+        };
+
+        window.approveNewOperatorRequest = async function() {
+            const msg = state.chatMessages.find(m => m.id === state.reviewingChatMsgId);
+            if (!msg || !msg.newOpData) return;
+            const d = msg.newOpData;
+            const randomPin = generateRandom4DigitPin();
+            const docId = d.regNo.replace(/[^A-Z0-9_-]/g, '_');
+
+            try {
+                await setDoc(doc(db, 'authorized_users', docId), {
+                    regNo: d.regNo,
+                    rank: d.rank,
+                    name: d.name,
+                    unit: d.unit,
+                    phone: d.phone,
+                    pin: randomPin,
+                    role: 'OPERATOR',
+                    status: 'Active',
+                    mustChangePin: true
+                });
+
+                await updateDoc(doc(db, 'admin_operator_chat', msg.id), {
+                    status: 'COMPLETED',
+                    adminReply: `Access ලබා දෙන ලදී! Random PIN එක ${d.phone} වෙත යවා ඇත.`
+                });
+
+                closeAdminReviewNewOpModal();
+                openPinDispatch(d.phone, `${d.rank} ${d.name}`, d.regNo, randomPin, 'New Operator Access');
+            } catch (err) {
+                showToast('Access ලබා දීමේ දෝෂයකි.');
+            }
+        };
+
+        window.rejectNewOperatorRequest = async function() {
+            const msg = state.chatMessages.find(m => m.id === state.reviewingChatMsgId);
+            if (!msg) return;
+            const reason = document.getElementById('correctionReasonInput').value.trim() || 'ඇතුළත් කළ දත්ත වැරදියි. කරුණාකර නිවැරදි කර නැවත එවන්න.';
+            try {
+                await updateDoc(doc(db, 'admin_operator_chat', msg.id), {
+                    status: 'REJECTED',
+                    adminReply: `නිවැරදි කර නැවත එවන්න: ${reason}`
+                });
+                closeAdminReviewNewOpModal();
+                showToast('නිවැරදි කිරීමේ පණිවිඩය යවන ලදී.');
+            } catch (err) {
+                showToast('පණිවිඩය යැවීමේ දෝෂයකි.');
+            }
+        };
+
+        function renderChatMessages() {
+            const container = document.getElementById('chatMessagesContainer');
+            const badge = document.getElementById('chatUnreadBadge');
+            if (!container) return;
+
+            const pendingCount = state.chatMessages.filter(m => m.status === 'PENDING').length;
+            if (badge) {
+                if (pendingCount > 0) {
+                    badge.textContent = pendingCount;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            }
+
+            if (state.chatMessages.length === 0) {
+                container.innerHTML = `<div class="text-center py-6 text-slate-400">පණිවිඩ නොමැත.</div>`;
+                return;
+            }
+
+            const isAdmin = state.currentUser && state.currentUser.role === 'ADMIN';
+            container.innerHTML = state.chatMessages.map(m => {
+                const statusColor = m.status === 'COMPLETED'
+                    ? 'border-emerald-700/60 bg-emerald-950/20'
+                    : m.status === 'REJECTED'
+                        ? 'border-red-700/60 bg-red-950/20'
+                        : 'border-amber-600/50 bg-slate-950';
+
+                let adminButtons = '';
+                if (isAdmin && m.status === 'PENDING') {
+                    if (m.type === 'RESET_PIN') {
+                        adminButtons = `
+                            <button onclick="adminProcessChatResetPin('${m.id}', '${escapeHtml(m.senderRegNo)}')"
+                                class="mt-2 w-full py-1.5 bg-amber-500 text-slate-950 font-extrabold rounded-lg">
+                                PIN Reset කර Random PIN යවන්න
+                            </button>`;
+                    } else if (m.type === 'EXIT_OPERATOR') {
+                        adminButtons = `
+                            <button onclick="adminProcessChatExitOperator('${m.id}', '${escapeHtml(m.senderRegNo)}')"
+                                class="mt-2 w-full py-1.5 bg-red-600 text-white font-extrabold rounded-lg">
+                                තහවුරු කර EXIT කරන්න
+                            </button>`;
+                    } else if (m.type === 'NEW_OPERATOR') {
+                        adminButtons = `
+                            <button onclick="openAdminReviewNewOp('${m.id}')"
+                                class="mt-2 w-full py-1.5 bg-emerald-600 text-white font-extrabold rounded-lg">
+                                View & Access ලබා දෙන්න
+                            </button>`;
+                    }
+                }
+
+                return `
+                <div class="border ${statusColor} rounded-xl p-2.5 space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-extrabold text-amber-400">${escapeHtml(m.title)}</span>
+                        <span class="text-slate-400 font-mono">${escapeHtml(m.createdAtStr || '')}</span>
+                    </div>
+                    <p class="text-slate-200">${escapeHtml(m.body)}</p>
+                    <p class="text-slate-400">එවූ අය: ${escapeHtml(m.senderFull)}</p>
+                    ${m.adminReply ? `<div class="mt-1 p-2 rounded-lg bg-slate-900 border border-slate-700 text-emerald-300 font-bold">Admin: ${escapeHtml(m.adminReply)}</div>` : ''}
+                    ${adminButtons}
+                </div>
+                `;
+            }).join('');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // =====================================================================
+        // TABS & SUMMARY COUNTERS
+        // =====================================================================
         window.switchTab = function(tabName) {
             state.activeTab = tabName;
             const tabs = {
@@ -1156,6 +1917,9 @@
             return `${yyyy}-${mm}-${dd} ${hh}:${min}:${sec}`;
         }
 
+        // =====================================================================
+        // TEMPORARY VEHICLES
+        // =====================================================================
         window.openAddTempModal = function() {
             if (!state.currentUser) return;
             document.getElementById('addTempForm').reset();
@@ -1350,6 +2114,9 @@
             lucide.createIcons();
         };
 
+        // =====================================================================
+        // OFFICE GOOGLE SHEET LIVE SYNC & NOTIFICATION
+        // =====================================================================
         function parseGoogleSheetUrl(url) {
             if (!url) return null;
             const idMatch = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
@@ -1412,13 +2179,10 @@
                     }
 
                     let newFound = 0;
+                    const newlyAddedPlates = [];
                     const vehicles = dataRows.map((row, idx) => {
                         const hash = row.join('|');
                         const isNew = !state.officeKnownHashes.has(hash);
-                        if (isNew) {
-                            newFound++;
-                            state.officeKnownHashes.add(hash);
-                        }
                         const fields = headers.map((h, i) => ({
                             label: h || `තීරුව ${i + 1}`,
                             value: row[i] || '-'
@@ -1431,6 +2195,12 @@
                         const name = detectColumnValue(fields, ['name', 'නම', 'owner', 'driver']) || '-';
                         const unit = detectColumnValue(fields, ['unit', 'ඒකකය']) || '-';
                         const phone = detectColumnValue(fields, ['phone', 'mobile', 'tel', 'දුරකථන']) || '-';
+
+                        if (isNew) {
+                            newFound++;
+                            newlyAddedPlates.push(vehicleNo.toUpperCase());
+                            state.officeKnownHashes.add(hash);
+                        }
 
                         return {
                             rowNum: idx + 1,
@@ -1454,7 +2224,12 @@
                     if (newFound > 0) {
                         playNotificationChime();
                         document.getElementById('officeNewBadge').classList.remove('hidden');
-                        showAlertBanner(`Office Sheet එකට අලුත් වාහන ${newFound} ක් එකතු විය!`, 'කාර්යාලයීය ලැයිස්තුව පරීක්ෂා කරන්න.');
+                        const notifTitle = `Office Sheet එකට අලුත් වාහන ${newFound} ක් එකතු විය!`;
+                        const notifSub = `වාහන: ${newlyAddedPlates.join(', ')}`;
+                        showAlertBanner(notifTitle, notifSub);
+                        if ('Notification' in window && Notification.permission === 'granted') {
+                            new Notification(notifTitle, { body: notifSub });
+                        }
                     } else if (isManual) {
                         showToast('කාර්යාලයීය ලැයිස්තුව යාවත්කාලීනයි');
                     }
@@ -1549,13 +2324,16 @@
             stopOfficeAutoRefresh();
             state.officeTimer = setInterval(() => {
                 if (state.officeSheetUrl) fetchOfficeSheet(false);
-            }, 15000);
+            }, 10000);
         }
 
         function stopOfficeAutoRefresh() {
             if (state.officeTimer) clearInterval(state.officeTimer);
         }
 
+        // =====================================================================
+        // VERIFICATION & CRISP VECTOR A4 PDF REPORT
+        // =====================================================================
         function normalizePlate(str) {
             return String(str || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
         }
@@ -1582,7 +2360,7 @@
             });
 
             if (results.length === 0) {
-                dropdown.innerHTML = `<div class="px-3 py-2 text-slate-400">ගැළපෙන වාහනයක් හමු නොවීය (Enter ඔබා වෙනම එකතු කළ හැක)</div>`;
+                dropdown.innerHTML = `<div class="px-3 py-2 text-slate-400">ගැළපෙන වාහනයක් හමු නොවීය</div>`;
                 dropdown.classList.remove('hidden');
                 return;
             }
@@ -1708,7 +2486,7 @@
             `;
         };
 
-        window.downloadGroupedPdf = async function() {
+        window.downloadGroupedPdf = function() {
             const { officeMatched, tempMatched, notFoundList } = state.lastVerifyData;
             if (officeMatched.length === 0 && tempMatched.length === 0 && notFoundList.length === 0) {
                 showToast('පළමුව වාහන අංක ඇතුළත් කරන්න.');
@@ -1717,46 +2495,46 @@
 
             const nowStr = formatLiveDateTime(new Date());
             const generatorName = state.currentUser ? `${state.currentUser.regNo} - ${state.currentUser.rank} ${state.currentUser.name}` : '';
-            const pdfArea = document.getElementById('pdfRenderArea');
+            const printRoot = document.getElementById('printReportRoot');
 
-            pdfArea.innerHTML = `
-                <div style="border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: flex-end;">
+            printRoot.innerHTML = `
+                <div style="border-bottom: 2px solid #000000; padding-bottom: 8px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: flex-end;">
                     <div>
-                        <h1 style="font-size: 14pt; font-weight: 800; margin: 0;">ඇතුළත ඇති වාහන පරීක්ෂණ වාර්තාව</h1>
-                        <p style="font-size: 8.5pt; color: #333; margin: 2px 0 0 0;">වාර්තාව සැකසූ නිලධාරියා: ${escapeHtml(generatorName)}</p>
+                        <h1 style="font-size: 15pt; font-weight: 800; margin: 0; color: #000;">ඇතුළත ඇති වාහන පරීක්ෂණ වාර්තාව</h1>
+                        <p style="font-size: 9.5pt; color: #1e293b; margin: 3px 0 0 0;">වාර්තාව සැකසූ නිලධාරියා: <strong>${escapeHtml(generatorName)}</strong></p>
                     </div>
-                    <div style="text-align: right; font-size: 8.5pt;">
+                    <div style="text-align: right; font-size: 9pt; color: #000;">
                         <div><strong>දිනය/වේලාව:</strong> ${escapeHtml(nowStr)}</div>
                         <div><strong>Office:</strong> ${officeMatched.length} | <strong>තාවකාලික:</strong> ${tempMatched.length} | <strong>නොමැති:</strong> ${notFoundList.length}</div>
                     </div>
                 </div>
 
                 ${officeMatched.length > 0 ? `
-                    <h2 style="font-size: 10.5pt; font-weight: 800; background: #e2e8f0; padding: 5px 8px; margin: 10px 0 6px 0; border-left: 4px solid #1d4ed8;">
+                    <h2 style="font-size: 11pt; font-weight: 800; background: #e2e8f0; padding: 6px 8px; margin: 12px 0 6px 0; border-left: 4px solid #1d4ed8;">
                         1. Office ලැයිස්තුවේ වාහන (වර්ගය අනුව පෙළගස්වා ඇත)
                     </h2>
-                    <table style="width: 100%; border-collapse: collapse; font-size: 8.5pt; margin-bottom: 14px;">
+                    <table style="margin-bottom: 16px;">
                         <thead>
-                            <tr style="background: #f1f5f9;">
-                                <th style="border: 1px solid #94a3b8; padding: 5px; text-align: left;">#</th>
-                                <th style="border: 1px solid #94a3b8; padding: 5px; text-align: left;">වාහන අංකය</th>
-                                <th style="border: 1px solid #94a3b8; padding: 5px; text-align: left;">වර්ගය</th>
-                                <th style="border: 1px solid #94a3b8; padding: 5px; text-align: left;">රෙජි අංකය</th>
-                                <th style="border: 1px solid #94a3b8; padding: 5px; text-align: left;">නිලය හා නම</th>
-                                <th style="border: 1px solid #94a3b8; padding: 5px; text-align: left;">ඒකකය</th>
-                                <th style="border: 1px solid #94a3b8; padding: 5px; text-align: left;">දුරකථන</th>
+                            <tr>
+                                <th>#</th>
+                                <th>වාහන අංකය</th>
+                                <th>වර්ගය</th>
+                                <th>රෙජි අංකය</th>
+                                <th>නිලය හා නම</th>
+                                <th>ඒකකය</th>
+                                <th>දුරකථන</th>
                             </tr>
                         </thead>
                         <tbody>
                             ${officeMatched.map((v, i) => `
                                 <tr>
-                                    <td style="border: 1px solid #cbd5e1; padding: 5px;">${i + 1}</td>
-                                    <td style="border: 1px solid #cbd5e1; padding: 5px; font-weight: 700;">${escapeHtml(v.vehicleNo)}</td>
-                                    <td style="border: 1px solid #cbd5e1; padding: 5px; font-weight: 700;">${escapeHtml(v.vehicleType)}</td>
-                                    <td style="border: 1px solid #cbd5e1; padding: 5px;">${escapeHtml(v.regNo)}</td>
-                                    <td style="border: 1px solid #cbd5e1; padding: 5px;">${escapeHtml(v.rank)} ${escapeHtml(v.name)}</td>
-                                    <td style="border: 1px solid #cbd5e1; padding: 5px;">${escapeHtml(v.unit)}</td>
-                                    <td style="border: 1px solid #cbd5e1; padding: 5px;">${escapeHtml(v.phone)}</td>
+                                    <td>${i + 1}</td>
+                                    <td style="font-weight: 800;">${escapeHtml(v.vehicleNo)}</td>
+                                    <td style="font-weight: 700;">${escapeHtml(v.vehicleType)}</td>
+                                    <td>${escapeHtml(v.regNo)}</td>
+                                    <td>${escapeHtml(v.rank)} ${escapeHtml(v.name)}</td>
+                                    <td>${escapeHtml(v.unit)}</td>
+                                    <td>${escapeHtml(v.phone)}</td>
                                 </tr>
                             `).join('')}
                         </tbody>
@@ -1764,35 +2542,35 @@
                 ` : ''}
 
                 ${tempMatched.length > 0 ? `
-                    <h2 style="font-size: 10.5pt; font-weight: 800; background: #dcfce7; padding: 5px 8px; margin: 10px 0 6px 0; border-left: 4px solid #059669;">
+                    <h2 style="font-size: 11pt; font-weight: 800; background: #dcfce7; padding: 6px 8px; margin: 12px 0 6px 0; border-left: 4px solid #059669;">
                         2. තාවකාලික අවසර පත්‍ර වාහන (වර්ගය අනුව පෙළගස්වා ඇත)
                     </h2>
-                    <table style="width: 100%; border-collapse: collapse; font-size: 8.5pt; margin-bottom: 14px;">
+                    <table style="margin-bottom: 16px;">
                         <thead>
-                            <tr style="background: #f1f5f9;">
-                                <th style="border: 1px solid #94a3b8; padding: 5px; text-align: left;">#</th>
-                                <th style="border: 1px solid #94a3b8; padding: 5px; text-align: left;">වාහන අංකය</th>
-                                <th style="border: 1px solid #94a3b8; padding: 5px; text-align: left;">වර්ගය</th>
-                                <th style="border: 1px solid #94a3b8; padding: 5px; text-align: left;">රෙජි අංකය</th>
-                                <th style="border: 1px solid #94a3b8; padding: 5px; text-align: left;">නිලය හා නම</th>
-                                <th style="border: 1px solid #94a3b8; padding: 5px; text-align: left;">ඒකකය</th>
-                                <th style="border: 1px solid #94a3b8; padding: 5px; text-align: left;">දුරකථන</th>
-                                <th style="border: 1px solid #94a3b8; padding: 5px; text-align: left;">අනුමැතිය දුන් නිලධාරි</th>
-                                <th style="border: 1px solid #94a3b8; padding: 5px; text-align: left;">ඇතුළත් කළ අය</th>
+                            <tr>
+                                <th>#</th>
+                                <th>වාහන අංකය</th>
+                                <th>වර්ගය</th>
+                                <th>රෙජි අංකය</th>
+                                <th>නිලය හා නම</th>
+                                <th>ඒකකය</th>
+                                <th>දුරකථන</th>
+                                <th>අනුමැතිය දුන් නිලධාරි</th>
+                                <th>ඇතුළත් කළ අය</th>
                             </tr>
                         </thead>
                         <tbody>
                             ${tempMatched.map((v, i) => `
                                 <tr>
-                                    <td style="border: 1px solid #cbd5e1; padding: 5px;">${i + 1}</td>
-                                    <td style="border: 1px solid #cbd5e1; padding: 5px; font-weight: 700;">${escapeHtml(v.vehicleNo)}</td>
-                                    <td style="border: 1px solid #cbd5e1; padding: 5px; font-weight: 700;">${escapeHtml(v.vehicleType)}</td>
-                                    <td style="border: 1px solid #cbd5e1; padding: 5px;">${escapeHtml(v.regNo)}</td>
-                                    <td style="border: 1px solid #cbd5e1; padding: 5px;">${escapeHtml(v.rank)} ${escapeHtml(v.name)}</td>
-                                    <td style="border: 1px solid #cbd5e1; padding: 5px;">${escapeHtml(v.unit)}</td>
-                                    <td style="border: 1px solid #cbd5e1; padding: 5px;">${escapeHtml(v.phone)}</td>
-                                    <td style="border: 1px solid #cbd5e1; padding: 5px;">${escapeHtml(v.approvingOfficer)}</td>
-                                    <td style="border: 1px solid #cbd5e1; padding: 5px;">${escapeHtml(v.updatedByFull)}</td>
+                                    <td>${i + 1}</td>
+                                    <td style="font-weight: 800;">${escapeHtml(v.vehicleNo)}</td>
+                                    <td style="font-weight: 700;">${escapeHtml(v.vehicleType)}</td>
+                                    <td>${escapeHtml(v.regNo)}</td>
+                                    <td>${escapeHtml(v.rank)} ${escapeHtml(v.name)}</td>
+                                    <td>${escapeHtml(v.unit)}</td>
+                                    <td>${escapeHtml(v.phone)}</td>
+                                    <td>${escapeHtml(v.approvingOfficer)}</td>
+                                    <td>${escapeHtml(v.updatedByFull)}</td>
                                 </tr>
                             `).join('')}
                         </tbody>
@@ -1800,23 +2578,23 @@
                 ` : ''}
 
                 ${notFoundList.length > 0 ? `
-                    <h2 style="font-size: 10.5pt; font-weight: 800; background: #fee2e2; color: #991b1b; padding: 5px 8px; margin: 10px 0 6px 0; border-left: 4px solid #dc2626;">
+                    <h2 style="font-size: 11pt; font-weight: 800; background: #fee2e2; color: #991b1b; padding: 6px 8px; margin: 12px 0 6px 0; border-left: 4px solid #dc2626;">
                         3. Office හෝ තාවකාලික ලැයිස්තු දෙකේම නොමැති වාහන (${notFoundList.length})
                     </h2>
-                    <table style="width: 100%; border-collapse: collapse; font-size: 8.5pt;">
+                    <table>
                         <thead>
-                            <tr style="background: #fef2f2;">
-                                <th style="border: 1px solid #fca5a5; padding: 5px; text-align: left; width: 40px;">#</th>
-                                <th style="border: 1px solid #fca5a5; padding: 5px; text-align: left;">වාහන අංකය</th>
-                                <th style="border: 1px solid #fca5a5; padding: 5px; text-align: left;">තත්ත්වය</th>
+                            <tr>
+                                <th style="width: 40px;">#</th>
+                                <th>වාහන අංකය</th>
+                                <th>තත්ත්වය</th>
                             </tr>
                         </thead>
                         <tbody>
                             ${notFoundList.map((num, idx) => `
                                 <tr>
-                                    <td style="border: 1px solid #fca5a5; padding: 5px;">${idx + 1}</td>
-                                    <td style="border: 1px solid #fca5a5; padding: 5px; font-weight: 800; color: #991b1b;">${escapeHtml(num)}</td>
-                                    <td style="border: 1px solid #fca5a5; padding: 5px; color: #991b1b;">ලැයිස්තු දෙකේම ලියාපදිංචි වී නොමැත</td>
+                                    <td>${idx + 1}</td>
+                                    <td style="font-weight: 800; color: #991b1b;">${escapeHtml(num)}</td>
+                                    <td style="color: #991b1b;">ලැයිස්තු දෙකේම ලියාපදිංචි වී නොමැත</td>
                                 </tr>
                             `).join('')}
                         </tbody>
@@ -1824,28 +2602,18 @@
                 ` : ''}
             `;
 
-            showToast('PDF ගොනුව සකසමින් පවතී...');
-            const dateSlug = new Date().toISOString().split('T')[0];
-            const opt = {
-                margin: 8,
-                filename: `Vehicle_Report_${dateSlug}.pdf`,
-                image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2, useCORS: true },
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-            };
-
-            try {
-                await html2pdf().set(opt).from(pdfArea).save();
-                showToast('PDF ගොනුව බාගත විය!');
-            } catch (err) {
-                showToast('PDF බාගත කිරීමේ දෝෂයකි.');
-            }
+            showToast('Save as PDF තෝරා පැහැදිලි PDF ගොනුව සුරකින්න.');
+            setTimeout(() => window.print(), 250);
         };
 
+        // =====================================================================
+        // ADMIN PANEL (OPERATOR LIST, SHEET LINK, HINTS)
+        // =====================================================================
         window.openAdminModal = function(subTab = 'users') {
             if (!state.currentUser || state.currentUser.role !== 'ADMIN') return;
             switchAdminSubTab(subTab);
             renderAdminUsersList();
+            renderAdminHintsEditor();
             document.getElementById('adminSheetUrlInput').value = state.officeSheetUrl;
             document.getElementById('adminModal').classList.remove('hidden');
             lucide.createIcons();
@@ -1859,19 +2627,27 @@
         window.switchAdminSubTab = function(tab) {
             const btnUsers = document.getElementById('adminSubTabUsers');
             const btnSheet = document.getElementById('adminSubTabSheet');
+            const btnHints = document.getElementById('adminSubTabHints');
             const secUsers = document.getElementById('adminUsersSection');
             const secSheet = document.getElementById('adminSheetSection');
+            const secHints = document.getElementById('adminHintsSection');
+
+            btnUsers.className = 'py-1.5 rounded-lg font-bold text-slate-400';
+            btnSheet.className = 'py-1.5 rounded-lg font-bold text-slate-400';
+            btnHints.className = 'py-1.5 rounded-lg font-bold text-slate-400';
+            secUsers.classList.add('hidden');
+            secSheet.classList.add('hidden');
+            secHints.classList.add('hidden');
 
             if (tab === 'users') {
                 btnUsers.className = 'py-1.5 rounded-lg font-bold bg-amber-500 text-slate-950';
-                btnSheet.className = 'py-1.5 rounded-lg font-bold text-slate-400';
                 secUsers.classList.remove('hidden');
-                secSheet.classList.add('hidden');
-            } else {
+            } else if (tab === 'sheet') {
                 btnSheet.className = 'py-1.5 rounded-lg font-bold bg-blue-600 text-white';
-                btnUsers.className = 'py-1.5 rounded-lg font-bold text-slate-400';
                 secSheet.classList.remove('hidden');
-                secUsers.classList.add('hidden');
+            } else {
+                btnHints.className = 'py-1.5 rounded-lg font-bold bg-emerald-600 text-white';
+                secHints.classList.remove('hidden');
             }
         };
 
@@ -1887,6 +2663,7 @@
                 rank: document.getElementById('usrRank').value,
                 name: document.getElementById('usrName').value.trim(),
                 unit: document.getElementById('usrUnit').value.trim(),
+                phone: document.getElementById('usrPhone').value.trim(),
                 pin: document.getElementById('usrPin').value.trim(),
                 role: 'OPERATOR',
                 status: document.getElementById('usrStatus').value,
@@ -1902,8 +2679,7 @@
                 showToast(`Operator ${regNo} සුරකින ලදී!`);
                 resetUserForm();
             } catch (err) {
-                console.error('Save user error:', err);
-                showToast('සුරැකීමේ දෝෂයකි: ' + (err.code || err.message));
+                showToast('සුරැකීමේ දෝෂයකි.');
             }
         };
 
@@ -1916,6 +2692,7 @@
             document.getElementById('usrRank').value = u.rank;
             document.getElementById('usrName').value = u.name;
             document.getElementById('usrUnit').value = u.unit;
+            document.getElementById('usrPhone').value = u.phone || '';
             document.getElementById('usrPin').value = u.pin;
             document.getElementById('usrStatus').value = u.status;
         };
@@ -1926,58 +2703,25 @@
             document.getElementById('cancelEditUserBtn').classList.add('hidden');
         };
 
-        window.openResetPinModal = function(regNo) {
-            state.resetTargetRegNo = regNo;
-            document.getElementById('resetPinTargetLabel').textContent = regNo;
-            document.getElementById('tempResetPinValue').value = '';
-            document.getElementById('resetPinModal').classList.remove('hidden');
-        };
-
-        window.closeResetPinModal = function() {
-            document.getElementById('resetPinModal').classList.add('hidden');
-            state.resetTargetRegNo = null;
-        };
-
-        window.confirmOperatorPinReset = async function() {
-            const tempPin = document.getElementById('tempResetPinValue').value.trim();
-            if (!/^[0-9]{4,6}$/.test(tempPin)) {
-                showToast('ඉලක්කම් 4-6 ක PIN අංකයක් ඇතුළත් කරන්න.');
-                return;
-            }
-            const regNo = state.resetTargetRegNo;
-            const docId = regNo.replace(/[^A-Z0-9_-]/g, '_');
+        window.adminQuickResetOperatorPin = async function(regNo) {
+            const target = state.usersList.find(u => u.regNo === regNo);
+            if (!target) return;
+            const randomPin = generateRandom4DigitPin();
+            const docId = target.id || regNo.replace(/[^A-Z0-9_-]/g, '_');
 
             try {
                 await updateDoc(doc(db, 'authorized_users', docId), {
-                    pin: tempPin,
+                    pin: randomPin,
                     mustChangePin: true,
                     status: 'Active'
                 });
-                const target = state.usersList.find(u => u.regNo === regNo);
-                if (target) {
-                    target.pin = tempPin;
-                    target.mustChangePin = true;
-                    target.status = 'Active';
-                }
+                target.pin = randomPin;
+                target.mustChangePin = true;
+                target.status = 'Active';
                 renderAdminUsersList();
-                showToast(`${regNo} ගේ PIN Reset විය (Temp PIN: ${tempPin})`);
-                closeResetPinModal();
+                openPinDispatch(target.phone, `${target.rank} ${target.name}`, target.regNo, randomPin, 'PIN Reset');
             } catch (err) {
                 showToast('PIN Reset කිරීමේ දෝෂයකි.');
-            }
-        };
-
-        window.toggleOperatorStatus = async function(regNo, currentStatus) {
-            const nextStatus = currentStatus === 'Active' ? 'Blocked' : 'Active';
-            const docId = regNo.replace(/[^A-Z0-9_-]/g, '_');
-            try {
-                await updateDoc(doc(db, 'authorized_users', docId), { status: nextStatus });
-                const target = state.usersList.find(u => u.regNo === regNo);
-                if (target) target.status = nextStatus;
-                renderAdminUsersList();
-                showToast(`${regNo} තත්ත්වය ${nextStatus} ලෙස වෙනස් විය.`);
-            } catch (err) {
-                showToast('තත්ත්වය වෙනස් කිරීමේ දෝෂයකි.');
             }
         };
 
@@ -2015,17 +2759,14 @@
                             <span class="text-slate-500 font-bold">${idx + 1}.</span>
                             <span class="font-mono font-extrabold text-white">${escapeHtml(u.regNo)}</span>
                             <span class="px-1.5 py-0.2 rounded font-bold ${isActive ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'}">${escapeHtml(u.status)}</span>
-                            ${u.mustChangePin ? `<span class="px-1.5 py-0.2 rounded font-bold bg-amber-500/20 text-amber-300">PIN Reset Pending</span>` : ''}
                         </div>
-                        <p class="text-slate-300 truncate">${escapeHtml(u.rank)} ${escapeHtml(u.name)} (${escapeHtml(u.unit)}) • PIN: <strong class="font-mono text-emerald-400">${escapeHtml(String(u.pin))}</strong></p>
+                        <p class="text-slate-300 truncate">${escapeHtml(u.rank)} ${escapeHtml(u.name)} (${escapeHtml(u.unit)}) • ${escapeHtml(u.phone || '-')}</p>
+                        <p class="text-slate-400">PIN: <strong class="font-mono text-emerald-400">${escapeHtml(String(u.pin))}</strong></p>
                     </div>
 
                     <div class="flex items-center gap-1 shrink-0">
-                        <button onclick="openResetPinModal('${escapeHtml(u.regNo)}')" class="px-2 py-1 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-lg font-bold">
+                        <button onclick="adminQuickResetOperatorPin('${escapeHtml(u.regNo)}')" class="px-2 py-1 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-lg font-bold">
                             Reset PIN
-                        </button>
-                        <button onclick="toggleOperatorStatus('${escapeHtml(u.regNo)}', '${escapeHtml(u.status)}')" class="px-1.5 py-1 bg-slate-800 text-slate-200 border border-slate-700 rounded-lg font-bold">
-                            ${isActive ? 'Block' : 'Activate'}
                         </button>
                         <button onclick="editAuthorizedUser('${escapeHtml(u.regNo)}')" class="p-1.5 bg-slate-800 text-blue-300 rounded-lg">
                             <i data-lucide="edit-3" class="w-3 h-3"></i>
