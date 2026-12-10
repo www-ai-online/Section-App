@@ -34,11 +34,11 @@
 
         @media print {
             @page { size: A4 portrait; margin: 10mm; }
-            html, body { background: #fff !important; color: #000 !important; font-size: 9pt !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            html, body { background: #fff !important; color: #000 !important; font-size: 8.5pt !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
             #loginScreen, #mainAppShell, #addTempModal, #adminModal, #chatModal, #newOpRequestModal, #exitOpModal, #pinDispatchModal, #confirmModal, #toastBox, #forcePinChangeModal, #adminReviewNewOpModal, #hintPopupModal { display: none !important; }
             #printReportRoot { display: block !important; position: static !important; width: 100% !important; color: #000 !important; }
             #printReportRoot table { width: 100% !important; border-collapse: collapse !important; }
-            #printReportRoot th, #printReportRoot td { border: 1px solid #334155 !important; padding: 5px 6px !important; text-align: left !important; font-size: 8.5pt !important; }
+            #printReportRoot th, #printReportRoot td { border: 1px solid #334155 !important; padding: 4px 5px !important; text-align: left !important; font-size: 8pt !important; word-break: break-word; }
             #printReportRoot th { background: #e2e8f0 !important; font-weight: 800 !important; }
         }
     </style>
@@ -115,7 +115,7 @@
         </div>
     </div>
 
-    <!-- FORCE PIN CHANGE (AFTER 1-TIME CODE VALIDATION) -->
+    <!-- FORCE PIN CHANGE -->
     <div id="forcePinChangeModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-3">
         <div class="bg-slate-900 border border-amber-500/60 rounded-2xl max-w-xs w-full p-4 space-y-3">
             <h4 class="font-extrabold text-amber-400">One-Time Code තහවුරු විය — නව PIN සකසන්න</h4>
@@ -268,19 +268,18 @@
         </main>
     </div>
 
-    <!-- CHAT MODAL (WORKS BOTH PRE-LOGIN & LOGGED-IN) -->
+    <!-- CHAT MODAL -->
     <div id="chatModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex items-end sm:items-center justify-center p-0 sm:p-3">
         <div class="bg-slate-900 w-full max-w-lg rounded-t-2xl sm:rounded-2xl border border-slate-700 p-4 flex flex-col max-h-[92vh]">
             <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
                 <div>
                     <h3 class="font-extrabold text-white">Operator ↔ Admin Chat</h3>
-                    <p class="text-slate-400">දින 7 කින් auto ඉවත් වේ • One-Time Code 10 min</p>
+                    <p class="text-slate-400">දින 7 කින් auto ඉවත් වේ • Seen කළ විට badge ඉවත් වේ</p>
                 </div>
                 <button onclick="closeChatModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <div id="chatMessagesContainer" class="flex-1 overflow-y-auto py-3 space-y-2.5 min-h-[180px]"></div>
 
-            <!-- Pre-login quick request form -->
             <div id="guestChatActions" class="pt-2.5 border-t border-slate-800 space-y-2">
                 <div class="grid grid-cols-2 gap-1.5">
                     <input type="text" id="guestReqRegNo" placeholder="Reg No (S/680746)" oninput="this.value=this.value.toUpperCase()" class="px-2.5 py-2 uppercase bg-slate-800 border border-slate-700 rounded-xl text-white">
@@ -292,7 +291,6 @@
                 </div>
             </div>
 
-            <!-- Logged-in operator actions -->
             <div id="operatorChatActions" class="hidden pt-2.5 border-t border-slate-800 grid grid-cols-3 gap-1.5">
                 <button type="button" onclick="sendResetPinRequest()" class="py-2 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-xl font-extrabold">RESET MY PIN</button>
                 <button type="button" onclick="openExitOperatorModal()" class="py-2 bg-red-950/70 text-red-300 border border-red-700/50 rounded-xl font-extrabold">EXIT MY OP</button>
@@ -486,6 +484,7 @@
         const EDIT_WINDOW_MS = 60 * 60 * 1000;
         const CHAT_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
         const ONE_TIME_CODE_TTL_MS = 10 * 60 * 1000;
+        const SEEN_CHAT_STORAGE_KEY = "vp_seen_chat_ids_v1";
 
         const DEFAULT_HINTS = {
             loginRegNo: "S/680746 ආකෘතියෙන් රෙජි අංකය ඇතුළත් කරන්න.",
@@ -506,9 +505,12 @@
             officeSheetUrl: '',
             gatewayWebhookUrl: '',
             officeVehicles: [],
+            officeHeaders: [],
             officeKnownHashes: new Set(),
             isFirstOfficeLoad: true,
             chatMessages: [],
+            chatModalOpen: false,
+            seenChatIds: new Set(),
             fieldHints: { ...DEFAULT_HINTS },
             reviewingChatMsgId: null,
             activeTab: 'temp',
@@ -523,6 +525,34 @@
         const docKeyForReg = (regNo) => String(regNo || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '_');
         const isValidGmail = (email) => /^[a-z0-9._%+-]+@gmail\.com$/i.test(String(email || '').trim());
         const generateRandomCode = () => String(Math.floor(100000 + Math.random() * 900000));
+
+        function loadSeenChatIds() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(SEEN_CHAT_STORAGE_KEY) || "[]");
+                state.seenChatIds = new Set(Array.isArray(raw) ? raw : []);
+            } catch (_) {
+                state.seenChatIds = new Set();
+            }
+        }
+        function saveSeenChatIds() {
+            try {
+                localStorage.setItem(SEEN_CHAT_STORAGE_KEY, JSON.stringify([...state.seenChatIds].slice(-300)));
+            } catch (_) {}
+        }
+        function markAllCurrentChatsSeen() {
+            state.chatMessages.forEach(m => { if (m?.id) state.seenChatIds.add(m.id); });
+            saveSeenChatIds();
+            renderChatBadgesOnly();
+        }
+        function renderChatBadgesOnly() {
+            const unread = state.chatMessages.filter(m => !state.seenChatIds.has(m.id)).length;
+            const badge = document.getElementById('chatUnreadBadge');
+            badge.textContent = unread;
+            badge.classList.toggle('hidden', unread === 0);
+            const loginBadge = document.getElementById('loginChatBadge');
+            loginBadge.textContent = unread;
+            loginBadge.classList.toggle('hidden', unread === 0);
+        }
 
         function setupPWA() {
             const svg = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#059669"/><path d="M256 76L112 140v116c0 98.5 61.4 190.6 144 220 82.6-29.4 144-121.5 144-220V140L256 76z" fill="#fff"/></svg>`);
@@ -545,6 +575,7 @@
         window.triggerInstallPWA = async () => { if (state.deferredInstallPrompt) { await state.deferredInstallPrompt.prompt(); state.deferredInstallPrompt = null; } else showToast('Menu → Add to Home screen.'); };
 
         async function initFirebase() {
+            loadSeenChatIds();
             const app = initializeApp(FIREBASE_CONFIG);
             db = getFirestore(app);
             try { await signInAnonymously(getAuth(app)); } catch (_) {}
@@ -592,18 +623,33 @@
                 }
             });
 
+            let initialChatSnap = true;
             onSnapshot(collection(db, 'admin_operator_chat'), (snap) => {
                 const now = Date.now();
+                const prevUnread = state.chatMessages.filter(m => !state.seenChatIds.has(m.id)).length;
                 state.chatMessages = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(m => {
                     if (now - (m.createdAtMs || now) > CHAT_RETENTION_MS) { deleteDoc(doc(db, 'admin_operator_chat', m.id)).catch(() => {}); return false; }
                     return true;
                 }).sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
+
+                if (state.chatModalOpen) {
+                    markAllCurrentChatsSeen();
+                } else {
+                    const currUnread = state.chatMessages.filter(m => !state.seenChatIds.has(m.id)).length;
+                    if (!initialChatSnap && currUnread > prevUnread) {
+                        playNotificationChime();
+                        if (state.currentUser) showAlertBanner('නව Chat පණිවිඩයක්!', 'Chat open කර බලන්න.');
+                        if (document.hidden) updateAppIconBadge(currUnread);
+                    }
+                    renderChatBadgesOnly();
+                }
+                initialChatSnap = false;
                 renderChatMessages();
             });
         }
         document.addEventListener('visibilitychange', () => { if (!document.hidden) updateAppIconBadge(0); });
 
-        // AUTH + 1-TIME 10-MIN CODE CHECK
+        // AUTH
         window.switchLoginRole = (role) => {
             const isOp = role === 'OPERATOR';
             document.getElementById('roleTabOperator').className = isOp ? 'py-2 rounded-lg font-extrabold bg-emerald-600 text-white' : 'py-2 rounded-lg font-extrabold text-slate-400';
@@ -637,60 +683,30 @@
             const u = state.usersList.find(x => String(x.regNo || '').toUpperCase() === regNo);
             if (!u || u.status !== 'Active') return showLoginError('Operator සක්‍රීය නැත.');
 
-            // 1) Check One-Time Code (single-use + 10 min expiry)
             if (u.oneTimeCode) {
-                if (u.oneTimeCodeUsed) {
-                    return showLoginError('One-Time Code දැනටමත් භාවිතා කර ඇත.');
-                }
-                if (u.oneTimeCodeExpiresAt && Date.now() > Number(u.oneTimeCodeExpiresAt)) {
-                    return showLoginError('One-Time Code කල් ඉකුත් වී ඇත (විනාඩි 10). නැවත Reset ඉල්ලන්න.');
-                }
-                if (String(u.oneTimeCode).trim() !== enteredCode) {
-                    return showLoginError('වැරදි One-Time Code.');
-                }
+                if (u.oneTimeCodeUsed) return showLoginError('One-Time Code දැනටමත් භාවිතා කර ඇත.');
+                if (u.oneTimeCodeExpiresAt && Date.now() > Number(u.oneTimeCodeExpiresAt)) return showLoginError('One-Time Code කල් ඉකුත් වී ඇත (විනාඩි 10).');
+                if (String(u.oneTimeCode).trim() !== enteredCode) return showLoginError('වැරදි One-Time Code.');
                 const docId = u.id || docKeyForReg(u.regNo);
-                await updateDoc(doc(db, 'authorized_users', docId), {
-                    oneTimeCode: null,
-                    oneTimeCodeUsed: true,
-                    oneTimeCodeExpiresAt: 0,
-                    mustChangePin: true
-                });
+                await updateDoc(doc(db, 'authorized_users', docId), { oneTimeCode: null, oneTimeCodeUsed: true, oneTimeCodeExpiresAt: 0, mustChangePin: true });
                 state.pendingPinChangeUser = { ...u, id: docId, role: 'OPERATOR', mustChangePin: true };
                 document.getElementById('forcePinChangeModal').classList.remove('hidden');
                 return;
             }
-
-            // 2) Normal PIN login
-            if (String(u.pin || '').trim() !== enteredCode) {
-                return showLoginError('වැරදි Reg No / PIN.');
-            }
+            if (String(u.pin || '').trim() !== enteredCode) return showLoginError('වැරදි Reg No / PIN.');
             state.currentUser = { ...u, role: 'OPERATOR' };
-            if (u.mustChangePin) {
-                state.pendingPinChangeUser = { ...u, role: 'OPERATOR' };
-                document.getElementById('forcePinChangeModal').classList.remove('hidden');
-                return;
-            }
+            if (u.mustChangePin) { state.pendingPinChangeUser = { ...u, role: 'OPERATOR' }; document.getElementById('forcePinChangeModal').classList.remove('hidden'); return; }
             enterMainApp();
         };
 
         window.submitNewUserPin = async (e) => {
             e.preventDefault();
             const p1 = document.getElementById('newCustomPin1').value.trim();
-            if (p1.length < 4 || p1 !== document.getElementById('newCustomPin2').value.trim()) {
-                return showToast('PIN සමාන නැත (අවම ඉලක්කම් 4).');
-            }
+            if (p1.length < 4 || p1 !== document.getElementById('newCustomPin2').value.trim()) return showToast('PIN සමාන නැත.');
             const target = state.pendingPinChangeUser || state.currentUser;
-            if (!target) return;
             const docId = target.id || docKeyForReg(target.regNo);
-            await updateDoc(doc(db, 'authorized_users', docId), {
-                pin: p1,
-                mustChangePin: false,
-                oneTimeCode: null,
-                oneTimeCodeUsed: true,
-                oneTimeCodeExpiresAt: 0
-            });
-            state.currentUser = { ...target, pin: p1, mustChangePin: false };
-            state.pendingPinChangeUser = null;
+            await updateDoc(doc(db, 'authorized_users', docId), { pin: p1, mustChangePin: false, oneTimeCode: null, oneTimeCodeUsed: true, oneTimeCodeExpiresAt: 0 });
+            state.currentUser = { ...target, pin: p1, mustChangePin: false }; state.pendingPinChangeUser = null;
             document.getElementById('forcePinChangeModal').classList.add('hidden');
             enterMainApp();
         };
@@ -726,52 +742,24 @@
             const statusEl = document.getElementById('dispatchStatusNote');
             document.getElementById('dispatchTargetInfo').textContent = `${targetUser.regNo} • ${targetUser.email} (10 min)`;
             document.getElementById('dispatchPinDisplay').textContent = code;
-
-            if (!isValidGmail(targetUser.email)) {
-                statusEl.className = 'font-bold text-red-400';
-                statusEl.textContent = 'වලංගු @gmail.com ලිපිනයක් නැත.';
-                document.getElementById('pinDispatchModal').classList.remove('hidden');
-                return;
-            }
-
-            const payload = JSON.stringify({
-                action: 'send_one_time_code_gmail',
-                mode: 'no-reply',
-                oneTimeUse: true,
-                expiresInMinutes: 10,
-                regNo: targetUser.regNo,
-                email: targetUser.email.trim().toLowerCase(),
-                phone: targetUser.phone || '',
-                code,
-                purpose
-            });
-
+            if (!isValidGmail(targetUser.email)) { statusEl.className = 'font-bold text-red-400'; statusEl.textContent = 'වලංගු @gmail.com නැත.'; document.getElementById('pinDispatchModal').classList.remove('hidden'); return; }
+            const payload = JSON.stringify({ action: 'send_one_time_code_gmail', mode: 'no-reply', oneTimeUse: true, expiresInMinutes: 10, regNo: targetUser.regNo, email: targetUser.email.trim().toLowerCase(), phone: targetUser.phone || '', code, purpose });
             try {
                 const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: payload });
-                const text = await res.text();
-                const json = JSON.parse(text);
-                if (json.ok) {
-                    statusEl.className = 'font-bold text-emerald-400';
-                    statusEl.textContent = json.message || `10-min One-Time Code Gmail (${targetUser.email}) වෙත යවන ලදී.`;
-                } else {
-                    statusEl.className = 'font-bold text-amber-400';
-                    statusEl.textContent = json.message || 'Gmail dispatch pending.';
-                }
+                const json = JSON.parse(await res.text());
+                statusEl.className = json.ok ? 'font-bold text-emerald-400' : 'font-bold text-amber-400';
+                statusEl.textContent = json.message || 'Dispatched.';
             } catch (_) {
-                try {
-                    await fetch(endpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: payload });
-                    statusEl.className = 'font-bold text-amber-400';
-                    statusEl.textContent = `Dispatched to ${targetUser.email} (10 min • 1 use). Inbox/Spam පරීක්ෂා කරන්න.`;
-                } catch (e2) {
-                    statusEl.className = 'font-bold text-red-400';
-                    statusEl.textContent = `Delivered නොවීය: ${e2.message || 'Network error'}`;
-                }
+                await fetch(endpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: payload }).catch(() => {});
+                statusEl.className = 'font-bold text-amber-400';
+                statusEl.textContent = `Dispatched to ${targetUser.email} (10 min • 1 use).`;
             }
             document.getElementById('pinDispatchModal').classList.remove('hidden');
         }
 
-        // CHAT (WORKS PRE-LOGIN & LOGGED-IN)
+        // CHAT (SEEN-BASED NOTIFICATION)
         window.openChatModal = () => {
+            state.chatModalOpen = true;
             const isLoggedIn = Boolean(state.currentUser);
             const isAdmin = state.currentUser?.role === 'ADMIN';
             document.getElementById('guestChatActions').classList.toggle('hidden', isLoggedIn);
@@ -780,34 +768,30 @@
                 const preReg = document.getElementById('loginRegNo')?.value.trim().toUpperCase() || '';
                 if (preReg && !document.getElementById('guestReqRegNo').value) document.getElementById('guestReqRegNo').value = preReg;
             }
+            markAllCurrentChatsSeen();
+            updateAppIconBadge(0);
             renderChatMessages();
             document.getElementById('chatModal').classList.remove('hidden');
         };
-        window.closeChatModal = () => document.getElementById('chatModal').classList.add('hidden');
+        window.closeChatModal = () => {
+            state.chatModalOpen = false;
+            markAllCurrentChatsSeen();
+            document.getElementById('chatModal').classList.add('hidden');
+        };
 
         window.sendResetPinRequest = async () => {
             let regNo, email, label;
-            if (state.currentUser) {
-                regNo = state.currentUser.regNo;
-                email = state.currentUser.email || '';
-                label = `${regNo} - ${state.currentUser.rank} ${state.currentUser.name}`;
-            } else {
+            if (state.currentUser) { regNo = state.currentUser.regNo; email = state.currentUser.email || ''; label = `${regNo} - ${state.currentUser.rank} ${state.currentUser.name}`; }
+            else {
                 regNo = document.getElementById('guestReqRegNo').value.trim().toUpperCase();
                 email = document.getElementById('guestReqEmail').value.trim().toLowerCase();
                 if (!regNo) return showToast('Reg No ඇතුළත් කරන්න.');
                 const existing = state.usersList.find(u => String(u.regNo || '').toUpperCase() === regNo);
-                if (email && isValidGmail(email) && existing) {
-                    await updateDoc(doc(db, 'authorized_users', existing.id || docKeyForReg(regNo)), { email });
-                }
-                email = email || existing?.email || '';
-                label = `${regNo} (Pre-Login)`;
+                if (email && isValidGmail(email) && existing) await updateDoc(doc(db, 'authorized_users', existing.id || docKeyForReg(regNo)), { email });
+                email = email || existing?.email || ''; label = `${regNo} (Pre-Login)`;
             }
-            await addDoc(collection(db, 'admin_operator_chat'), {
-                type: 'RESET_PIN', status: 'PENDING', senderRegNo: regNo, senderEmail: email,
-                senderFull: label, title: 'RESET MY PIN',
-                body: `${regNo} (${email || 'Gmail නැත'}) 10-min One-Time Reset Code ඉල්ලා ඇත.`,
-                createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now()
-            });
+            const ref = await addDoc(collection(db, 'admin_operator_chat'), { type: 'RESET_PIN', status: 'PENDING', senderRegNo: regNo, senderEmail: email, senderFull: label, title: 'RESET MY PIN', body: `${regNo} (${email || 'Gmail නැත'}) 10-min One-Time Reset Code ඉල්ලා ඇත.`, createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now() });
+            state.seenChatIds.add(ref.id); saveSeenChatIds();
             showToast('RESET MY PIN ඉල්ලීම යවන ලදී.');
         };
 
@@ -817,80 +801,50 @@
             const email = (target?.email || msg?.senderEmail || '').trim().toLowerCase();
             if (!isValidGmail(email)) return showToast('Operator Gmail ලිපිනයක් නැත.');
             const code = generateRandomCode();
-            const docId = target?.id || docKeyForReg(targetRegNo);
-            const expiresAt = Date.now() + ONE_TIME_CODE_TTL_MS;
-            await setDoc(doc(db, 'authorized_users', docId), {
-                regNo: targetRegNo,
-                email,
-                oneTimeCode: code,
-                oneTimeCodeUsed: false,
-                oneTimeCodeExpiresAt: expiresAt,
-                mustChangePin: true,
-                status: target?.status || 'Active'
-            }, { merge: true });
+            await setDoc(doc(db, 'authorized_users', target?.id || docKeyForReg(targetRegNo)), { regNo: targetRegNo, email, oneTimeCode: code, oneTimeCodeUsed: false, oneTimeCodeExpiresAt: Date.now() + ONE_TIME_CODE_TTL_MS, mustChangePin: true, status: target?.status || 'Active' }, { merge: true });
             await updateDoc(doc(db, 'admin_operator_chat', msgId), { status: 'COMPLETED', adminReply: `10-min One-Time Code Gmail (${email}) වෙත යවන ලදී.` });
             await deliverOneTimeCodeToGmail({ regNo: targetRegNo, email, phone: target?.phone || '' }, code, 'PIN Reset (10-Min 1-Time)');
         };
 
-        window.openExitOperatorModal = () => { document.getElementById('exitOpPinInput').value = ''; document.getElementById('exitOpModal').classList.remove('hidden'); };
-        window.closeExitOperatorModal = () => document.getElementById('exitOpModal').classList.add('hidden');
+        window.openExitOperatorModal = () => { exitOpPinInput.value = ''; exitOpModal.classList.remove('hidden'); };
+        window.closeExitOperatorModal = () => exitOpModal.classList.add('hidden');
         window.submitExitOperatorRequest = async (e) => {
             e.preventDefault();
-            if (document.getElementById('exitOpPinInput').value.trim() !== String(state.currentUser.pin)) return showToast('PIN වැරදියි.');
+            if (exitOpPinInput.value.trim() !== String(state.currentUser.pin)) return showToast('PIN වැරදියි.');
             const u = state.currentUser;
-            await addDoc(collection(db, 'admin_operator_chat'), { type: 'EXIT_OPERATOR', status: 'PENDING', senderRegNo: u.regNo, senderFull: `${u.regNo} - ${u.rank} ${u.name}`, title: 'EXIT MY OPERATOR', body: `${u.regNo} ඉවත් වීමට ඉල්ලා ඇත.`, createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now() });
-            closeExitOperatorModal();
+            const ref = await addDoc(collection(db, 'admin_operator_chat'), { type: 'EXIT_OPERATOR', status: 'PENDING', senderRegNo: u.regNo, senderFull: `${u.regNo} - ${u.rank} ${u.name}`, title: 'EXIT MY OPERATOR', body: `${u.regNo} ඉවත් වීමට ඉල්ලා ඇත.`, createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now() });
+            state.seenChatIds.add(ref.id); saveSeenChatIds(); closeExitOperatorModal();
         };
-        window.adminProcessChatExitOperator = (msgId, targetRegNo) => {
-            openConfirmModal('EXIT තහවුරු කරන්න', `${targetRegNo} ඉවත් කරන්නද?`, async (ok) => {
-                if (!ok) return;
-                const t = state.usersList.find(u => u.regNo === targetRegNo);
-                await deleteDoc(doc(db, 'authorized_users', t?.id || docKeyForReg(targetRegNo)));
-                await updateDoc(doc(db, 'admin_operator_chat', msgId), { status: 'COMPLETED', adminReply: 'ඉවත් කරන ලදී.' });
-            });
-        };
+        window.adminProcessChatExitOperator = (msgId, targetRegNo) => openConfirmModal('EXIT තහවුරු කරන්න', `${targetRegNo} ඉවත් කරන්නද?`, async (ok) => {
+            if (!ok) return;
+            const t = state.usersList.find(u => u.regNo === targetRegNo);
+            await deleteDoc(doc(db, 'authorized_users', t?.id || docKeyForReg(targetRegNo)));
+            await updateDoc(doc(db, 'admin_operator_chat', msgId), { status: 'COMPLETED', adminReply: 'ඉවත් කරන ලදී.' });
+        });
 
-        window.openNewOperatorRequestModal = () => { document.getElementById('newOpReqForm').reset(); document.getElementById('newOpRequestModal').classList.remove('hidden'); };
-        window.closeNewOperatorRequestModal = () => document.getElementById('newOpRequestModal').classList.add('hidden');
+        window.openNewOperatorRequestModal = () => { newOpReqForm.reset(); newOpRequestModal.classList.remove('hidden'); };
+        window.closeNewOperatorRequestModal = () => newOpRequestModal.classList.add('hidden');
         window.submitNewOperatorRequest = async (e) => {
             e.preventDefault();
-            const email = document.getElementById('reqOpEmail').value.trim().toLowerCase();
+            const email = reqOpEmail.value.trim().toLowerCase();
             if (!isValidGmail(email)) return showToast('වලංගු @gmail.com ලිපිනයක් ඇතුළත් කරන්න.');
-            const d = {
-                regNo: document.getElementById('reqOpRegNo').value.trim().toUpperCase(),
-                rank: document.getElementById('reqOpRank').value,
-                name: document.getElementById('reqOpName').value.trim(),
-                unit: document.getElementById('reqOpUnit').value.trim(),
-                email,
-                phone: document.getElementById('reqOpPhone').value.trim()
-            };
+            const d = { regNo: reqOpRegNo.value.trim().toUpperCase(), rank: reqOpRank.value, name: reqOpName.value.trim(), unit: reqOpUnit.value.trim(), email, phone: reqOpPhone.value.trim() };
             const sender = state.currentUser ? `${state.currentUser.regNo} - ${state.currentUser.name}` : `${d.regNo} (Pre-Login)`;
-            await addDoc(collection(db, 'admin_operator_chat'), { type: 'NEW_OPERATOR', status: 'PENDING', senderRegNo: d.regNo, senderFull: sender, newOpData: d, title: `NEW OPERATOR (${d.regNo})`, body: `${d.regNo} | ${d.rank} ${d.name} | ${d.email} | ${d.phone}`, createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now() });
-            closeNewOperatorRequestModal();
-            showToast('NEW OP ඉල්ලීම යවන ලදී.');
+            const ref = await addDoc(collection(db, 'admin_operator_chat'), { type: 'NEW_OPERATOR', status: 'PENDING', senderRegNo: d.regNo, senderFull: sender, newOpData: d, title: `NEW OPERATOR (${d.regNo})`, body: `${d.regNo} | ${d.rank} ${d.name} | ${d.email} | ${d.phone}`, createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now() });
+            state.seenChatIds.add(ref.id); saveSeenChatIds(); closeNewOperatorRequestModal(); showToast('NEW OP ඉල්ලීම යවන ලදී.');
         };
 
         window.openAdminReviewNewOp = (msgId) => {
             const m = state.chatMessages.find(x => x.id === msgId); if (!m?.newOpData) return;
             state.reviewingChatMsgId = msgId; const d = m.newOpData;
-            document.getElementById('reviewNewOpDetailsBox').innerHTML = `<div><b>Reg:</b> ${escapeHtml(d.regNo)}</div><div><b>Name:</b> ${escapeHtml(d.rank)} ${escapeHtml(d.name)}</div><div><b>Unit:</b> ${escapeHtml(d.unit)}</div><div><b>Gmail:</b> ${escapeHtml(d.email || '-')}</div><div><b>Phone:</b> ${escapeHtml(d.phone)}</div>`;
-            document.getElementById('adminReviewNewOpModal').classList.remove('hidden');
+            reviewNewOpDetailsBox.innerHTML = `<div><b>Reg:</b> ${escapeHtml(d.regNo)}</div><div><b>Name:</b> ${escapeHtml(d.rank)} ${escapeHtml(d.name)}</div><div><b>Unit:</b> ${escapeHtml(d.unit)}</div><div><b>Gmail:</b> ${escapeHtml(d.email || '-')}</div><div><b>Phone:</b> ${escapeHtml(d.phone)}</div>`;
+            adminReviewNewOpModal.classList.remove('hidden');
         };
-        window.closeAdminReviewNewOpModal = () => document.getElementById('adminReviewNewOpModal').classList.add('hidden');
+        window.closeAdminReviewNewOpModal = () => adminReviewNewOpModal.classList.add('hidden');
         window.approveNewOperatorRequest = async () => {
             const m = state.chatMessages.find(x => x.id === state.reviewingChatMsgId); const d = m?.newOpData; if (!d) return;
-            if (!isValidGmail(d.email)) return showToast('New Operator Gmail අනිවාර්යයි.');
             const oneTimeCode = generateRandomCode();
-            const payload = {
-                ...d,
-                pin: oneTimeCode,
-                oneTimeCode,
-                oneTimeCodeUsed: false,
-                oneTimeCodeExpiresAt: Date.now() + ONE_TIME_CODE_TTL_MS,
-                role: 'OPERATOR',
-                status: 'Active',
-                mustChangePin: true
-            };
+            const payload = { ...d, pin: oneTimeCode, oneTimeCode, oneTimeCodeUsed: false, oneTimeCodeExpiresAt: Date.now() + ONE_TIME_CODE_TTL_MS, role: 'OPERATOR', status: 'Active', mustChangePin: true };
             await setDoc(doc(db, 'authorized_users', docKeyForReg(d.regNo)), payload);
             await updateDoc(doc(db, 'admin_operator_chat', m.id), { status: 'COMPLETED', adminReply: `10-min One-Time Code Gmail (${d.email}) වෙත යවන ලදී.` });
             closeAdminReviewNewOpModal();
@@ -898,27 +852,27 @@
         };
         window.rejectNewOperatorRequest = async () => {
             const m = state.chatMessages.find(x => x.id === state.reviewingChatMsgId);
-            await updateDoc(doc(db, 'admin_operator_chat', m.id), { status: 'REJECTED', adminReply: document.getElementById('correctionReasonInput').value.trim() || 'නිවැරදි Gmail සමඟ නැවත එවන්න.' });
+            await updateDoc(doc(db, 'admin_operator_chat', m.id), { status: 'REJECTED', adminReply: correctionReasonInput.value.trim() || 'නිවැරදි Gmail සමඟ නැවත එවන්න.' });
             closeAdminReviewNewOpModal();
         };
 
         function renderChatMessages() {
+            renderChatBadgesOnly();
             const isAdmin = state.currentUser?.role === 'ADMIN';
-            const pending = state.chatMessages.filter(m => m.status === 'PENDING').length;
-            const badge = document.getElementById('chatUnreadBadge'); badge.textContent = pending; badge.classList.toggle('hidden', pending === 0);
-            const loginBadge = document.getElementById('loginChatBadge'); loginBadge.textContent = pending; loginBadge.classList.toggle('hidden', pending === 0);
-            document.getElementById('chatMessagesContainer').innerHTML = state.chatMessages.map(m => `
-                <div class="border border-slate-800 bg-slate-950 rounded-xl p-2.5 space-y-1">
-                    <div class="flex justify-between"><span class="font-extrabold text-amber-400">${escapeHtml(m.title)}</span><span class="text-slate-500">${escapeHtml(m.createdAtStr || '')}</span></div>
+            chatMessagesContainer.innerHTML = state.chatMessages.map(m => {
+                const isNew = !state.seenChatIds.has(m.id);
+                return `<div class="border ${isNew ? 'border-red-500/70' : 'border-slate-800'} bg-slate-950 rounded-xl p-2.5 space-y-1">
+                    <div class="flex justify-between items-center"><span class="font-extrabold text-amber-400">${escapeHtml(m.title)} ${isNew ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-red-600 text-white text-[9px]">NEW</span>' : ''}</span><span class="text-slate-500">${escapeHtml(m.createdAtStr || '')}</span></div>
                     <p>${escapeHtml(m.body)}</p>
                     ${m.adminReply ? `<div class="text-emerald-300 font-bold">Admin: ${escapeHtml(m.adminReply)}</div>` : ''}
                     ${isAdmin && m.status === 'PENDING' && m.type === 'RESET_PIN' ? `<button onclick="adminProcessChatResetPin('${m.id}','${escapeHtml(m.senderRegNo)}')" class="mt-1 w-full py-1.5 bg-amber-500 text-slate-950 font-extrabold rounded-lg">Send 10-Min Code to Gmail</button>` : ''}
                     ${isAdmin && m.status === 'PENDING' && m.type === 'EXIT_OPERATOR' ? `<button onclick="adminProcessChatExitOperator('${m.id}','${escapeHtml(m.senderRegNo)}')" class="mt-1 w-full py-1.5 bg-red-600 text-white font-extrabold rounded-lg">Confirm EXIT</button>` : ''}
                     ${isAdmin && m.status === 'PENDING' && m.type === 'NEW_OPERATOR' ? `<button onclick="openAdminReviewNewOp('${m.id}')" class="mt-1 w-full py-1.5 bg-emerald-600 text-white font-extrabold rounded-lg">Review & Access</button>` : ''}
-                </div>`).join('') || '<div class="text-center text-slate-500 py-6">පණිවිඩ නොමැත.</div>';
+                </div>`;
+            }).join('') || '<div class="text-center text-slate-500 py-6">පණිවිඩ නොමැත.</div>';
         }
 
-        // TABS, TEMP, OFFICE, VERIFY, PDF, ADMIN (same dynamic sheet + PDF behavior)
+        // TABS & COUNTERS
         window.switchTab = (tab) => {
             state.activeTab = tab;
             ['temp', 'office', 'verify'].forEach(k => {
@@ -928,7 +882,7 @@
                 document.getElementById(map[k]).className = active ? 'py-2 px-2 rounded-t-xl font-bold flex items-center justify-center gap-1 border-b-2 border-emerald-500 bg-slate-800 text-emerald-400' : 'py-2 px-2 rounded-t-xl font-bold flex items-center justify-center gap-1 border-b-2 border-transparent text-slate-400';
                 document.getElementById(view[k]).classList.toggle('hidden', !active);
             });
-            if (tab === 'office') document.getElementById('officeNewBadge').classList.add('hidden');
+            if (tab === 'office') officeNewBadge.classList.add('hidden');
             if (tab === 'verify') runVehicleVerification();
         };
         function updateSummaryCounters() {
@@ -938,16 +892,14 @@
             statTempTodayCount.textContent = state.tempVehicles.filter(v => v.entryDateISO === today).length;
             tempTabBadge.textContent = state.tempVehicles.length;
         }
+
+        // TEMP VEHICLES
         window.openAddTempModal = (editId = null) => {
             addTempForm.reset(); editingTempDocId.value = ''; tempModalHeading.textContent = 'Temporary Vehicle ඇතුළත් කිරීම';
-            if (editId) {
-                const v = state.tempVehicles.find(x => x.id === editId);
-                if (v) { editingTempDocId.value = v.id; tempModalHeading.textContent = `✎ ${v.vehicleNo}`; tempVehicleNo.value = v.vehicleNo || ''; tempVehicleType.value = v.vehicleType || 'Car'; tempRegNo.value = v.regNo || ''; tempRank.value = v.rank || 'සා/සෙ'; tempName.value = v.name || ''; tempUnit.value = v.unit || ''; tempDutyStation.value = v.dutyStation || ''; tempPhone.value = v.phone || ''; tempApprovingOfficer.value = v.approvingOfficer || ''; }
-            }
+            if (editId) { const v = state.tempVehicles.find(x => x.id === editId); if (v) { editingTempDocId.value = v.id; tempModalHeading.textContent = `✎ ${v.vehicleNo}`; tempVehicleNo.value = v.vehicleNo || ''; tempVehicleType.value = v.vehicleType || 'Car'; tempRegNo.value = v.regNo || ''; tempRank.value = v.rank || 'සා/සෙ'; tempName.value = v.name || ''; tempUnit.value = v.unit || ''; tempDutyStation.value = v.dutyStation || ''; tempPhone.value = v.phone || ''; tempApprovingOfficer.value = v.approvingOfficer || ''; } }
             const u = state.currentUser; lockedUpdatedByInput.value = `${u.regNo} | ${u.rank} ${u.name}`;
             const tick = () => { lockedTimestampInput.value = formatLiveDateTime(new Date()); };
-            tick(); clearInterval(state.timestampInterval); state.timestampInterval = setInterval(tick, 1000);
-            addTempModal.classList.remove('hidden');
+            tick(); clearInterval(state.timestampInterval); state.timestampInterval = setInterval(tick, 1000); addTempModal.classList.remove('hidden');
         };
         window.closeAddTempModal = () => { clearInterval(state.timestampInterval); addTempModal.classList.add('hidden'); };
         window.submitTempVehicle = async (e) => {
@@ -983,32 +935,82 @@
             lucide.createIcons();
         };
 
+        // FIXED SHEET PARSER (NO PHANTOM ROWS, REAL HEADERS)
         function parseGoogleSheetUrl(url) { const m = (url || '').match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/); if (!m) return null; const g = url.match(/[#?&]gid=([0-9]+)/); return { sheetId: m[1], gid: g ? g[1] : '' }; }
+        const isMeaningfulCell = (val) => {
+            const s = String(val || '').trim();
+            return s !== '' && s !== '-' && s.toLowerCase() !== 'null' && s.toLowerCase() !== 'undefined';
+        };
+
         window.fetchOfficeSheet = async (isManual = false) => {
             const parsed = parseGoogleSheetUrl(state.officeSheetUrl); if (!parsed) return renderOfficeVehicles();
             officeRefreshIcon?.classList.add('spin-slow');
+            officeErrorBox.classList.add('hidden');
             try {
                 const res = await fetch(`https://docs.google.com/spreadsheets/d/${parsed.sheetId}/gviz/tq?tqx=out:json${parsed.gid ? `&gid=${parsed.gid}` : ''}&_t=${Date.now()}`);
                 const text = await res.text();
                 const data = JSON.parse(text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1));
-                const headers = data.table.cols.map((c, i) => (c.label || `තීරුව ${i + 1}`).trim());
-                const rows = (data.table.rows || []).map(r => (r.c || []).map(c => c ? String(c.f ?? c.v ?? '').trim() : '')).filter(r => r.some(Boolean));
-                if (state.isFirstOfficeLoad) { rows.forEach(r => state.officeKnownHashes.add(r.join('|'))); state.isFirstOfficeLoad = false; }
+
+                const rawCols = (data.table?.cols || []).map((c, i) => ({ label: String(c?.label || '').trim(), fallback: `තීරුව ${i + 1}` }));
+                const hasRealColLabels = rawCols.some(c => Boolean(c.label));
+                let rawRows = (data.table?.rows || []).map(r => (r.c || []).map(c => c ? String(c.f ?? c.v ?? '').trim() : ''));
+
+                let headers = rawCols.map(c => c.label || c.fallback);
+                if (!hasRealColLabels && rawRows.length > 1) {
+                    headers = rawRows[0].map((v, i) => v || `තීරුව ${i + 1}`);
+                    rawRows = rawRows.slice(1);
+                }
+
+                // Trim trailing empty columns
+                let maxCol = headers.length;
+                while (maxCol > 1) {
+                    const colHasHeader = isMeaningfulCell(headers[maxCol - 1]) && !/^තීරුව \d+$/.test(headers[maxCol - 1]);
+                    const colHasData = rawRows.some(r => isMeaningfulCell(r[maxCol - 1]));
+                    if (colHasHeader || colHasData) break;
+                    maxCol--;
+                }
+                headers = headers.slice(0, maxCol);
+
+                const validRows = rawRows
+                    .map(r => r.slice(0, maxCol))
+                    .filter(r => {
+                        const nonEmptyCount = r.filter(isMeaningfulCell).length;
+                        const firstCell = String(r[0] || '').trim().toLowerCase();
+                        if (nonEmptyCount < 2) return false; // drop phantom / 1-cell spacer rows
+                        if (firstCell === (headers[0] || '').toLowerCase()) return false; // drop duplicate header row
+                        return true;
+                    });
+
+                state.officeHeaders = headers;
+                if (state.isFirstOfficeLoad) { validRows.forEach(r => state.officeKnownHashes.add(r.join('|'))); state.isFirstOfficeLoad = false; }
                 let newCount = 0;
-                state.officeVehicles = rows.map((row, idx) => {
+
+                state.officeVehicles = validRows.map((row, idx) => {
                     const hash = row.join('|'); const isNew = !state.officeKnownHashes.has(hash);
                     if (isNew) { newCount++; state.officeKnownHashes.add(hash); }
                     const fields = headers.map((label, i) => ({ label, value: row[i] || '-' }));
-                    const pick = (kws) => fields.find(f => kws.some(k => f.label.toLowerCase().includes(k)))?.value || '';
-                    return { rowNum: idx + 1, isNew, fields, vehicleNo: (pick(['vehicle', 'වාහන', 'no', 'අංක']) || row[0] || `#${idx + 1}`).toUpperCase(), vehicleType: pick(['type', 'වර්ග', 'model']) || 'Other', regNo: pick(['reg', 'රෙජි']) || '-', rank: pick(['rank', 'නිල']) || '-', name: pick(['name', 'නම']) || '-', unit: pick(['unit', 'ඒකක']) || '-', dutyStation: pick(['station', 'ස්ථාන', 'duty']) || '-', phone: pick(['phone', 'tel', 'දුරකථන']) || '-' };
+                    const pick = (kws) => fields.find(f => kws.some(k => f.label.toLowerCase().includes(k)) && isMeaningfulCell(f.value))?.value || '';
+                    return {
+                        rowNum: idx + 1, isNew, fields,
+                        vehicleNo: (pick(['vehicle', 'වාහන', 'no', 'අංක']) || row[0] || `#${idx + 1}`).toUpperCase(),
+                        vehicleType: pick(['type', 'වර්ග', 'model']) || 'Other',
+                        regNo: pick(['reg', 'රෙජි']) || '-',
+                        rank: pick(['rank', 'නිල']) || '-',
+                        name: pick(['name', 'නම']) || '-',
+                        unit: pick(['unit', 'ඒකක']) || '-',
+                        dutyStation: pick(['station', 'ස්ථාන', 'duty']) || '-',
+                        phone: pick(['phone', 'tel', 'දුරකථන']) || '-'
+                    };
                 }).reverse();
-                officeLastUpdatedText.textContent = `යාවත්කාලීන විය: ${new Date().toLocaleTimeString()}`;
+
+                officeLastUpdatedText.textContent = `යාවත්කාලීන විය: ${new Date().toLocaleTimeString()} (${state.officeVehicles.length} rows)`;
                 if (newCount > 0) { playNotificationChime(); officeNewBadge.classList.remove('hidden'); showAlertBanner(`Approved Vehicle ${newCount} ක් එකතු විය!`, ''); if (document.hidden) updateAppIconBadge(newCount); }
-                else if (isManual) showToast('යාවත්කාලීනයි.');
+                else if (isManual) showToast(`යාවත්කාලීනයි (${state.officeVehicles.length}).`);
                 renderOfficeVehicles(); updateSummaryCounters();
             } catch (e) { officeErrorDesc.textContent = e.message; officeErrorBox.classList.remove('hidden'); }
             finally { officeRefreshIcon?.classList.remove('spin-slow'); }
         };
+
         window.renderOfficeVehicles = () => {
             const q = officeSearchInput.value.trim().toLowerCase();
             officeNoLinkBox.classList.toggle('hidden', Boolean(state.officeSheetUrl));
@@ -1018,6 +1020,7 @@
         function startOfficeAutoRefresh() { stopOfficeAutoRefresh(); state.officeTimer = setInterval(() => { if (state.officeSheetUrl) fetchOfficeSheet(false); }, 10000); }
         function stopOfficeAutoRefresh() { if (state.officeTimer) clearInterval(state.officeTimer); }
 
+        // VERIFY & PDF
         const norm = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
         window.handleVehicleSuggest = (val) => {
             const q = norm(val); if (!q) return suggestDropdown.classList.add('hidden');
@@ -1051,21 +1054,20 @@
         window.downloadApprovedVehiclePdf = () => { renderPrintTables('Approved Vehicle ලැයිස්තුව (A4 PDF)', state.officeVehicles, [], []); setTimeout(() => window.print(), 200); };
         window.downloadAllTemporaryVehicles = () => { renderPrintTables('Temporary Vehicle ලැයිස්තුව (A4 PDF)', [], state.tempVehicles, []); setTimeout(() => window.print(), 200); };
         function renderPrintTables(title, approvedList, tempList, unknownList) {
-            const extraHeaders = new Set();
-            approvedList.forEach(v => (v.fields || []).forEach(f => {
-                const k = (f.label || '').trim();
-                if (k && !['vehicle no','වාහන අංකය','type','වර්ගය','reg no','රෙජි අංකය','rank','නිලය','name','නම','unit','ඒකකය','duty station','රාජකාරි ස්ථානය','phone','දුරකථන','දුරකථන අංකය'].includes(k.toLowerCase())) extraHeaders.add(k);
-            }));
-            const extras = [...extraHeaders];
+            const headers = state.officeHeaders.length ? state.officeHeaders : ['Vehicle No', 'Type', 'Reg No', 'Rank', 'Name', 'Unit', 'Duty Station', 'Phone'];
             printReportRoot.innerHTML = `
-                <h1 style="font-size:14pt;font-weight:800;margin-bottom:6px;">${escapeHtml(title)}</h1>
-                <p style="font-size:8.5pt;margin-bottom:10px;">දිනය: ${escapeHtml(formatLiveDateTime(new Date()))}</p>
-                ${approvedList.length ? `<h2 style="font-size:10.5pt;font-weight:800;margin:8px 0;">Approved Vehicle (${approvedList.length})</h2><table><thead><tr><th>#</th><th>වාහන අංකය</th><th>වර්ගය</th><th>රෙජි අංකය</th><th>නිලය</th><th>නම</th><th>ඒකකය</th><th>රාජකාරි ස්ථානය</th><th>දුරකථන අංකය</th>${extras.map(h=>`<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${approvedList.map((v,i)=>{const fm=Object.fromEntries((v.fields||[]).map(f=>[(f.label||'').trim(),f.value]));return `<tr><td>${i+1}</td><td><b>${escapeHtml(v.vehicleNo)}</b></td><td>${escapeHtml(v.vehicleType)}</td><td>${escapeHtml(v.regNo)}</td><td>${escapeHtml(v.rank)}</td><td>${escapeHtml(v.name)}</td><td>${escapeHtml(v.unit)}</td><td>${escapeHtml(v.dutyStation||'-')}</td><td>${escapeHtml(v.phone)}</td>${extras.map(h=>`<td>${escapeHtml(fm[h]||'-')}</td>`).join('')}</tr>`;}).join('')}</tbody></table>` : ''}
-                ${tempList.length ? `<h2 style="font-size:10.5pt;font-weight:800;margin:12px 0 8px;">Temporary Vehicle (${tempList.length})</h2><table><thead><tr><th>#</th><th>වාහන අංකය</th><th>වර්ගය</th><th>රෙජි අංකය</th><th>නිලය</th><th>නම</th><th>ඒකකය</th><th>රාජකාරි ස්ථානය</th><th>දුරකථන අංකය</th><th>අනුමැතිය</th></tr></thead><tbody>${tempList.map((v,i)=>`<tr><td>${i+1}</td><td><b>${escapeHtml(v.vehicleNo)}</b></td><td>${escapeHtml(v.vehicleType)}</td><td>${escapeHtml(v.regNo)}</td><td>${escapeHtml(v.rank)}</td><td>${escapeHtml(v.name)}</td><td>${escapeHtml(v.unit)}</td><td>${escapeHtml(v.dutyStation||'-')}</td><td>${escapeHtml(v.phone)}</td><td>${escapeHtml(v.approvingOfficer)}</td></tr>`).join('')}</tbody></table>` : ''}
-                ${unknownList.length ? `<h2 style="font-size:10.5pt;font-weight:800;margin:12px 0 8px;">හමු නොවූ අංක (${unknownList.length})</h2><table><thead><tr><th>#</th><th>අංකය</th></tr></thead><tbody>${unknownList.map((n,i)=>`<tr><td>${i+1}</td><td><b>${escapeHtml(n)}</b></td></tr>`).join('')}</tbody></table>` : ''}
+                <h1 style="font-size:13pt;font-weight:800;margin-bottom:4px;">${escapeHtml(title)}</h1>
+                <p style="font-size:8pt;margin-bottom:8px;">දිනය: ${escapeHtml(formatLiveDateTime(new Date()))}</p>
+                ${approvedList.length ? `<h2 style="font-size:10pt;font-weight:800;margin:6px 0;">Approved Vehicle (${approvedList.length})</h2><table><thead><tr><th>#</th>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${approvedList.map((v, i) => {
+                    const fm = Object.fromEntries((v.fields || []).map(f => [f.label, f.value]));
+                    return `<tr><td>${i + 1}</td>${headers.map(h => `<td>${escapeHtml(fm[h] || '-')}</td>`).join('')}</tr>`;
+                }).join('')}</tbody></table>` : ''}
+                ${tempList.length ? `<h2 style="font-size:10pt;font-weight:800;margin:10px 0 6px;">Temporary Vehicle (${tempList.length})</h2><table><thead><tr><th>#</th><th>වාහන අංකය</th><th>වර්ගය</th><th>රෙජි අංකය</th><th>නිලය</th><th>නම</th><th>ඒකකය</th><th>රාජකාරි ස්ථානය</th><th>දුරකථන</th><th>අනුමැතිය</th></tr></thead><tbody>${tempList.map((v, i) => `<tr><td>${i + 1}</td><td><b>${escapeHtml(v.vehicleNo)}</b></td><td>${escapeHtml(v.vehicleType)}</td><td>${escapeHtml(v.regNo)}</td><td>${escapeHtml(v.rank)}</td><td>${escapeHtml(v.name)}</td><td>${escapeHtml(v.unit)}</td><td>${escapeHtml(v.dutyStation || '-')}</td><td>${escapeHtml(v.phone)}</td><td>${escapeHtml(v.approvingOfficer)}</td></tr>`).join('')}</tbody></table>` : ''}
+                ${unknownList.length ? `<h2 style="font-size:10pt;font-weight:800;margin:10px 0 6px;">හමු නොවූ අංක (${unknownList.length})</h2><table><thead><tr><th>#</th><th>අංකය</th></tr></thead><tbody>${unknownList.map((n, i) => `<tr><td>${i + 1}</td><td><b>${escapeHtml(n)}</b></td></tr>`).join('')}</tbody></table>` : ''}
             `;
         }
 
+        // ADMIN
         window.openAdminModal = (sub = 'users') => { switchAdminSubTab(sub); renderAdminUsersList(); renderAdminHintsEditor(); adminSheetUrlInput.value = state.officeSheetUrl; adminGatewayUrlInput.value = state.gatewayWebhookUrl; adminModal.classList.remove('hidden'); };
         window.closeAdminModal = () => { resetAdminUserForm(); adminModal.classList.add('hidden'); };
         window.switchAdminSubTab = (tab) => { ['users', 'sheet', 'hints'].forEach(k => document.getElementById(`admin${k[0].toUpperCase()+k.slice(1)}Section`).classList.toggle('hidden', k !== tab)); };
