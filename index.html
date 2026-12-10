@@ -126,7 +126,7 @@
                 </button>
             </form>
 
-            <!-- B. ADMIN EMAIL OTP LOGIN FORM (NO PREFILLED / EXPOSED EMAIL) -->
+            <!-- B. ADMIN EMAIL OTP LOGIN FORM -->
             <div id="adminLoginForm" class="space-y-2.5">
                 <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl space-y-1.5">
                     <div class="flex items-center justify-between gap-1">
@@ -315,10 +315,8 @@
                         </button>
                     </div>
 
-                    <!-- Category Filter Pills -->
                     <div id="tempCategoryPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
 
-                    <!-- Search & Date Filter -->
                     <div class="grid grid-cols-12 gap-1.5">
                         <div class="col-span-8 relative">
                             <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
@@ -333,10 +331,8 @@
                     </div>
                 </div>
 
-                <!-- Temp Vehicles Cards Container -->
                 <div id="tempVehiclesContainer" class="space-y-2.5"></div>
 
-                <!-- Empty State -->
                 <div id="tempEmptyState" class="hidden text-center py-8 bg-slate-900 border border-slate-800 rounded-2xl">
                     <p class="font-bold text-slate-400">තාවකාලික වාහන නොමැත</p>
                 </div>
@@ -370,10 +366,8 @@
                         </div>
                     </div>
 
-                    <!-- Category Filter Pills -->
                     <div id="officeCategoryPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
 
-                    <!-- Search Bar -->
                     <div class="relative">
                         <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
                         <input type="text" id="officeSearchInput" oninput="renderOfficeVehicles()"
@@ -382,7 +376,6 @@
                     </div>
                 </div>
 
-                <!-- No Sheet Configured Notice -->
                 <div id="officeNoLinkBox" class="hidden bg-slate-900 border border-slate-800 p-5 rounded-2xl text-center space-y-2">
                     <p class="font-bold text-slate-300">Google Sheet Link එක ඇතුළත් කර නැත</p>
                     <button id="officeSetLinkPromptBtn" onclick="openAdminModal('sheet')"
@@ -391,12 +384,10 @@
                     </button>
                 </div>
 
-                <!-- Error Box -->
                 <div id="officeErrorBox" class="hidden bg-red-950/70 border border-red-800 text-red-200 p-3 rounded-2xl">
                     <p id="officeErrorDesc"></p>
                 </div>
 
-                <!-- Office Vehicles Cards Container -->
                 <div id="officeVehiclesContainer" class="space-y-2.5"></div>
             </section>
 
@@ -415,23 +406,17 @@
                         </button>
                     </div>
 
-                    <!-- Auto-Suggest Search Box -->
                     <div class="relative">
-                        <div class="flex items-center gap-1.5">
-                            <div class="relative flex-1">
-                                <i data-lucide="car" class="w-3.5 h-3.5 text-emerald-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
-                                <input type="text" id="quickSuggestInput" oninput="handleVehicleSuggest(this.value)"
-                                    autocomplete="off"
-                                    placeholder="වාහන අංකයෙන් කොටසක් ටයිප් කරන්න (Auto-Suggest)..."
-                                    class="w-full pl-8 pr-3 py-2 font-mono font-bold uppercase bg-slate-800 border border-emerald-600/60 focus:border-emerald-500 rounded-xl text-white outline-none">
-                            </div>
+                        <div class="relative">
+                            <i data-lucide="car" class="w-3.5 h-3.5 text-emerald-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="quickSuggestInput" oninput="handleVehicleSuggest(this.value)"
+                                autocomplete="off"
+                                placeholder="වාහන අංකයෙන් කොටසක් ටයිප් කරන්න (Auto-Suggest)..."
+                                class="w-full pl-8 pr-3 py-2 font-mono font-bold uppercase bg-slate-800 border border-emerald-600/60 focus:border-emerald-500 rounded-xl text-white outline-none">
                         </div>
-
-                        <!-- Live Dropdown Suggestions -->
                         <div id="suggestDropdown" class="hidden mt-1 bg-slate-950 border border-slate-700 rounded-xl shadow-2xl max-h-44 overflow-y-auto divide-y divide-slate-800/80 z-20"></div>
                     </div>
 
-                    <!-- Selected / Entered Vehicle Numbers List -->
                     <div>
                         <label class="block text-slate-400 font-bold mb-1">පරීක්ෂා කළ යුතු වාහන අංක (පේළියකට එක බැගින් හෝ කොමාවකින් වෙන් කර):</label>
                         <textarea id="verifyNumbersInput" rows="3" oninput="runVehicleVerification()"
@@ -450,7 +435,6 @@
                     </div>
                 </div>
 
-                <!-- Live Verification Results Preview -->
                 <div id="verifyResultsPreview" class="space-y-3"></div>
             </section>
 
@@ -458,7 +442,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 4. ADD TEMPORARY VEHICLE MODAL (TAMPER-PROOF AUDIT FIELDS)            -->
+    <!-- 4. ADD TEMPORARY VEHICLE MODAL                                        -->
     <!-- ===================================================================== -->
     <div id="addTempModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex items-end sm:items-center justify-center p-0 sm:p-3 overflow-y-auto">
         <div class="bg-slate-900 w-full max-w-lg rounded-t-2xl sm:rounded-2xl border border-slate-700 p-4 shadow-2xl space-y-3 my-auto max-h-[92vh] overflow-y-auto">
@@ -553,7 +537,6 @@
                     </div>
                 </div>
 
-                <!-- LOCKED AUDIT FIELDS -->
                 <div class="bg-slate-950 border border-amber-500/40 rounded-xl p-2.5 space-y-1.5">
                     <div class="flex items-center gap-1 font-bold text-amber-400">
                         <i data-lucide="lock" class="w-3 h-3"></i>
@@ -589,7 +572,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 5. ADMIN CONTROL PANEL MODAL                                          -->
+    <!-- 5. ADMIN CONTROL PANEL MODAL (OPERATOR LIST + PIN RESET + SHEET URL)  -->
     <!-- ===================================================================== -->
     <div id="adminModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex items-end sm:items-center justify-center p-0 sm:p-3 overflow-y-auto">
         <div class="bg-slate-900 w-full max-w-xl rounded-t-2xl sm:rounded-2xl border border-slate-700 p-4 shadow-2xl space-y-3 my-auto max-h-[92vh] overflow-y-auto">
@@ -606,7 +589,7 @@
             <div class="grid grid-cols-2 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
                 <button id="adminSubTabUsers" onclick="switchAdminSubTab('users')"
                     class="py-1.5 rounded-lg font-bold bg-amber-500 text-slate-950">
-                    Operators & PIN Reset
+                    Operator List & PIN Reset
                 </button>
                 <button id="adminSubTabSheet" onclick="switchAdminSubTab('sheet')"
                     class="py-1.5 rounded-lg font-bold text-slate-400">
@@ -614,7 +597,7 @@
                 </button>
             </div>
 
-            <!-- SUB-TAB A: OPERATOR ACCESS & PIN RESET -->
+            <!-- SUB-TAB A: OPERATOR LIST & PIN RESET -->
             <div id="adminUsersSection" class="space-y-3">
                 <form id="adminUserForm" onsubmit="saveAuthorizedUser(event)" class="bg-slate-800/60 border border-slate-700 p-3 rounded-xl space-y-2">
                     <div class="flex items-center justify-between">
@@ -675,8 +658,16 @@
                     </button>
                 </form>
 
-                <!-- Operators List -->
-                <div id="adminUsersList" class="space-y-1.5 max-h-56 overflow-y-auto"></div>
+                <!-- Dedicated Operator List Section -->
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="font-extrabold text-white flex items-center gap-1">
+                            <i data-lucide="users" class="w-3.5 h-3.5 text-emerald-400"></i>
+                            <span>OPERATOR LIST (<span id="operatorCountLabel">0</span>)</span>
+                        </span>
+                    </div>
+                    <div id="adminUsersList" class="space-y-1.5 max-h-60 overflow-y-auto"></div>
+                </div>
             </div>
 
             <!-- SUB-TAB B: OFFICE GOOGLE SHEET URL -->
@@ -832,17 +823,23 @@
         async function initFirebase() {
             try {
                 const app = initializeApp(FIREBASE_CONFIG);
-                auth = getAuth(app);
                 db = getFirestore(app);
-                const cred = await signInAnonymously(auth);
-                firebaseUser = cred.user;
+                auth = getAuth(app);
+
+                try {
+                    const cred = await signInAnonymously(auth);
+                    firebaseUser = cred.user;
+                } catch (authErr) {
+                    console.warn('Anonymous auth fallback (Firestore open rules active):', authErr);
+                }
+
                 isCloudReady = true;
                 updateCloudStatusPill(true, 'Cloud Live Sync සක්‍රීයයි');
                 subscribeToFirestoreCollections();
             } catch (err) {
-                console.error('Firebase connection error:', err);
+                console.error('Firebase initialization error:', err);
                 isCloudReady = false;
-                updateCloudStatusPill(false, 'Cloud සම්බන්ධතා දෝෂයකි (Firestore Rules පරීක්ෂා කරන්න)');
+                updateCloudStatusPill(false, 'Cloud සම්බන්ධතා දෝෂයකි (' + (err.code || err.message) + ')');
             }
         }
 
@@ -850,12 +847,12 @@
             const pill = document.getElementById('cloudStatusPill');
             if (!pill) return;
             pill.innerHTML = online
-                ? `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span class="text-emerald-400">${text}</span>`
-                : `<span class="w-1.5 h-1.5 rounded-full bg-red-400"></span><span class="text-red-400">${text}</span>`;
+                ? `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span class="text-emerald-400">${escapeHtml(text)}</span>`
+                : `<span class="w-1.5 h-1.5 rounded-full bg-red-400"></span><span class="text-red-400">${escapeHtml(text)}</span>`;
         }
 
         function subscribeToFirestoreCollections() {
-            if (!isCloudReady || !firebaseUser) return;
+            if (!isCloudReady || !db) return;
 
             onSnapshot(collection(db, 'authorized_users'), (snapshot) => {
                 const list = [];
@@ -872,6 +869,9 @@
                     state.currentUser = freshSelf;
                 }
                 renderAdminUsersList();
+            }, (err) => {
+                console.error('Users snapshot error:', err);
+                updateCloudStatusPill(false, 'Firestore Read Error: ' + (err.code || 'Permission'));
             });
 
             let initialTempSnapshot = true;
@@ -1895,10 +1895,15 @@
 
             try {
                 await setDoc(doc(db, 'authorized_users', docId), userPayload);
+                const idx = state.usersList.findIndex(u => u.regNo === regNo);
+                if (idx >= 0) state.usersList[idx] = { id: docId, ...userPayload };
+                else state.usersList.push({ id: docId, ...userPayload });
+                renderAdminUsersList();
                 showToast(`Operator ${regNo} සුරකින ලදී!`);
                 resetUserForm();
             } catch (err) {
-                showToast('සුරැකීමේ දෝෂයකි.');
+                console.error('Save user error:', err);
+                showToast('සුරැකීමේ දෝෂයකි: ' + (err.code || err.message));
             }
         };
 
@@ -1948,10 +1953,31 @@
                     mustChangePin: true,
                     status: 'Active'
                 });
+                const target = state.usersList.find(u => u.regNo === regNo);
+                if (target) {
+                    target.pin = tempPin;
+                    target.mustChangePin = true;
+                    target.status = 'Active';
+                }
+                renderAdminUsersList();
                 showToast(`${regNo} ගේ PIN Reset විය (Temp PIN: ${tempPin})`);
                 closeResetPinModal();
             } catch (err) {
                 showToast('PIN Reset කිරීමේ දෝෂයකි.');
+            }
+        };
+
+        window.toggleOperatorStatus = async function(regNo, currentStatus) {
+            const nextStatus = currentStatus === 'Active' ? 'Blocked' : 'Active';
+            const docId = regNo.replace(/[^A-Z0-9_-]/g, '_');
+            try {
+                await updateDoc(doc(db, 'authorized_users', docId), { status: nextStatus });
+                const target = state.usersList.find(u => u.regNo === regNo);
+                if (target) target.status = nextStatus;
+                renderAdminUsersList();
+                showToast(`${regNo} තත්ත්වය ${nextStatus} ලෙස වෙනස් විය.`);
+            } catch (err) {
+                showToast('තත්ත්වය වෙනස් කිරීමේ දෝෂයකි.');
             }
         };
 
@@ -1962,6 +1988,8 @@
                 async (confirmed) => {
                     if (!confirmed) return;
                     await deleteDoc(doc(db, 'authorized_users', docId));
+                    state.usersList = state.usersList.filter(u => u.regNo !== regNo);
+                    renderAdminUsersList();
                     showToast(`${regNo} ඉවත් කරන ලදී.`);
                 }
             );
@@ -1969,23 +1997,35 @@
 
         function renderAdminUsersList() {
             const container = document.getElementById('adminUsersList');
+            const countLabel = document.getElementById('operatorCountLabel');
             if (!container) return;
+            if (countLabel) countLabel.textContent = state.usersList.length;
 
-            container.innerHTML = state.usersList.map(u => {
+            if (state.usersList.length === 0) {
+                container.innerHTML = `<div class="text-center py-3 text-slate-400">තවම Operator ලා ඇතුළත් කර නැත.</div>`;
+                return;
+            }
+
+            container.innerHTML = state.usersList.map((u, idx) => {
                 const isActive = u.status === 'Active';
                 return `
-                <div class="bg-slate-950 border ${isActive ? 'border-slate-800' : 'border-red-900'} p-2.5 rounded-xl flex items-center justify-between gap-2">
+                <div class="bg-slate-900 border ${isActive ? 'border-slate-800' : 'border-red-900'} p-2.5 rounded-xl flex items-center justify-between gap-2">
                     <div class="min-w-0">
                         <div class="flex items-center gap-1 flex-wrap">
+                            <span class="text-slate-500 font-bold">${idx + 1}.</span>
                             <span class="font-mono font-extrabold text-white">${escapeHtml(u.regNo)}</span>
-                            <span class="px-1.5 py-0.2 rounded font-bold ${isActive ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'}">${u.status}</span>
+                            <span class="px-1.5 py-0.2 rounded font-bold ${isActive ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'}">${escapeHtml(u.status)}</span>
+                            ${u.mustChangePin ? `<span class="px-1.5 py-0.2 rounded font-bold bg-amber-500/20 text-amber-300">PIN Reset Pending</span>` : ''}
                         </div>
-                        <p class="text-slate-300 truncate">${escapeHtml(u.rank)} ${escapeHtml(u.name)} (${escapeHtml(u.unit)}) • PIN: ${escapeHtml(String(u.pin))}</p>
+                        <p class="text-slate-300 truncate">${escapeHtml(u.rank)} ${escapeHtml(u.name)} (${escapeHtml(u.unit)}) • PIN: <strong class="font-mono text-emerald-400">${escapeHtml(String(u.pin))}</strong></p>
                     </div>
 
                     <div class="flex items-center gap-1 shrink-0">
                         <button onclick="openResetPinModal('${escapeHtml(u.regNo)}')" class="px-2 py-1 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-lg font-bold">
                             Reset PIN
+                        </button>
+                        <button onclick="toggleOperatorStatus('${escapeHtml(u.regNo)}', '${escapeHtml(u.status)}')" class="px-1.5 py-1 bg-slate-800 text-slate-200 border border-slate-700 rounded-lg font-bold">
+                            ${isActive ? 'Block' : 'Activate'}
                         </button>
                         <button onclick="editAuthorizedUser('${escapeHtml(u.regNo)}')" class="p-1.5 bg-slate-800 text-blue-300 rounded-lg">
                             <i data-lucide="edit-3" class="w-3 h-3"></i>
