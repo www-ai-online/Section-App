@@ -291,7 +291,7 @@
                 </div>
             </div>
 
-            <!-- Add Attendee Form with Auto-Suggest Dropdown (e.g., 244567 -> S/244567) -->
+            <!-- Add Attendee Form with Auto-Suggest Dropdown -->
             <div class="bg-slate-800/70 border border-slate-700 p-3 rounded-xl space-y-2">
                 <div class="flex items-center justify-between">
                     <span class="font-extrabold text-emerald-400">+ සහභාගී වන්නන් එක් කරන්න (උදා: 244567 ගැසූ විට Suggest & Auto-Fill වේ)</span>
@@ -465,7 +465,7 @@
             measurementId: "G-X6FYSB7L6C"
         };
 
-        const APPS_SCRIPT_OTP_URL = "https://script.google.com/macros/s/AKfycbwx0EmBY2P2pInl4sy2UHVessn7i5tiCMBNCEcB50ZWRbDgkCwIWjLe16-uY4EX0dzX/exec";
+        const APPS_SCRIPT_OTP_URL = "https://script.google.com/macros/s/AKfycbztQLjrsXcj7EgRgEdgkMOIXXovg-RK01zOp61zmMbjTGWC5Na36rRUmTWv7eCFznw_/exec";
         const ADMIN_EMAIL = "amilalasantha940703@gmail.com";
         const RANKS = ["සා/සෙ", "ලා/කෝ", "කෝප්‍රල්", "සැරයන්", "මා/සැ", "බනි 2", "බනි 1"];
         const ONE_TIME_CODE_TTL_MS = 10 * 60 * 1000;
@@ -496,6 +496,47 @@
             const s = String(val || '').trim().toUpperCase();
             if (!s || /^\d+$/.test(s)) return false;
             return /^S[\/\-]/.test(s) || /^[A-Z]{1,4}\s*[\/\-]\s*[A-Z0-9-]+$/.test(s);
+        }
+
+        function postToAppsScript(url, payload) {
+            const target = (url || APPS_SCRIPT_OTP_URL || '').trim();
+            return new Promise((resolve) => {
+                try {
+                    fetch(target, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload)
+                    }).catch(() => {});
+                } catch (_) {}
+
+                const iframeName = 'gs_frame_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+                const iframe = document.createElement('iframe');
+                iframe.name = iframeName;
+                iframe.style.display = 'none';
+                document.body.appendChild(iframe);
+
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = target;
+                form.target = iframeName;
+                form.style.display = 'none';
+
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'payload';
+                input.value = JSON.stringify(payload);
+                form.appendChild(input);
+
+                document.body.appendChild(form);
+                form.submit();
+
+                setTimeout(() => {
+                    form.remove();
+                    iframe.remove();
+                    resolve(true);
+                }, 1200);
+            });
         }
 
         function populateRankSelects() {
@@ -589,13 +630,19 @@
             const otp = generateRandomCode();
             state.generatedAdminOtp = otp;
             state.otpExpiresAt = Date.now() + 300000;
-            await fetch(state.gatewayWebhookUrl || APPS_SCRIPT_OTP_URL, {
-                method: 'POST', mode: 'no-cors',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ action: 'send_otp', otp, email })
+
+            await postToAppsScript(state.gatewayWebhookUrl || APPS_SCRIPT_OTP_URL, {
+                action: 'send_otp',
+                otp,
+                email,
+                regNo: 'ADMIN',
+                purpose: 'Admin Login OTP',
+                expiresInMinutes: 5
             });
+
             verifyOtpForm.classList.remove('hidden');
-            showToast('OTP sent to Gmail.');
+            adminOtpInput.focus();
+            showToast('OTP Gmail එකට යවන ලදී. (Spam/All Mail බලන්න)');
         };
 
         window.verifyAdminEmailOtp = (e) => {
@@ -885,7 +932,6 @@
             `).join('');
         };
 
-        // Auto-Suggest + Auto-Fill for SVC No (e.g., typing 244567 shows S/244567)
         window.handleSvcNoAutoFill = (rawVal) => {
             const clean = normalizeSvcKey(rawVal);
             if (!clean) {
@@ -897,9 +943,7 @@
             const matches = [];
             for (const [k, v] of state.masterPersonnelMap.entries()) {
                 const digitsOnlyKey = k.replace(/[^A-Z0-9]/g, '');
-                if (k.includes(clean) || digitsOnlyKey.includes(clean)) {
-                    matches.push(v);
-                }
+                if (k.includes(clean) || digitsOnlyKey.includes(clean)) matches.push(v);
             }
 
             if (matches.length) {
@@ -918,12 +962,8 @@
             if (!found && clean.length >= 4) {
                 found = matches.find(m => m.svcNo.endsWith(clean) || m.svcNo.replace(/[^A-Z0-9]/g, '').endsWith(clean));
             }
-
-            if (found) {
-                applyPersonnelToInputs(found);
-            } else {
-                svcAutoMatchBadge.classList.add('hidden');
-            }
+            if (found) applyPersonnelToInputs(found);
+            else svcAutoMatchBadge.classList.add('hidden');
         };
 
         function applyPersonnelToInputs(found) {
@@ -946,9 +986,7 @@
         };
 
         document.addEventListener('click', (e) => {
-            if (!e.target.closest('#attSvcNo, #svcSuggestDropdown')) {
-                svcSuggestDropdown?.classList.add('hidden');
-            }
+            if (!e.target.closest('#attSvcNo, #svcSuggestDropdown')) svcSuggestDropdown?.classList.add('hidden');
         });
 
         window.openLectureEditorModal = (sessionId = '') => {
@@ -968,9 +1006,7 @@
                 }
             } else {
                 lectureEditorHeading.textContent = 'අලුත් දේශණ නාමලේඛණයක්';
-                lecTopicInput.value = '';
-                lecLecturerInput.value = '';
-                lecVenueInput.value = '';
+                lecTopicInput.value = ''; lecLecturerInput.value = ''; lecVenueInput.value = '';
                 const d = new Date();
                 lecDateInput.value = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
                 lecTimeInput.value = '1030 - 1230';
@@ -997,7 +1033,6 @@
                 div: attDiv.value.trim().toUpperCase() || 'ENGR DIV',
                 bde: attBde.value.trim().toUpperCase() || '-'
             };
-
             const existingIdx = state.draftAttendees.findIndex(r => normalizeSvcKey(r.svcNo) === svcNo);
             if (existingIdx >= 0) state.draftAttendees[existingIdx] = entry;
             else state.draftAttendees.push(entry);
@@ -1046,13 +1081,16 @@
             await setDoc(doc(db, 'lecture_sessions', sessionId), sessionPayload, { merge: true });
 
             const parsedSheet = parseGoogleSheetUrl(state.lectureSheetUrl);
-            const webhook = state.gatewayWebhookUrl || APPS_SCRIPT_OTP_URL;
-            if (parsedSheet && webhook) {
-                await fetch(webhook, {
-                    method: 'POST', mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action: 'sync_lecture_session', sheetId: parsedSheet.sheetId, gid: parsedSheet.gid, sessionId, oldTopic: prevSession?.topic || topic, oldDate: prevSession?.date || date, ...sessionPayload })
-                }).catch(() => {});
+            if (parsedSheet) {
+                await postToAppsScript(state.gatewayWebhookUrl || APPS_SCRIPT_OTP_URL, {
+                    action: 'sync_lecture_session',
+                    sheetId: parsedSheet.sheetId,
+                    gid: parsedSheet.gid,
+                    sessionId,
+                    oldTopic: prevSession?.topic || topic,
+                    oldDate: prevSession?.date || date,
+                    ...sessionPayload
+                });
             }
 
             closeLectureEditorModal();
@@ -1069,13 +1107,15 @@
                 sheetFetchedSessions = sheetFetchedSessions.filter(x => x.id !== sessionId);
                 mergeAndRenderLectures(cloudFetchedSessions.filter(x => x.id !== sessionId));
                 const parsedSheet = parseGoogleSheetUrl(state.lectureSheetUrl);
-                const webhook = state.gatewayWebhookUrl || APPS_SCRIPT_OTP_URL;
-                if (parsedSheet && webhook) {
-                    await fetch(webhook, {
-                        method: 'POST', mode: 'no-cors',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify({ action: 'delete_lecture_session', sheetId: parsedSheet.sheetId, gid: parsedSheet.gid, sessionId, oldTopic: s.topic, oldDate: s.date })
-                    }).catch(() => {});
+                if (parsedSheet) {
+                    await postToAppsScript(state.gatewayWebhookUrl || APPS_SCRIPT_OTP_URL, {
+                        action: 'delete_lecture_session',
+                        sheetId: parsedSheet.sheetId,
+                        gid: parsedSheet.gid,
+                        sessionId,
+                        oldTopic: s.topic,
+                        oldDate: s.date
+                    });
                 }
                 showToast('Deleted.');
             });
@@ -1210,7 +1250,7 @@
             renderAdminUsersList();
             adminSheetUrlInput.value = state.officeSheetUrl;
             adminLectureSheetUrlInput.value = state.lectureSheetUrl;
-            adminGatewayUrlInput.value = state.gatewayWebhookUrl;
+            adminGatewayUrlInput.value = state.gatewayWebhookUrl || APPS_SCRIPT_OTP_URL;
             adminModal.classList.remove('hidden');
         };
         window.closeAdminModal = () => adminModal.classList.add('hidden');
@@ -1236,10 +1276,8 @@
             };
             await setDoc(doc(db, 'authorized_users', docKeyForReg(regNo)), payload, { merge: true });
             if (!existing) {
-                await fetch(state.gatewayWebhookUrl || APPS_SCRIPT_OTP_URL, {
-                    method: 'POST', mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action: 'send_one_time_code_gmail', regNo, email, code, purpose: 'Operator Access Code', expiresInMinutes: 10 })
+                await postToAppsScript(state.gatewayWebhookUrl || APPS_SCRIPT_OTP_URL, {
+                    action: 'send_one_time_code_gmail', regNo, email, code, purpose: 'Operator Access Code', expiresInMinutes: 10
                 });
             }
             adminUserForm.reset();
@@ -1269,11 +1307,13 @@
 
         window.saveGlobalSheetUrl = async () => {
             if (state.currentUser?.role !== 'ADMIN') return showToast('Admin only!');
+            const webhook = (adminGatewayUrlInput.value || '').trim() || APPS_SCRIPT_OTP_URL;
             await setDoc(doc(db, 'app_settings', 'global'), {
                 officeSheetUrl: adminSheetUrlInput.value.trim(),
                 lectureSheetUrl: adminLectureSheetUrlInput.value.trim(),
-                gatewayWebhookUrl: adminGatewayUrlInput.value.trim()
+                gatewayWebhookUrl: webhook
             }, { merge: true });
+            state.gatewayWebhookUrl = webhook;
             showToast('Google Sheet Links Saved!');
             fetchLectureSheet(true);
             fetchOfficeSheet(false);
