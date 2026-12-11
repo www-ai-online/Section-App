@@ -245,9 +245,10 @@
                     </div>
 
                     <div class="grid grid-cols-12 gap-1.5">
-                        <input type="text" id="lectureSearchInput" oninput="renderLectureSessions()" placeholder="මාතෘකාව, දේශකයා, Svc No, නම සොයන්න..." class="col-span-8 px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
-                        <div class="col-span-4 bg-slate-950 border border-slate-800 rounded-xl px-2 flex items-center justify-center font-bold text-emerald-400">
-                            Master DB: <span id="masterPersonnelCount" class="ml-1">0</span>
+                        <input type="text" id="lectureSearchInput" oninput="renderLectureSessions()" placeholder="මාතෘකාව, දේශකයා, දිනය, Svc No, නම..." class="col-span-5 px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
+                        <input type="date" id="lectureDateFilter" onchange="renderLectureSessions()" title="දිනය අනුව සොයන්න" class="col-span-4 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
+                        <div class="col-span-3 bg-slate-950 border border-slate-800 rounded-xl px-2 flex items-center justify-center font-bold text-emerald-400">
+                            DB: <span id="masterPersonnelCount" class="ml-1">0</span>
                         </div>
                     </div>
                 </div>
@@ -272,8 +273,8 @@
                 <div class="sm:col-span-2"><label class="text-slate-300 font-bold block mb-0.5">දේශණය *</label><input type="text" id="lecTopicInput" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"></div>
                 <div><label class="text-slate-300 font-bold block mb-0.5">දේශකයා *</label><input type="text" id="lecLecturerInput" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"></div>
                 <div><label class="text-slate-300 font-bold block mb-0.5">ස්ථානය *</label><input type="text" id="lecVenueInput" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"></div>
-                <div><label class="text-slate-300 font-bold block mb-0.5">දිනය *</label><input type="text" id="lecDateInput" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"></div>
-                <div><label class="text-slate-300 font-bold block mb-0.5">වේලාව *</label><input type="text" id="lecTimeInput" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"></div>
+                <div><label class="text-slate-300 font-bold block mb-0.5">දිනය *</label><input type="text" id="lecDateInput" placeholder="2026/01/28" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"></div>
+                <div><label class="text-slate-300 font-bold block mb-0.5">වේලාව *</label><input type="text" id="lecTimeInput" placeholder="1030 - 1230" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"></div>
             </div>
             <div class="bg-slate-800/70 border border-slate-700 p-3 rounded-xl space-y-2">
                 <div class="flex items-center justify-between">
@@ -309,7 +310,7 @@
                     <tbody id="lectureDraftTableBody" class="divide-y divide-slate-800 bg-slate-900"></tbody>
                 </table>
             </div>
-            <button type="button" onclick="saveLectureSessionToCloudAndSheet()" class="w-full py-3 bg-purple-600 hover:bg-purple-500 text-white font-extrabold rounded-xl shadow-lg">Saved Cloud (සම්පූර්ණ ලිස්ට් එකම Google Sheet එකේ Save කරන්න)</button>
+            <button type="button" id="sentGoogleSheetBtn" onclick="saveLectureSessionToCloudAndSheet()" class="w-full py-3 bg-purple-600 hover:bg-purple-500 text-white font-extrabold rounded-xl shadow-lg">Sent Google Sheet</button>
         </div>
     </div>
 
@@ -379,7 +380,7 @@
                     <input type="url" id="adminSheetUrlInput" class="w-full px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white">
                 </div>
                 <div>
-                    <label class="block text-amber-300 font-bold mb-1">3. Lecture 2-Way Sync Deployment URL (OTP URL එක නොවේ - Lecture Script URL එක දාන්න)</label>
+                    <label class="block text-amber-300 font-bold mb-1">3. Lecture 2-Way Sync Deployment URL</label>
                     <input type="url" id="adminLectureDeployUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-2.5 py-2 bg-slate-900 border border-purple-500/60 rounded-lg text-white">
                 </div>
                 <button onclick="saveGlobalSheetUrl()" class="w-full py-2.5 bg-blue-600 text-white font-extrabold rounded-lg">Save Links & Sync Now</button>
@@ -420,6 +421,7 @@
 
         const OTP_DEPLOY_URL = "https://script.google.com/macros/s/AKfycbyuspasIHbJ-rohDfOM6AtFLd1HXbd3O3cbE74tmXF8MHHzSIdQABttLRwu49iNpyAV5A/exec";
         const LECTURE_DEPLOY_URL = "";
+        const LEC_CACHE_KEY = "lec_sessions_cache_v1";
 
         const ADMIN_EMAIL = "amilalasantha940703@gmail.com";
         const RANKS = ["සා/සෙ", "ලා/කෝ", "කෝප්‍රල්", "සැරයන්", "මා/සැ", "බනි 2", "බනි 1"];
@@ -427,6 +429,8 @@
 
         let db = null;
         let autoSyncTimer = null;
+        let isSyncingLectures = false;
+
         const state = {
             currentUser: null, pendingPinChangeUser: null,
             generatedAdminOtp: null, otpExpiresAt: 0,
@@ -438,8 +442,25 @@
             confirmCallback: null, lastVerifyData: { officeMatched: [], tempMatched: [], missingTempInLot: [], notFoundList: [] }
         };
 
-        let sheetFetchedSessions = [];
+        let sheetFetchedSessions = loadLectureCache();
         let cloudFetchedSessions = [];
+
+        function saveLectureCache(sessions) {
+            try {
+                if (Array.isArray(sessions) && sessions.length > 0) {
+                    localStorage.setItem(LEC_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), sessions }));
+                }
+            } catch (_) {}
+        }
+
+        function loadLectureCache() {
+            try {
+                const raw = localStorage.getItem(LEC_CACHE_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed?.sessions) ? parsed.sessions : [];
+            } catch (_) { return []; }
+        }
 
         const docKeyForReg = (regNo) => String(regNo || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '_');
         const normalizeSvcKey = (svc) => String(svc || '').trim().toUpperCase().replace(/\s+/g, '').replace(/-/g, '/');
@@ -453,32 +474,19 @@
             return /^[A-Z]{1,6}\/[A-Z0-9/]+$/.test(s);
         };
 
-        // FM Sinhala Font (FMAbhaya/FMBindumathi) -> Readable Unicode Converter
         function fmToUnicode(str) {
             if (!str) return '';
             let s = String(str).trim();
             const map = [
-                ['u;Dldj', 'මාතෘකාව'],
-                ['foaYKh', 'දේශණය'],
-                ['foaYl', 'දේශකයා'],
-                ['ia:dkh', 'ස්ථානය'],
-                ['Èkh', 'දිනය'],
-                ['fõ,dj', 'වේලාව'],
-                ['bxcsfiauq', 'ඉංජිසේමු'],
-                ['fldam%', 'කෝප්‍රල්'],
-                ['fmf¾rd', 'පෙරේරා'],
-                ['ìtïì', 'බීඑම්බී'],
-                ['rshoqre', 'රියදුරු'],
-                ['hqo yuqod', 'යුද හමුදා'],
-                ['jskh yd meje;au', 'විනය හා පැවැත්ම'],
-                ['jskh', 'විනය']
+                ['u;Dldj', 'මාතෘකාව'], ['foaYKh', 'දේශණය'], ['foaYl', 'දේශකයා'],
+                ['ia:dkh', 'ස්ථානය'], ['Èkh', 'දිනය'], ['fõ,dj', 'වේලාව'],
+                ['bxcsfiauq', 'ඉංජිසේමු'], ['fldam%', 'කෝප්‍රල්'], ['fmf¾rd', 'පෙරේරා'],
+                ['ìtïì', 'බීඑම්බී'], ['rshoqre', 'රියදුරු'], ['hqo yuqod', 'යුද හමුදා'],
+                ['jskh yd meje;au', 'විනය හා පැවැත්ම'], ['jskh', 'විනය']
             ];
             let hasFm = false;
             map.forEach(([k, v]) => {
-                if (s.includes(k)) {
-                    hasFm = true;
-                    s = s.split(k).join(v);
-                }
+                if (s.includes(k)) { hasFm = true; s = s.split(k).join(v); }
             });
             if (hasFm || s.includes('$')) {
                 s = s.replace(/\$/g, '/').replace(/^\(\s*/, '').replace(/\s+/g, ' ').trim();
@@ -486,10 +494,13 @@
             return s;
         }
 
+        function normalizeDateKey(d) {
+            return String(d || '').replace(/[^0-9]/g, '');
+        }
+
         async function sendOtpEmail(payload) {
             await fetch(OTP_DEPLOY_URL, {
-                method: 'POST',
-                mode: 'no-cors',
+                method: 'POST', mode: 'no-cors',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify(payload)
             });
@@ -501,20 +512,25 @@
             return url;
         }
 
+        // Returns true ONLY when Google Sheet POST actually succeeds (no-cors opaque response = sent)
         async function pushAllSessionsToGoogleSheet(sessionsList) {
             const deployUrl = getActiveLectureDeployUrl();
             if (!deployUrl || !state.lectureSheetUrl) return false;
-            await fetch(deployUrl, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({
-                    action: 'sync_all',
-                    sheetUrl: state.lectureSheetUrl,
-                    sessions: sessionsList
-                })
-            });
-            return true;
+            try {
+                const res = await fetch(deployUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'sync_all',
+                        sheetUrl: state.lectureSheetUrl,
+                        sessions: sessionsList
+                    })
+                });
+                return res.type === 'opaque' || res.ok;
+            } catch (_) {
+                return false;
+            }
         }
 
         function populateRankSelects() {
@@ -536,10 +552,10 @@
         function startLectureAutoSync() {
             if (autoSyncTimer) clearInterval(autoSyncTimer);
             autoSyncTimer = setInterval(() => {
-                if (state.currentUser && state.lectureSheetUrl) {
+                if (state.currentUser && state.lectureSheetUrl && !isSyncingLectures) {
                     fetchLectureSheet(false);
                 }
-            }, 15000);
+            }, 30000);
         }
 
         function subscribeCollections() {
@@ -565,9 +581,7 @@
                 snap.docs.forEach(d => {
                     const p = d.data();
                     const key = normalizeSvcKey(p.svcNo);
-                    if (key && isValidSvcNo(key)) {
-                        state.masterPersonnelMap.set(key, { id: d.id, ...p, svcNo: key });
-                    }
+                    if (key && isValidSvcNo(key)) state.masterPersonnelMap.set(key, { id: d.id, ...p, svcNo: key });
                 });
                 masterPersonnelCount.textContent = state.masterPersonnelMap.size;
             });
@@ -580,10 +594,8 @@
             onSnapshot(doc(db, 'app_settings', 'global'), (snap) => {
                 if (!snap.exists()) return;
                 const d = snap.data();
-
-                const savedLecDeploy = (d.lectureDeployUrl || '').trim();
-                state.lectureDeployUrl = savedLecDeploy;
-                adminLectureDeployUrlInput.value = savedLecDeploy;
+                state.lectureDeployUrl = (d.lectureDeployUrl || '').trim();
+                adminLectureDeployUrlInput.value = state.lectureDeployUrl;
 
                 const newOfficeUrl = (d.officeSheetUrl || '').trim();
                 if (newOfficeUrl !== state.officeSheetUrl) {
@@ -700,12 +712,12 @@
             vehiclesModuleContainer.classList.toggle('hidden', !isVeh);
             vehicleSubTabsBar.classList.toggle('hidden', !isVeh);
             lecturesModuleContainer.classList.toggle('hidden', isVeh);
-            if (!isVeh && state.lectureSheetUrl) fetchLectureSheet(false);
+            if (!isVeh) mergeAndRenderLectures(cloudFetchedSessions);
             lucide.createIcons();
         };
 
         // ==========================================
-        // LECTURES & MASTER DB (FM FONT + UNICODE + 2-WAY SYNC)
+        // LECTURES
         // ==========================================
         function parseGoogleSheetUrl(url) {
             const m = (url || '').match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
@@ -733,7 +745,6 @@
         }
 
         async function syncUniquePersonnelToMaster(rows) {
-            let changedCount = 0;
             for (const r of rows) {
                 const svcKey = normalizeSvcKey(r.svcNo);
                 if (!isValidSvcNo(svcKey)) continue;
@@ -749,24 +760,12 @@
                     bde: (r.bde || existing?.bde || '-').trim().toUpperCase(),
                     updatedAtMs: Date.now()
                 };
-
-                const hasChanged = !existing ||
-                    existing.rank !== record.rank ||
-                    existing.name !== record.name ||
-                    existing.unit !== record.unit ||
-                    existing.workingPlace !== record.workingPlace ||
-                    existing.sfhq !== record.sfhq ||
-                    existing.div !== record.div ||
-                    existing.bde !== record.bde;
-
-                if (hasChanged) {
+                if (!existing || existing.rank !== record.rank || existing.name !== record.name || existing.unit !== record.unit || existing.workingPlace !== record.workingPlace || existing.sfhq !== record.sfhq || existing.div !== record.div || existing.bde !== record.bde) {
                     state.masterPersonnelMap.set(svcKey, record);
-                    changedCount++;
                     await setDoc(doc(db, 'lecture_personnel_master', docKeyForReg(svcKey)), record, { merge: true }).catch(() => {});
                 }
             }
             masterPersonnelCount.textContent = state.masterPersonnelMap.size;
-            return changedCount;
         }
 
         function parseLectureSheetBlocks(rawRows) {
@@ -777,57 +776,36 @@
             rawRows.forEach((r, idx) => {
                 const cells = r.map(x => String(x || '').trim());
                 if (!cells.some(Boolean)) return;
-
-                // Column B එකෙන් පටන් ගන්නා විට Column A හිස් නම් offset = 1
                 const offset = (!cells[0] && cells[1]) ? 1 : 0;
                 const c = cells.slice(offset);
                 const firstCell = c[0] || '';
                 const line = c.join(' ').trim();
 
-                // Unicode (දේශණය / මාතෘකාව) හෝ FM Font (u;Dldj / foaYKh) හඳුනාගැනීම
-                const isTopicRow =
-                    /^(දේශණය|මාතෘකාව|topic)/i.test(firstCell) ||
-                    /(දේශණය|මාතෘකාව)\s*[-:]/i.test(line) ||
-                    /^u;Dldj|^foaYKh/i.test(firstCell);
-
+                const isTopicRow = /^(දේශණය|මාතෘකාව|topic)/i.test(firstCell) || /(දේශණය|මාතෘකාව)\s*[-:]/i.test(line) || /^u;Dldj|^foaYKh/i.test(firstCell);
                 if (isTopicRow) {
                     pushCur();
                     const rawTopic = line.replace(/^(දේශණය|මාතෘකාව|topic|u;Dldj|foaYKh)\s*[-:\(]*\s*/i, '').trim() || c[1] || 'දේශණය';
-                    cur = {
-                        id: `sheet_blk_${blocks.length + 1}_${idx}`,
-                        source: 'sheet',
-                        topic: fmToUnicode(rawTopic),
-                        lecturer: '-',
-                        venue: '-',
-                        date: '-',
-                        time: '-',
-                        rows: []
-                    };
+                    cur = { id: `sheet_blk_${blocks.length + 1}_${idx}`, source: 'sheet', topic: fmToUnicode(rawTopic), lecturer: '-', venue: '-', date: '-', time: '-', rows: [] };
                     return;
                 }
-
                 if (!cur) return;
 
                 if (/^(දේශකයා|foaYl)/i.test(firstCell) || /(දේශකයා|foaYl)/i.test(line)) {
-                    const val = line.replace(/^.*?(දේශකයා|foaYl)\s*[-:\(]*\s*/i, '').trim() || c[1] || '-';
-                    cur.lecturer = fmToUnicode(val);
+                    cur.lecturer = fmToUnicode(line.replace(/^.*?(දේශකයා|foaYl)\s*[-:\(]*\s*/i, '').trim() || c[1] || '-');
                 } else if (/^(ස්ථානය|ia:dkh)/i.test(firstCell) || /(ස්ථානය|ia:dkh)/i.test(line)) {
-                    const val = line.replace(/^.*?(ස්ථානය|ia:dkh)\s*[-:\(]*\s*/i, '').trim() || c[1] || '-';
-                    cur.venue = fmToUnicode(val);
+                    cur.venue = fmToUnicode(line.replace(/^.*?(ස්ථානය|ia:dkh)\s*[-:\(]*\s*/i, '').trim() || c[1] || '-');
                 } else if (/^(දිනය|Èkh)/i.test(firstCell) || /(දිනය|Èkh)/i.test(line)) {
                     if (/(වේලාව|fõ,dj)/i.test(line)) {
                         const parts = line.split(/(?=වේලාව|fõ,dj)/i);
                         cur.date = fmToUnicode(parts[0].replace(/^.*?(දිනය|Èkh)\s*[-:\(]*\s*/i, '').trim());
                         if (parts[1]) cur.time = fmToUnicode(parts[1].replace(/^.*?(වේලාව|fõ,dj)\s*[-:\(]*\s*/i, '').trim());
                     } else {
-                        const val = line.replace(/^.*?(දිනය|Èkh)\s*[-:\(]*\s*/i, '').trim() || c[1] || '-';
-                        cur.date = fmToUnicode(val);
+                        cur.date = fmToUnicode(line.replace(/^.*?(දිනය|Èkh)\s*[-:\(]*\s*/i, '').trim() || c[1] || '-');
                     }
                 } else if (/^(වේලාව|fõ,dj)/i.test(firstCell) || /(වේලාව|fõ,dj)/i.test(line)) {
-                    const val = line.replace(/^.*?(වේලාව|fõ,dj)\s*[-:\(]*\s*/i, '').trim() || c[1] || '-';
-                    cur.time = fmToUnicode(val);
+                    cur.time = fmToUnicode(line.replace(/^.*?(වේලාව|fõ,dj)\s*[-:\(]*\s*/i, '').trim() || c[1] || '-');
                 } else if (/^s\/n$/i.test(firstCell) || /svc\s*no/i.test(c[1] || '')) {
-                    // Header row
+                    // skip header
                 } else {
                     const candidateSvc = isValidSvcNo(c[1]) ? c[1] : (isValidSvcNo(c[0]) ? c[0] : '');
                     if (candidateSvc) {
@@ -846,7 +824,6 @@
                     }
                 }
             });
-
             pushCur();
             return blocks.reverse();
         }
@@ -857,71 +834,106 @@
                 if (showMsg) showToast('Admin panel එකේ දේශණ Google Sheet Link එක දාන්න.');
                 return;
             }
-
+            if (isSyncingLectures) return;
+            isSyncingLectures = true;
             lectureRefreshIcon?.classList.add('spin-slow');
             lectureSyncStatusText.textContent = 'Syncing from Google Sheet...';
 
             try {
                 let parsedSessions = null;
+                let rawRowsForFallback = [];
 
-                // 1. Try Apps Script read_all if a dedicated Lecture Deployment URL is set
                 const deployUrl = getActiveLectureDeployUrl();
                 if (deployUrl) {
                     try {
                         const apiRes = await fetch(`${deployUrl}?action=read_all&sheetUrl=${encodeURIComponent(state.lectureSheetUrl)}&_t=${Date.now()}`);
                         if (apiRes.ok) {
                             const json = await apiRes.json();
-                            if (json && json.ok && Array.isArray(json.sessions)) {
-                                parsedSessions = json.sessions;
-                            }
+                            if (json?.ok && Array.isArray(json.sessions) && json.sessions.length > 0) parsedSessions = json.sessions;
                         }
                     } catch (_) {}
                 }
 
-                // 2. Direct CSV Export from Google Sheet (works immediately for Anyone with the link)
                 if (!parsedSessions) {
                     const parsed = parseGoogleSheetUrl(state.lectureSheetUrl);
                     if (!parsed) throw new Error('වැරදි Google Sheet Link එකකි.');
                     const csvRes = await fetch(`https://docs.google.com/spreadsheets/d/${parsed.sheetId}/export?format=csv${parsed.gid ? `&gid=${parsed.gid}` : ''}&_t=${Date.now()}`);
-                    if (!csvRes.ok) throw new Error('Sheet එකට පිවිසිය නොහැක (Share: Anyone with the link දාන්න).');
+                    if (!csvRes.ok) throw new Error('Sheet එකට පිවිසිය නොහැක.');
                     const text = await csvRes.text();
                     if (text.trim().startsWith('<!DOCTYPE html')) throw new Error('Sheet එක Public නැත.');
-                    parsedSessions = parseLectureSheetBlocks(parseCsvLines(text));
+                    rawRowsForFallback = parseCsvLines(text);
+                    parsedSessions = parseLectureSheetBlocks(rawRowsForFallback);
                 }
 
-                if (!parsedSessions || parsedSessions.length === 0) {
-                    sheetFetchedSessions = [];
-                    mergeAndRenderLectures(cloudFetchedSessions);
-                    lectureSyncStatusText.textContent = 'Sheet එකේ දේශණ දත්ත හමු නොවීය.';
-                    if (showMsg) showToast('Sheet එකේ දේශණ දත්ත නොමැත!');
+                if ((!parsedSessions || !parsedSessions.length) && rawRowsForFallback.length > 0) {
+                    const fallbackRows = [];
+                    rawRowsForFallback.forEach((r) => {
+                        const cells = r.map(x => String(x || '').trim());
+                        const svc = isValidSvcNo(cells[1]) ? cells[1] : (isValidSvcNo(cells[2]) ? cells[2] : '');
+                        if (svc) {
+                            const shift = isValidSvcNo(cells[2]) ? 1 : 0;
+                            fallbackRows.push({
+                                sn: String(fallbackRows.length + 1), svcNo: normalizeSvcKey(svc),
+                                rank: (cells[2 + shift] || '').toUpperCase(), name: (cells[3 + shift] || '').toUpperCase(),
+                                unit: (cells[4 + shift] || '').toUpperCase(), workingPlace: (cells[5 + shift] || '').toUpperCase(),
+                                sfhq: (cells[6 + shift] || '').toUpperCase(), div: (cells[7 + shift] || '').toUpperCase(),
+                                bde: (cells[8 + shift] || '-').toUpperCase()
+                            });
+                        }
+                    });
+                    if (fallbackRows.length) {
+                        parsedSessions = [{ id: 'sheet_fallback_1', source: 'sheet', topic: '2026 Lecturers', lecturer: '-', venue: '-', date: '-', time: '-', rows: fallbackRows }];
+                    }
+                }
+
+                if (!parsedSessions || !parsedSessions.length) {
+                    const cached = loadLectureCache();
+                    if (cached.length) {
+                        sheetFetchedSessions = cached;
+                        mergeAndRenderLectures(cloudFetchedSessions);
+                        lectureSyncStatusText.innerHTML = `<span class="text-amber-400 font-bold">Cached</span> (${cached.length} දේශණ)`;
+                    } else {
+                        lectureSyncStatusText.textContent = 'Sheet එකේ දේශණ දත්ත හමු නොවීය.';
+                        if (showMsg) showToast('Sheet එකේ දේශණ දත්ත නොමැත!');
+                    }
                     return;
                 }
 
                 sheetFetchedSessions = parsedSessions;
-                const allRows = parsedSessions.flatMap(s => s.rows || []);
-                await syncUniquePersonnelToMaster(allRows);
+                saveLectureCache(parsedSessions);
+                await syncUniquePersonnelToMaster(parsedSessions.flatMap(s => s.rows || []));
                 mergeAndRenderLectures(cloudFetchedSessions);
 
                 const timeStr = new Date().toLocaleTimeString('si-LK', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
                 lectureSyncStatusText.innerHTML = `<span class="text-emerald-400 font-bold">✓ Synced</span> (${parsedSessions.length} දේශණ • ${timeStr})`;
-                if (showMsg) showToast(`Synced! (දේශණ ${parsedSessions.length}ක් load විය)`);
+                if (showMsg) showToast(`Synced! (${parsedSessions.length} දේශණ)`);
             } catch (err) {
+                const cached = loadLectureCache();
+                if (cached.length && !sheetFetchedSessions.length) {
+                    sheetFetchedSessions = cached;
+                    mergeAndRenderLectures(cloudFetchedSessions);
+                }
                 lectureSyncStatusText.innerHTML = `<span class="text-red-400 font-bold">✕ Sync Failed:</span> ${escapeHtml(err.message || 'Error')}`;
-                if (showMsg) showToast('Sync Failed: ' + (err.message || 'Error'));
+                if (showMsg) showToast('Sync Failed');
             } finally {
                 lectureRefreshIcon?.classList.remove('spin-slow');
+                isSyncingLectures = false;
             }
         };
 
         function mergeAndRenderLectures(cloudList) {
-            cloudFetchedSessions = cloudList || [];
+            if (Array.isArray(cloudList)) cloudFetchedSessions = cloudList;
+            if (!sheetFetchedSessions.length) {
+                const cached = loadLectureCache();
+                if (cached.length) sheetFetchedSessions = cached;
+            }
             const map = new Map();
             sheetFetchedSessions.forEach(s => {
-                const sig = `${(s.topic || '').trim().toLowerCase()}|${(s.date || '').trim()}|${(s.time || '').trim()}`;
+                const sig = `${(s.topic || '').trim().toLowerCase()}|${normalizeDateKey(s.date)}|${(s.time || '').trim()}`;
                 map.set(sig || s.id, s);
             });
             cloudFetchedSessions.forEach(s => {
-                const sig = `${(s.topic || '').trim().toLowerCase()}|${(s.date || '').trim()}|${(s.time || '').trim()}`;
+                const sig = `${(s.topic || '').trim().toLowerCase()}|${normalizeDateKey(s.date)}|${(s.time || '').trim()}`;
                 map.set(sig || s.id, s);
             });
             state.lectureSessions = [...map.values()];
@@ -930,11 +942,14 @@
 
         window.renderLectureSessions = () => {
             const q = (lectureSearchInput?.value || '').trim().toLowerCase();
-            const list = state.lectureSessions.filter(s =>
-                !q ||
-                [s.topic, s.lecturer, s.venue, s.date, s.time].some(x => String(x || '').toLowerCase().includes(q)) ||
-                (s.rows || []).some(r => [r.svcNo, r.name, r.unit, r.rank].some(x => String(x || '').toLowerCase().includes(q)))
-            );
+            const df = normalizeDateKey(lectureDateFilter?.value || '');
+            const list = state.lectureSessions.filter(s => {
+                const matchDate = !df || normalizeDateKey(s.date).includes(df);
+                const matchQuery = !q ||
+                    [s.topic, s.lecturer, s.venue, s.date, s.time].some(x => String(x || '').toLowerCase().includes(q)) ||
+                    (s.rows || []).some(r => [r.svcNo, r.name, r.unit, r.rank, r.workingPlace, r.sfhq, r.div, r.bde].some(x => String(x || '').toLowerCase().includes(q)));
+                return matchDate && matchQuery;
+            });
 
             lectureEmptyState.classList.toggle('hidden', list.length > 0);
             lectureSessionsContainer.innerHTML = list.map(s => `
@@ -956,15 +971,8 @@
                         <table class="w-full text-left border-collapse">
                             <thead class="bg-slate-950 text-slate-400 font-bold">
                                 <tr>
-                                    <th class="p-1.5">S/N</th>
-                                    <th class="p-1.5">Svc No</th>
-                                    <th class="p-1.5">Rank</th>
-                                    <th class="p-1.5">Name</th>
-                                    <th class="p-1.5">Unit</th>
-                                    <th class="p-1.5">Working Place</th>
-                                    <th class="p-1.5">SFHQ</th>
-                                    <th class="p-1.5">DIV</th>
-                                    <th class="p-1.5">BDE</th>
+                                    <th class="p-1.5">S/N</th><th class="p-1.5">Svc No</th><th class="p-1.5">Rank</th><th class="p-1.5">Name</th>
+                                    <th class="p-1.5">Unit</th><th class="p-1.5">Working Place</th><th class="p-1.5">SFHQ</th><th class="p-1.5">DIV</th><th class="p-1.5">BDE</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-800/80">
@@ -990,52 +998,28 @@
 
         window.handleSvcNoAutoFill = (rawVal) => {
             const clean = normalizeSvcKey(rawVal);
-            if (!clean) {
-                svcSuggestDropdown.classList.add('hidden');
-                svcAutoMatchBadge.classList.add('hidden');
-                return;
-            }
-
+            if (!clean) { svcSuggestDropdown.classList.add('hidden'); svcAutoMatchBadge.classList.add('hidden'); return; }
             const exact = state.masterPersonnelMap.get(clean);
             if (exact) {
-                attRank.value = exact.rank || '';
-                attName.value = exact.name || '';
-                attUnit.value = exact.unit || '';
-                attWorkingPlace.value = exact.workingPlace || '';
-                attSfhq.value = exact.sfhq || '';
-                attDiv.value = exact.div || '';
-                attBde.value = exact.bde || '-';
+                attRank.value = exact.rank || ''; attName.value = exact.name || ''; attUnit.value = exact.unit || '';
+                attWorkingPlace.value = exact.workingPlace || ''; attSfhq.value = exact.sfhq || '';
+                attDiv.value = exact.div || ''; attBde.value = exact.bde || '-';
                 svcAutoMatchBadge.classList.remove('hidden');
-            } else {
-                svcAutoMatchBadge.classList.add('hidden');
-            }
-
+            } else { svcAutoMatchBadge.classList.add('hidden'); }
             const matches = [...state.masterPersonnelMap.values()].filter(m => m.svcNo.includes(clean));
             if (matches.length) {
-                svcSuggestDropdown.innerHTML = matches.slice(0, 8).map(m => `
-                    <button type="button" onclick="selectSuggestedSvc('${escapeHtml(m.svcNo)}')" class="w-full px-2.5 py-2 text-left hover:bg-slate-800 block">
-                        <b class="text-emerald-300 font-mono">${escapeHtml(m.svcNo)}</b> • ${escapeHtml(m.rank)} ${escapeHtml(m.name)} (${escapeHtml(m.unit)})
-                    </button>
-                `).join('');
+                svcSuggestDropdown.innerHTML = matches.slice(0, 8).map(m => `<button type="button" onclick="selectSuggestedSvc('${escapeHtml(m.svcNo)}')" class="w-full px-2.5 py-2 text-left hover:bg-slate-800 block"><b class="text-emerald-300 font-mono">${escapeHtml(m.svcNo)}</b> • ${escapeHtml(m.rank)} ${escapeHtml(m.name)} (${escapeHtml(m.unit)})</button>`).join('');
                 svcSuggestDropdown.classList.remove('hidden');
-            } else {
-                svcSuggestDropdown.classList.add('hidden');
-            }
+            } else { svcSuggestDropdown.classList.add('hidden'); }
         };
 
         window.selectSuggestedSvc = (svcNo) => {
             const m = state.masterPersonnelMap.get(normalizeSvcKey(svcNo));
             if (!m) return;
-            attSvcNo.value = m.svcNo;
-            attRank.value = m.rank || '';
-            attName.value = m.name || '';
-            attUnit.value = m.unit || '';
-            attWorkingPlace.value = m.workingPlace || '';
-            attSfhq.value = m.sfhq || '';
-            attDiv.value = m.div || '';
-            attBde.value = m.bde || '-';
-            svcSuggestDropdown.classList.add('hidden');
-            svcAutoMatchBadge.classList.remove('hidden');
+            attSvcNo.value = m.svcNo; attRank.value = m.rank || ''; attName.value = m.name || '';
+            attUnit.value = m.unit || ''; attWorkingPlace.value = m.workingPlace || '';
+            attSfhq.value = m.sfhq || ''; attDiv.value = m.div || ''; attBde.value = m.bde || '-';
+            svcSuggestDropdown.classList.add('hidden'); svcAutoMatchBadge.classList.remove('hidden');
         };
 
         window.openLectureEditorModal = (sessionId = '') => {
@@ -1044,11 +1028,8 @@
             if (sessionId) {
                 const s = state.lectureSessions.find(x => x.id === sessionId);
                 if (s) {
-                    lecTopicInput.value = s.topic || '';
-                    lecLecturerInput.value = s.lecturer || '';
-                    lecVenueInput.value = s.venue || '';
-                    lecDateInput.value = s.date || '';
-                    lecTimeInput.value = s.time || '';
+                    lecTopicInput.value = s.topic || ''; lecLecturerInput.value = s.lecturer || '';
+                    lecVenueInput.value = s.venue || ''; lecDateInput.value = s.date || ''; lecTimeInput.value = s.time || '';
                     state.draftAttendees = JSON.parse(JSON.stringify(s.rows || []));
                 }
             } else {
@@ -1065,26 +1046,15 @@
             const svcNo = normalizeSvcKey(attSvcNo.value);
             if (!isValidSvcNo(svcNo)) return showToast('නිවැරදි Svc No දාන්න (උදා: S/123456).');
             if (!attName.value.trim()) return showToast('Name required.');
-
             const entry = {
-                svcNo,
-                rank: attRank.value.trim().toUpperCase(),
-                name: attName.value.trim().toUpperCase(),
-                unit: attUnit.value.trim().toUpperCase(),
-                workingPlace: attWorkingPlace.value.trim().toUpperCase(),
-                sfhq: attSfhq.value.trim().toUpperCase(),
-                div: attDiv.value.trim().toUpperCase(),
+                svcNo, rank: attRank.value.trim().toUpperCase(), name: attName.value.trim().toUpperCase(),
+                unit: attUnit.value.trim().toUpperCase(), workingPlace: attWorkingPlace.value.trim().toUpperCase(),
+                sfhq: attSfhq.value.trim().toUpperCase(), div: attDiv.value.trim().toUpperCase(),
                 bde: attBde.value.trim().toUpperCase() || '-'
             };
-
-            const existingIdx = state.draftAttendees.findIndex(r => normalizeSvcKey(r.svcNo) === svcNo);
-            if (existingIdx >= 0) {
-                state.draftAttendees[existingIdx] = entry;
-                showToast('පවතින Svc No විස්තර යාවත්කාලීන විය.');
-            } else {
-                state.draftAttendees.push(entry);
-            }
-
+            const idx = state.draftAttendees.findIndex(r => normalizeSvcKey(r.svcNo) === svcNo);
+            if (idx >= 0) state.draftAttendees[idx] = entry;
+            else state.draftAttendees.push(entry);
             attSvcNo.value = ''; attRank.value = ''; attName.value = ''; attUnit.value = '';
             attWorkingPlace.value = ''; attSfhq.value = ''; attDiv.value = ''; attBde.value = '';
             svcAutoMatchBadge.classList.add('hidden');
@@ -1094,15 +1064,10 @@
         function renderLectureDraftTable() {
             lectureDraftTableBody.innerHTML = state.draftAttendees.map((r, i) => `
                 <tr>
-                    <td class="p-1.5">${i + 1}</td>
-                    <td class="p-1.5 font-mono text-emerald-300">${escapeHtml(r.svcNo)}</td>
-                    <td class="p-1.5">${escapeHtml(r.rank)}</td>
-                    <td class="p-1.5">${escapeHtml(r.name)}</td>
-                    <td class="p-1.5">${escapeHtml(r.unit)}</td>
-                    <td class="p-1.5">${escapeHtml(r.workingPlace)}</td>
-                    <td class="p-1.5">${escapeHtml(r.sfhq)}</td>
-                    <td class="p-1.5">${escapeHtml(r.div)}</td>
-                    <td class="p-1.5">${escapeHtml(r.bde)}</td>
+                    <td class="p-1.5">${i + 1}</td><td class="p-1.5 font-mono text-emerald-300">${escapeHtml(r.svcNo)}</td>
+                    <td class="p-1.5">${escapeHtml(r.rank)}</td><td class="p-1.5">${escapeHtml(r.name)}</td>
+                    <td class="p-1.5">${escapeHtml(r.unit)}</td><td class="p-1.5">${escapeHtml(r.workingPlace)}</td>
+                    <td class="p-1.5">${escapeHtml(r.sfhq)}</td><td class="p-1.5">${escapeHtml(r.div)}</td><td class="p-1.5">${escapeHtml(r.bde)}</td>
                     <td class="p-1.5"><button type="button" onclick="state.draftAttendees.splice(${i},1);renderLectureDraftTable()" class="text-red-400 font-bold">✕</button></td>
                 </tr>
             `).join('');
@@ -1119,10 +1084,13 @@
                 date: lecDateInput.value.trim(),
                 time: lecTimeInput.value.trim(),
                 rows: state.draftAttendees,
+                updatedBy: state.currentUser?.regNo || 'OPERATOR',
                 updatedAtMs: Date.now()
             };
-
             if (!sessionPayload.topic) return showToast('දේශණය (Topic) ඇතුළත් කරන්න.');
+
+            sentGoogleSheetBtn.disabled = true;
+            sentGoogleSheetBtn.textContent = 'Sending...';
 
             await syncUniquePersonnelToMaster(state.draftAttendees);
             await setDoc(doc(db, 'lecture_sessions', sessionId), sessionPayload, { merge: true });
@@ -1132,15 +1100,18 @@
             else state.lectureSessions.unshift(sessionPayload);
 
             sheetFetchedSessions = [...state.lectureSessions];
+            saveLectureCache(sheetFetchedSessions);
             renderLectureSessions();
 
-            const pushed = await pushAllSessionsToGoogleSheet(state.lectureSessions);
+            const sheetSentOk = await pushAllSessionsToGoogleSheet(state.lectureSessions);
+            sentGoogleSheetBtn.disabled = false;
+            sentGoogleSheetBtn.textContent = 'Sent Google Sheet';
             closeLectureEditorModal();
 
-            if (pushed) {
-                showToast('Saved Cloud & සම්පූර්ණ ලිස්ට් එකම Google Sheet එකේ Save විය!');
+            if (sheetSentOk) {
+                showToast('done');
             } else {
-                showToast('Cloud Save විය. Google Sheet update වීමට Lecture Deployment URL එක Admin panel එකේ දාන්න.');
+                showToast('Cloud update විය (Sheet URL check කරන්න).');
             }
         };
 
@@ -1152,12 +1123,14 @@
                 }
                 state.lectureSessions = state.lectureSessions.filter(s => s.id !== id);
                 sheetFetchedSessions = sheetFetchedSessions.filter(s => s.id !== id);
+                saveLectureCache(sheetFetchedSessions);
                 renderLectureSessions();
-                await pushAllSessionsToGoogleSheet(state.lectureSessions);
-                showToast('දේශණය ඉවත් කර Google Sheet යාවත්කාලීන කරන ලදී.');
+                const sheetSentOk = await pushAllSessionsToGoogleSheet(state.lectureSessions);
+                showToast(sheetSentOk ? 'done' : 'Removed from app.');
             });
         };
 
+        // Excel Download: Column A empty, starts at Column B (B:J), 1 blank row between blocks, auto-fit cells
         window.downloadLecturesExcel = () => {
             if (!state.lectureSessions.length) return showToast('Download කිරීමට දේශණ දත්ත නොමැත.');
             if (typeof XLSX === 'undefined') return showToast('Excel library loading...');
@@ -1166,57 +1139,39 @@
             const ordered = state.lectureSessions.slice().reverse();
 
             ordered.forEach((s, idx) => {
-                if (idx > 0) {
-                    aoa.push([]);
-                    aoa.push([]);
-                }
-                aoa.push([`දේශණය -: ${s.topic || ''}`]);
-                aoa.push([`දේශකයා -: ${s.lecturer || '-'}`]);
-                aoa.push([`ස්ථානය -: ${s.venue || '-'}`]);
-                aoa.push([`දිනය -: ${s.date || '-'}`]);
-                aoa.push([`වේලාව -: ${s.time || '-'}`]);
-                aoa.push(['S/N', 'Svc No', 'Rank', 'Name', 'Unit', 'Working Place', 'SFHQ', 'DIV', 'BDE']);
-
+                if (idx > 0) aoa.push([]); // 1 blank row between blocks (no extra spaces)
+                aoa.push(['', `දේශණය -: ${s.topic || ''}`]);
+                aoa.push(['', `දේශකයා -: ${s.lecturer || '-'}`]);
+                aoa.push(['', `ස්ථානය -: ${s.venue || '-'}`]);
+                aoa.push(['', `දිනය -: ${s.date || '-'}`]);
+                aoa.push(['', `වේලාව -: ${s.time || '-'}`]);
+                aoa.push(['', 'S/N', 'Svc No', 'Rank', 'Name', 'Unit', 'Working Place', 'SFHQ', 'DIV', 'BDE']);
                 (s.rows || []).forEach((r, i) => {
-                    aoa.push([
-                        i + 1,
-                        r.svcNo || '',
-                        r.rank || '',
-                        r.name || '',
-                        r.unit || '',
-                        r.workingPlace || '',
-                        r.sfhq || '',
-                        r.div || '',
-                        r.bde || '-'
-                    ]);
+                    aoa.push(['', i + 1, r.svcNo || '', r.rank || '', r.name || '', r.unit || '', r.workingPlace || '', r.sfhq || '', r.div || '', r.bde || '-']);
                 });
             });
 
             const ws = XLSX.utils.aoa_to_sheet(aoa);
-            const colCount = 9;
-            const colWidths = Array(colCount).fill(8);
+            const colWidths = [4, 8, 16, 12, 28, 16, 20, 18, 14, 12];
             aoa.forEach(row => {
                 row.forEach((cell, cIdx) => {
-                    if (cIdx < colCount && cell != null) {
+                    if (cIdx > 0 && cell != null) {
                         const len = String(cell).length;
-                        const effectiveLen = (row.length === 1 && cIdx === 0) ? Math.min(len, 24) : len;
-                        if (effectiveLen + 4 > colWidths[cIdx]) {
-                            colWidths[cIdx] = effectiveLen + 4;
-                        }
+                        const cap = (row.length === 2 && cIdx === 1) ? Math.min(len, 22) : len;
+                        if (cap + 4 > (colWidths[cIdx] || 8)) colWidths[cIdx] = cap + 4;
                     }
                 });
             });
             ws['!cols'] = colWidths.map(wch => ({ wch }));
             ws['!rows'] = aoa.map(row => {
-                const maxLen = row.reduce((m, c) => Math.max(m, String(c || '').length), 0);
-                return { hpt: maxLen > 45 ? 32 : 22 };
+                const maxLen = row.reduce((m, c, i) => i > 0 ? Math.max(m, String(c || '').length) : m, 0);
+                return { hpt: maxLen > 45 ? 30 : 20 };
             });
 
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Lectures');
-            const dateTag = new Date().toISOString().split('T')[0];
-            XLSX.writeFile(wb, `Lectures_List_${dateTag}.xlsx`);
-            showToast('Excel file (Auto-Adjusted Cells) download විය!');
+            XLSX.utils.book_append_sheet(wb, ws, 'LECTURES');
+            XLSX.writeFile(wb, `Lectures_${new Date().toISOString().split('T')[0]}.xlsx`);
+            showToast('done');
         };
 
         // ==========================================
@@ -1241,7 +1196,7 @@
             const now = new Date();
             if (editingTempDocId.value) await updateDoc(doc(db, 'temp_vehicles', editingTempDocId.value), payload);
             else await addDoc(collection(db, 'temp_vehicles'), { ...payload, entryDateISO: now.toISOString().split('T')[0], createdAtMs: now.getTime() });
-            closeAddTempModal(); showToast('Saved.');
+            closeAddTempModal(); showToast('done');
         };
         window.deleteTempVehicle = (id, no) => openConfirmModal('Remove', no, async (ok) => { if (ok) await deleteDoc(doc(db, 'temp_vehicles', id)); });
         window.renderTempVehicles = () => {
@@ -1256,7 +1211,7 @@
             if (!res.ok) return;
             const rows = parseCsvLines(await res.text()).slice(1);
             state.officeVehicles = rows.filter(r => r[0] && r[1]).map(r => ({ vehicleNo: r[0].toUpperCase(), vehicleType: r[1], regNo: r[2] || '-', rank: r[3] || '-', name: r[4] || '-', unit: r[5] || '-' }));
-            renderOfficeVehicles(); updateSummaryCounters(); if (showMsg) showToast('Updated.');
+            renderOfficeVehicles(); updateSummaryCounters(); if (showMsg) showToast('done');
         };
         window.renderOfficeVehicles = () => {
             const q = officeSearchInput.value.trim().toLowerCase();
@@ -1278,7 +1233,7 @@
         window.downloadAllTemporaryVehicles = () => { printReportRoot.innerHTML = `<div class="pdf-banner"><b>Temporary Vehicles</b></div>`; setTimeout(() => window.print(), 200); };
 
         // ==========================================
-        // ADMIN & OPERATOR GMAIL CODE SENDER
+        // ADMIN
         // ==========================================
         window.openAdminModal = () => {
             renderAdminUsersList();
@@ -1294,7 +1249,6 @@
             adminSubTabUsers.className = tab === 'users' ? 'py-1.5 rounded-lg font-bold bg-amber-500 text-slate-950' : 'py-1.5 rounded-lg font-bold text-slate-400';
             adminSubTabSheet.className = tab === 'sheet' ? 'py-1.5 rounded-lg font-bold bg-amber-500 text-slate-950' : 'py-1.5 rounded-lg font-bold text-slate-400';
         };
-
         window.saveAuthorizedUser = async (e) => {
             e.preventDefault();
             const email = usrEmail.value.trim().toLowerCase();
@@ -1311,32 +1265,25 @@
             await setDoc(doc(db, 'authorized_users', docKeyForReg(regNo)), payload, { merge: true });
             await sendOtpEmail({ type: 'operator_code', email, code, regNo, expiresInMinutes: 10 });
             adminUserForm.reset();
-            showToast(`Operator saved & code sent to ${email}`);
+            showToast('done');
         };
-
-        window.toggleUserLectureAccess = async (docId, currentVal) => { await updateDoc(doc(db, 'authorized_users', docId), { lectureAccess: !currentVal }); showToast('Updated.'); };
+        window.toggleUserLectureAccess = async (docId, currentVal) => { await updateDoc(doc(db, 'authorized_users', docId), { lectureAccess: !currentVal }); showToast('done'); };
         window.deleteAdminOperator = (docId, regNo) => openConfirmModal('Remove', regNo, async (ok) => { if (ok) await deleteDoc(doc(db, 'authorized_users', docId)); });
-
         function renderAdminUsersList() {
             adminUsersList.innerHTML = state.usersList.map(u => {
                 const docId = u.id || docKeyForReg(u.regNo);
                 return `<div class="bg-slate-950 border border-slate-800 p-2 rounded-xl flex justify-between items-center gap-2"><div class="min-w-0"><b>${escapeHtml(u.regNo)}</b> • ${escapeHtml(u.email || '')}</div><div class="flex gap-1 shrink-0"><button onclick="toggleUserLectureAccess('${escapeHtml(docId)}', ${Boolean(u.lectureAccess)})" class="px-2 py-1 bg-purple-900/60 text-purple-200 rounded-lg font-bold">${u.lectureAccess ? 'Revoke' : 'Grant'}</button><button onclick="deleteAdminOperator('${escapeHtml(docId)}','${escapeHtml(u.regNo)}')" class="px-2 py-1 bg-red-950 text-red-300 rounded-lg font-bold">Del</button></div></div>`;
             }).join('');
         }
-
         window.saveGlobalSheetUrl = async () => {
             if (state.currentUser?.role !== 'ADMIN') return showToast('Admin only!');
             const lecDeploy = (adminLectureDeployUrlInput.value || '').trim();
-            if (lecDeploy === OTP_DEPLOY_URL) {
-                showToast('3. තැනට OTP URL එක නොව Lecture Apps Script URL එක දාන්න.');
-            }
             await setDoc(doc(db, 'app_settings', 'global'), {
                 officeSheetUrl: adminSheetUrlInput.value.trim(),
                 lectureSheetUrl: adminLectureSheetUrlInput.value.trim(),
                 lectureDeployUrl: lecDeploy === OTP_DEPLOY_URL ? '' : lecDeploy
             }, { merge: true });
             state.lectureDeployUrl = lecDeploy === OTP_DEPLOY_URL ? '' : lecDeploy;
-            showToast('Links Saved! Syncing now...');
             fetchLectureSheet(true);
             fetchOfficeSheet(false);
         };
@@ -1352,7 +1299,7 @@
         function renderChatMessages() { chatMessagesContainer.innerHTML = state.chatMessages.map(m => `<div class="bg-slate-950 border border-slate-800 p-2 rounded-xl"><b class="text-amber-400">${escapeHtml(m.senderRegNo)}:</b> ${escapeHtml(m.body)}</div>`).join(''); }
         function openConfirmModal(t, m, cb) { confirmTitle.textContent = t; confirmMessage.textContent = m; state.confirmCallback = cb; confirmModal.classList.remove('hidden'); }
         window.closeConfirmModal = (ok) => { confirmModal.classList.add('hidden'); if (state.confirmCallback) state.confirmCallback(ok); };
-        function showToast(m) { toastText.textContent = m; toastBox.classList.remove('hidden'); clearTimeout(window._tt); window._tt = setTimeout(() => toastBox.classList.add('hidden'), 3200); }
+        function showToast(m) { toastText.textContent = m; toastBox.classList.remove('hidden'); clearTimeout(window._tt); window._tt = setTimeout(() => toastBox.classList.add('hidden'), 3000); }
         function escapeHtml(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;'); }
 
         window.addEventListener('DOMContentLoaded', () => { lucide.createIcons(); initFirebase(); });
