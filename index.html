@@ -13,6 +13,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- SheetJS for Auto-Adjusted Excel (.xlsx) Download -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
 
     <script>
         tailwind.config = {
@@ -158,6 +160,7 @@
         </header>
 
         <main class="max-w-4xl mx-auto px-2.5 pt-3 space-y-3">
+            <!-- VEHICLES MODULE -->
             <div id="vehiclesModuleContainer" class="space-y-3">
                 <section id="tempVehiclesView" class="space-y-3">
                     <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-2xl space-y-2.5">
@@ -215,6 +218,7 @@
                 </section>
             </div>
 
+            <!-- LECTURES MODULE -->
             <div id="lecturesModuleContainer" class="hidden space-y-3">
                 <div class="bg-slate-900 border border-purple-700/50 p-3 rounded-2xl space-y-2.5">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -223,14 +227,18 @@
                                 <i data-lucide="graduation-cap" class="w-4 h-4"></i>
                                 <span>දේශණ නාමලේඛණය (Lectures)</span>
                             </h2>
-                            <p id="lectureSyncStatusText" class="text-slate-400">Auto-Syncing Master Personnel...</p>
+                            <p id="lectureSyncStatusText" class="text-slate-400">Waiting for Google Sheet sync...</p>
                         </div>
                         <div class="flex items-center gap-1.5 flex-wrap">
-                            <button onclick="fetchLectureSheet(true)" class="px-2.5 py-2 bg-blue-600 text-white rounded-xl font-bold flex items-center gap-1">
+                            <button onclick="fetchLectureSheet(true)" class="px-2.5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold flex items-center gap-1">
                                 <i id="lectureRefreshIcon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
                                 <span>Sync Sheet</span>
                             </button>
-                            <button onclick="openLectureEditorModal()" class="px-3 py-2 bg-purple-600 text-white rounded-xl font-extrabold flex items-center gap-1">
+                            <button onclick="downloadLecturesExcel()" class="px-2.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold flex items-center gap-1">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                <span>Download Excel</span>
+                            </button>
+                            <button onclick="openLectureEditorModal()" class="px-3 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-xl font-extrabold flex items-center gap-1">
                                 <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                                 <span>+ අලුත් දේශණයක්</span>
                             </button>
@@ -247,13 +255,13 @@
 
                 <div id="lectureSessionsContainer" class="space-y-3"></div>
                 <div id="lectureEmptyState" class="hidden text-center py-8 bg-slate-900 border border-slate-800 rounded-2xl text-slate-400 font-bold">
-                    දේශණ දත්ත නොමැත.
+                    දේශණ දත්ත නොමැත. (Admin panel එකේ දේශණ Google Sheet Link එක ඇතුළත් කර Sync Sheet ඔබන්න)
                 </div>
             </div>
         </main>
     </div>
 
-    <!-- LECTURE MODAL -->
+    <!-- LECTURE EDITOR MODAL -->
     <div id="lectureEditorModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex items-end sm:items-center justify-center p-0 sm:p-3 overflow-y-auto">
         <div class="bg-slate-900 w-full max-w-3xl rounded-t-2xl sm:rounded-2xl border border-purple-600/60 p-4 space-y-3 my-auto max-h-[94vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-800 pb-2">
@@ -271,11 +279,11 @@
             <div class="bg-slate-800/70 border border-slate-700 p-3 rounded-xl space-y-2">
                 <div class="flex items-center justify-between">
                     <span class="font-extrabold text-emerald-400">+ සහභාගී වන්නන් එක් කරන්න</span>
-                    <span id="svcAutoMatchBadge" class="hidden px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-600 font-bold">Auto-Filled!</span>
+                    <span id="svcAutoMatchBadge" class="hidden px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-600 font-bold">Auto-Filled from Master DB!</span>
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     <div class="relative">
-                        <label class="text-slate-400 block">Svc No *</label>
+                        <label class="text-slate-400 block">Svc No * (උදා: S/12345)</label>
                         <input type="text" id="attSvcNo" autocomplete="off" oninput="handleSvcNoAutoFill(this.value)" onfocus="handleSvcNoAutoFill(this.value)" class="w-full px-2 py-1.5 uppercase font-mono font-bold bg-slate-900 border border-emerald-500/60 rounded-lg text-white">
                         <div id="svcSuggestDropdown" class="hidden absolute left-0 right-0 mt-1 bg-slate-950 border border-emerald-500/60 rounded-xl shadow-2xl max-h-48 overflow-y-auto divide-y divide-slate-800 z-40"></div>
                     </div>
@@ -285,7 +293,7 @@
                     <div><label class="text-slate-400 block">Working Place</label><input type="text" id="attWorkingPlace" class="w-full px-2 py-1.5 uppercase bg-slate-900 border border-slate-700 rounded-lg text-white"></div>
                     <div><label class="text-slate-400 block">SFHQ</label><input type="text" id="attSfhq" class="w-full px-2 py-1.5 uppercase bg-slate-900 border border-slate-700 rounded-lg text-white"></div>
                     <div>
-                        <label class="text-slate-400 block">DIV / BDE</label>
+                        <label class="text-slate-400 block">DIV / BDE (BGE)</label>
                         <div class="grid grid-cols-2 gap-1">
                             <input type="text" id="attDiv" class="w-full px-1.5 py-1.5 uppercase bg-slate-900 border border-slate-700 rounded-lg text-white">
                             <input type="text" id="attBde" class="w-full px-1.5 py-1.5 uppercase bg-slate-900 border border-slate-700 rounded-lg text-white">
@@ -302,7 +310,7 @@
                     <tbody id="lectureDraftTableBody" class="divide-y divide-slate-800 bg-slate-900"></tbody>
                 </table>
             </div>
-            <button type="button" onclick="saveLectureSessionToCloudAndSheet()" class="w-full py-3 bg-purple-600 hover:bg-purple-500 text-white font-extrabold rounded-xl shadow-lg">Save to Cloud</button>
+            <button type="button" onclick="saveLectureSessionToCloudAndSheet()" class="w-full py-3 bg-purple-600 hover:bg-purple-500 text-white font-extrabold rounded-xl shadow-lg">Saved Cloud (සම්පූර්ණ ලිස්ට් එකම Google Sheet එකේ Save කරන්න)</button>
         </div>
     </div>
 
@@ -372,8 +380,8 @@
                     <input type="url" id="adminSheetUrlInput" class="w-full px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white">
                 </div>
                 <div>
-                    <label class="block text-amber-300 font-bold mb-1">3. OTP Deployment URL (Admin & Operator Gmail)</label>
-                    <input type="url" id="adminGatewayUrlInput" class="w-full px-2.5 py-2 bg-slate-900 border border-amber-500/60 rounded-lg text-white">
+                    <label class="block text-amber-300 font-bold mb-1">3. Lecture 2-Way Sync Deployment URL</label>
+                    <input type="url" id="adminLectureDeployUrlInput" class="w-full px-2.5 py-2 bg-slate-900 border border-purple-500/60 rounded-lg text-white">
                 </div>
                 <button onclick="saveGlobalSheetUrl()" class="w-full py-2.5 bg-blue-600 text-white font-extrabold rounded-lg">Save Links & Sync Now</button>
             </div>
@@ -411,17 +419,22 @@
             measurementId: "G-X6FYSB7L6C"
         };
 
+        // 1. OTP Deployment URL (වෙනස් නොකරන්න)
         const OTP_DEPLOY_URL = "https://script.google.com/macros/s/AKfycbyuspasIHbJ-rohDfOM6AtFLd1HXbd3O3cbE74tmXF8MHHzSIdQABttLRwu49iNpyAV5A/exec";
+        // 2. Lecture 2-Way Sync Deployment URL (ඔබේ Lecture Apps Script Web App URL එක මෙතැනට දාන්න)
+        const LECTURE_DEPLOY_URL = "PASTE_YOUR_LECTURE_APPS_SCRIPT_URL_HERE";
+
         const ADMIN_EMAIL = "amilalasantha940703@gmail.com";
         const RANKS = ["සා/සෙ", "ලා/කෝ", "කෝප්‍රල්", "සැරයන්", "මා/සැ", "බනි 2", "බනි 1"];
         const ONE_TIME_CODE_TTL_MS = 10 * 60 * 1000;
 
         let db = null;
+        let autoSyncTimer = null;
         const state = {
             currentUser: null, pendingPinChangeUser: null,
             generatedAdminOtp: null, otpExpiresAt: 0,
             usersList: [], tempVehicles: [],
-            officeSheetUrl: '', lectureSheetUrl: '', otpDeployUrl: OTP_DEPLOY_URL,
+            officeSheetUrl: '', lectureSheetUrl: '', lectureDeployUrl: LECTURE_DEPLOY_URL,
             officeVehicles: [], lectureSessions: [], masterPersonnelMap: new Map(),
             draftAttendees: [], chatMessages: [],
             activeModule: 'vehicles', activeVehicleTab: 'temp',
@@ -432,14 +445,15 @@
         let cloudFetchedSessions = [];
 
         const docKeyForReg = (regNo) => String(regNo || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '_');
-        const normalizeSvcKey = (svc) => String(svc || '').trim().toUpperCase().replace(/\s+/g, '');
+        const normalizeSvcKey = (svc) => String(svc || '').trim().toUpperCase().replace(/\s+/g, '').replace(/-/g, '/');
         const isValidGmail = (email) => /^[a-z0-9._%+-]+@gmail\.com$/i.test(String(email || '').trim());
         const generateRandomCode = () => String(Math.floor(100000 + Math.random() * 900000));
         const norm = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+
         const isValidSvcNo = (val) => {
-            const s = String(val || '').trim().toUpperCase();
+            const s = normalizeSvcKey(val);
             if (!s || /^\d+$/.test(s)) return false;
-            return /^S[\/\-]/.test(s) || /^[A-Z]{1,4}\s*[\/\-]\s*[A-Z0-9-]+$/.test(s);
+            return /^[A-Z]{1,6}\/[A-Z0-9/]+$/.test(s);
         };
 
         async function sendOtpEmail(payload) {
@@ -449,6 +463,27 @@
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify(payload)
             });
+        }
+
+        function getActiveLectureDeployUrl() {
+            const url = (state.lectureDeployUrl || LECTURE_DEPLOY_URL || '').trim();
+            return (!url || url.includes('PASTE_YOUR_LECTURE_APPS_SCRIPT_URL_HERE')) ? '' : url;
+        }
+
+        async function pushAllSessionsToGoogleSheet(sessionsList) {
+            const deployUrl = getActiveLectureDeployUrl();
+            if (!deployUrl || !state.lectureSheetUrl) return false;
+            await fetch(deployUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    action: 'sync_all',
+                    sheetUrl: state.lectureSheetUrl,
+                    sessions: sessionsList
+                })
+            });
+            return true;
         }
 
         function populateRankSelects() {
@@ -464,6 +499,16 @@
             try { await signInAnonymously(getAuth(app)); } catch (_) {}
             cloudStatusPill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span class="text-emerald-400">Online</span>`;
             subscribeCollections();
+            startLectureAutoSync();
+        }
+
+        function startLectureAutoSync() {
+            if (autoSyncTimer) clearInterval(autoSyncTimer);
+            autoSyncTimer = setInterval(() => {
+                if (state.currentUser && state.lectureSheetUrl) {
+                    fetchLectureSheet(false);
+                }
+            }, 15000); // සෑම තත්පර 15කට වරක් Google Sheet එකෙන් auto-sync වේ
         }
 
         function subscribeCollections() {
@@ -488,7 +533,10 @@
                 state.masterPersonnelMap.clear();
                 snap.docs.forEach(d => {
                     const p = d.data();
-                    if (p.svcNo && isValidSvcNo(p.svcNo)) state.masterPersonnelMap.set(normalizeSvcKey(p.svcNo), { id: d.id, ...p });
+                    const key = normalizeSvcKey(p.svcNo);
+                    if (key && isValidSvcNo(key)) {
+                        state.masterPersonnelMap.set(key, { id: d.id, ...p, svcNo: key });
+                    }
                 });
                 masterPersonnelCount.textContent = state.masterPersonnelMap.size;
             });
@@ -501,9 +549,10 @@
             onSnapshot(doc(db, 'app_settings', 'global'), (snap) => {
                 if (!snap.exists()) return;
                 const d = snap.data();
-                // Always keep OTP_DEPLOY_URL as active OTP endpoint
-                state.otpDeployUrl = OTP_DEPLOY_URL;
-                adminGatewayUrlInput.value = OTP_DEPLOY_URL;
+
+                const savedLecDeploy = (d.lectureDeployUrl || '').trim();
+                state.lectureDeployUrl = savedLecDeploy || LECTURE_DEPLOY_URL;
+                adminLectureDeployUrlInput.value = state.lectureDeployUrl;
 
                 const newOfficeUrl = (d.officeSheetUrl || '').trim();
                 if (newOfficeUrl !== state.officeSheetUrl) {
@@ -540,15 +589,7 @@
             const otp = generateRandomCode();
             state.generatedAdminOtp = otp;
             state.otpExpiresAt = Date.now() + 300000;
-
-            await sendOtpEmail({
-                type: 'admin_otp',
-                email,
-                code: otp,
-                regNo: 'ADMIN',
-                expiresInMinutes: 5
-            });
-
+            await sendOtpEmail({ type: 'admin_otp', email, code: otp, regNo: 'ADMIN', expiresInMinutes: 5 });
             verifyOtpForm.classList.remove('hidden');
             adminOtpInput.focus();
             showToast('Admin Gmail එකට OTP යැව්වා.');
@@ -632,7 +673,9 @@
             lucide.createIcons();
         };
 
-        // Lectures & Master DB
+        // ==========================================
+        // LECTURES & MASTER DB (DUPLICATE-FREE + 2-WAY SYNC)
+        // ==========================================
         function parseGoogleSheetUrl(url) {
             const m = (url || '').match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
             if (!m) return null;
@@ -658,144 +701,490 @@
             return rows;
         }
 
+        // Duplicate-free Master Personnel sync (එකම Svc No දෙපාරක් save නොවේ)
         async function syncUniquePersonnelToMaster(rows) {
-            let newSavedCount = 0;
+            let changedCount = 0;
             for (const r of rows) {
-                if (!isValidSvcNo(r.svcNo)) continue;
                 const svcKey = normalizeSvcKey(r.svcNo);
+                if (!isValidSvcNo(svcKey)) continue;
                 const existing = state.masterPersonnelMap.get(svcKey);
                 const record = {
-                    svcNo: svcKey, rank: (r.rank || existing?.rank || '').trim().toUpperCase(),
-                    name: (r.name || existing?.name || '').trim().toUpperCase(), unit: (r.unit || existing?.unit || '').trim().toUpperCase(),
-                    workingPlace: (r.workingPlace || existing?.workingPlace || '').trim().toUpperCase(), sfhq: (r.sfhq || existing?.sfhq || '').trim().toUpperCase(),
-                    div: (r.div || existing?.div || '').trim().toUpperCase(), bde: (r.bde || existing?.bde || '-').trim().toUpperCase(),
+                    svcNo: svcKey,
+                    rank: (r.rank || existing?.rank || '').trim().toUpperCase(),
+                    name: (r.name || existing?.name || '').trim().toUpperCase(),
+                    unit: (r.unit || existing?.unit || '').trim().toUpperCase(),
+                    workingPlace: (r.workingPlace || existing?.workingPlace || '').trim().toUpperCase(),
+                    sfhq: (r.sfhq || existing?.sfhq || '').trim().toUpperCase(),
+                    div: (r.div || existing?.div || '').trim().toUpperCase(),
+                    bde: (r.bde || existing?.bde || '-').trim().toUpperCase(),
                     updatedAtMs: Date.now()
                 };
-                if (!existing) {
-                    state.masterPersonnelMap.set(svcKey, record); newSavedCount++;
+
+                const hasChanged = !existing ||
+                    existing.rank !== record.rank ||
+                    existing.name !== record.name ||
+                    existing.unit !== record.unit ||
+                    existing.workingPlace !== record.workingPlace ||
+                    existing.sfhq !== record.sfhq ||
+                    existing.div !== record.div ||
+                    existing.bde !== record.bde;
+
+                if (hasChanged) {
+                    state.masterPersonnelMap.set(svcKey, record);
+                    changedCount++;
                     await setDoc(doc(db, 'lecture_personnel_master', docKeyForReg(svcKey)), record, { merge: true }).catch(() => {});
                 }
             }
             masterPersonnelCount.textContent = state.masterPersonnelMap.size;
-            return newSavedCount;
+            return changedCount;
         }
 
         function parseLectureSheetBlocks(rawRows) {
-            const blocks = []; let cur = null;
+            const blocks = [];
+            let cur = null;
             const pushCur = () => { if (cur && (cur.rows.length > 0 || cur.topic)) blocks.push(cur); };
+
             rawRows.forEach((r, idx) => {
                 const cells = r.map(x => String(x || '').trim());
                 if (!cells.some(Boolean)) return;
                 const offset = (!cells[0] && cells[1]) ? 1 : 0;
                 const c = cells.slice(offset);
                 const line = c.join(' ');
-                if (/^දේශණය|මාතෘකාව|topic/i.test(c[0] || '') || /දේශණය\s*-:/i.test(line)) {
+
+                if (/^දේශණය|^මාතෘකාව|^topic/i.test(c[0] || '') || /දේශණය\s*[-:]/i.test(line)) {
                     pushCur();
-                    cur = { id: `sheet_blk_${idx}`, source: 'sheet', topic: line.replace(/^.*?(-:|:)\s*/, '').trim() || 'දේශණය', lecturer: '-', venue: '-', date: '-', time: '-', rows: [] };
+                    const topicVal = line.replace(/^.*?([-:]+)\s*/, '').trim() || c[1] || 'දේශණය';
+                    cur = {
+                        id: `sheet_blk_${blocks.length + 1}_${idx}`,
+                        source: 'sheet',
+                        topic: topicVal,
+                        lecturer: '-',
+                        venue: '-',
+                        date: '-',
+                        time: '-',
+                        rows: []
+                    };
                     return;
                 }
+
                 if (!cur) return;
-                if (/දේශකයා/i.test(line)) cur.lecturer = line.replace(/^.*?(-:|:)\s*/, '').trim() || '-';
-                else if (/ස්ථානය/i.test(line)) cur.venue = line.replace(/^.*?(-:|:)\s*/, '').trim() || '-';
-                else if (/දිනය/i.test(line)) cur.date = line.replace(/^.*?(-:|:)\s*/, '').trim() || '-';
-                else if (/වේලාව/i.test(line)) cur.time = line.replace(/^.*?(-:|:)\s*/, '').trim() || '-';
-                else if (isValidSvcNo(c[1] || '')) {
-                    cur.rows.push({ sn: c[0] || String(cur.rows.length + 1), svcNo: normalizeSvcKey(c[1]), rank: c[2] || '', name: c[3] || '', unit: c[4] || '', workingPlace: c[5] || '', sfhq: c[6] || '', div: c[7] || '', bde: c[8] || '-' });
+
+                if (/දේශකයා/i.test(line)) {
+                    cur.lecturer = line.replace(/^.*?([-:]+)\s*/, '').trim() || c[1] || '-';
+                } else if (/ස්ථානය/i.test(line)) {
+                    cur.venue = line.replace(/^.*?([-:]+)\s*/, '').trim() || c[1] || '-';
+                } else if (/දිනය/i.test(line)) {
+                    cur.date = line.replace(/^.*?([-:]+)\s*/, '').trim() || c[1] || '-';
+                } else if (/වේලාව/i.test(line)) {
+                    cur.time = line.replace(/^.*?([-:]+)\s*/, '').trim() || c[1] || '-';
+                } else if (/^s\/n$/i.test(c[0] || '') || /svc\s*no/i.test(c[1] || '')) {
+                    // Header row
+                } else {
+                    const candidateSvc = isValidSvcNo(c[1]) ? c[1] : (isValidSvcNo(c[0]) ? c[0] : '');
+                    if (candidateSvc) {
+                        const shift = isValidSvcNo(c[0]) ? -1 : 0;
+                        cur.rows.push({
+                            sn: shift === 0 ? (c[0] || String(cur.rows.length + 1)) : String(cur.rows.length + 1),
+                            svcNo: normalizeSvcKey(candidateSvc),
+                            rank: (c[2 + shift] || '').toUpperCase(),
+                            name: (c[3 + shift] || '').toUpperCase(),
+                            unit: (c[4 + shift] || '').toUpperCase(),
+                            workingPlace: (c[5 + shift] || '').toUpperCase(),
+                            sfhq: (c[6 + shift] || '').toUpperCase(),
+                            div: (c[7 + shift] || '').toUpperCase(),
+                            bde: (c[8 + shift] || '-').toUpperCase()
+                        });
+                    }
                 }
             });
+
             pushCur();
             return blocks.reverse();
         }
 
+        // Sync Sheet: දත්ත ඇත්තටම app එකට ආවොත් පමණක් "Synced" ලෙස පෙන්වයි
         window.fetchLectureSheet = async (showMsg = false) => {
-            const parsed = parseGoogleSheetUrl(state.lectureSheetUrl);
-            if (!parsed) { mergeAndRenderLectures(cloudFetchedSessions); return; }
+            if (!state.lectureSheetUrl) {
+                lectureSyncStatusText.textContent = 'Google Sheet Link එක ඇතුළත් කර නැත.';
+                if (showMsg) showToast('Admin panel එකේ දේශණ Google Sheet Link එක දාන්න.');
+                return;
+            }
+
             lectureRefreshIcon?.classList.add('spin-slow');
+            lectureSyncStatusText.textContent = 'Syncing from Google Sheet...';
+
             try {
-                const csvRes = await fetch(`https://docs.google.com/spreadsheets/d/${parsed.sheetId}/export?format=csv${parsed.gid ? `&gid=${parsed.gid}` : ''}&_t=${Date.now()}`);
-                if (csvRes.ok) {
-                    sheetFetchedSessions = parseLectureSheetBlocks(parseCsvLines(await csvRes.text()));
-                    await syncUniquePersonnelToMaster(sheetFetchedSessions.flatMap(s => s.rows));
-                    mergeAndRenderLectures(cloudFetchedSessions);
-                    if (showMsg) showToast('Synced!');
+                let parsedSessions = null;
+
+                // 1. Try Apps Script read_all first (works even on private sheets)
+                const deployUrl = getActiveLectureDeployUrl();
+                if (deployUrl) {
+                    try {
+                        const apiRes = await fetch(`${deployUrl}?action=read_all&sheetUrl=${encodeURIComponent(state.lectureSheetUrl)}&_t=${Date.now()}`);
+                        if (apiRes.ok) {
+                            const json = await apiRes.json();
+                            if (json && json.ok && Array.isArray(json.sessions)) {
+                                parsedSessions = json.sessions;
+                            }
+                        }
+                    } catch (_) {}
                 }
-            } finally { lectureRefreshIcon?.classList.remove('spin-slow'); }
+
+                // 2. Fallback to CSV export if Apps Script read_all unavailable
+                if (!parsedSessions) {
+                    const parsed = parseGoogleSheetUrl(state.lectureSheetUrl);
+                    if (!parsed) throw new Error('වැරදි Google Sheet Link එකකි.');
+                    const csvRes = await fetch(`https://docs.google.com/spreadsheets/d/${parsed.sheetId}/export?format=csv${parsed.gid ? `&gid=${parsed.gid}` : ''}&_t=${Date.now()}`);
+                    if (!csvRes.ok) throw new Error('Sheet එකට පිවිසිය නොහැක (Share: Anyone with the link දාන්න).');
+                    const text = await csvRes.text();
+                    if (text.trim().startsWith('<!DOCTYPE html')) throw new Error('Sheet එක Public නැත.');
+                    parsedSessions = parseLectureSheetBlocks(parseCsvLines(text));
+                }
+
+                if (!parsedSessions || parsedSessions.length === 0) {
+                    sheetFetchedSessions = [];
+                    mergeAndRenderLectures(cloudFetchedSessions);
+                    lectureSyncStatusText.textContent = 'Sheet එකේ දේශණ දත්ත හමු නොවීය.';
+                    if (showMsg) showToast('Sheet එකේ දේශණ දත්ත නොමැත!');
+                    return;
+                }
+
+                sheetFetchedSessions = parsedSessions;
+                const allRows = parsedSessions.flatMap(s => s.rows || []);
+                await syncUniquePersonnelToMaster(allRows);
+                mergeAndRenderLectures(cloudFetchedSessions);
+
+                const timeStr = new Date().toLocaleTimeString('si-LK', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                lectureSyncStatusText.innerHTML = `<span class="text-emerald-400 font-bold">✓ Synced</span> (${parsedSessions.length} දේශණ • ${timeStr})`;
+                if (showMsg) showToast(`Synced! (දේශණ ${parsedSessions.length}ක් load විය)`);
+            } catch (err) {
+                lectureSyncStatusText.innerHTML = `<span class="text-red-400 font-bold">✕ Sync Failed:</span> ${escapeHtml(err.message || 'Error')}`;
+                if (showMsg) showToast('Sync Failed: ' + (err.message || 'Error'));
+            } finally {
+                lectureRefreshIcon?.classList.remove('spin-slow');
+            }
         };
 
         function mergeAndRenderLectures(cloudList) {
             cloudFetchedSessions = cloudList || [];
             const map = new Map();
-            sheetFetchedSessions.forEach(s => map.set(s.id, s));
-            cloudFetchedSessions.forEach(s => map.set(s.id, s));
+            // Deduplicate by topic+date+time or id so edits overwrite sheet blocks cleanly
+            sheetFetchedSessions.forEach(s => {
+                const sig = `${(s.topic || '').trim().toLowerCase()}|${(s.date || '').trim()}|${(s.time || '').trim()}`;
+                map.set(sig || s.id, s);
+            });
+            cloudFetchedSessions.forEach(s => {
+                const sig = `${(s.topic || '').trim().toLowerCase()}|${(s.date || '').trim()}|${(s.time || '').trim()}`;
+                map.set(sig || s.id, s);
+            });
             state.lectureSessions = [...map.values()];
             renderLectureSessions();
         }
 
         window.renderLectureSessions = () => {
             const q = (lectureSearchInput?.value || '').trim().toLowerCase();
-            const list = state.lectureSessions.filter(s => !q || [s.topic, s.lecturer, s.venue, s.date].some(x => String(x || '').toLowerCase().includes(q)));
+            const list = state.lectureSessions.filter(s =>
+                !q ||
+                [s.topic, s.lecturer, s.venue, s.date, s.time].some(x => String(x || '').toLowerCase().includes(q)) ||
+                (s.rows || []).some(r => [r.svcNo, r.name, r.unit, r.rank].some(x => String(x || '').toLowerCase().includes(q)))
+            );
+
             lectureEmptyState.classList.toggle('hidden', list.length > 0);
             lectureSessionsContainer.innerHTML = list.map(s => `
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2.5">
                     <div class="flex justify-between items-start gap-2">
-                        <div>
+                        <div class="space-y-0.5">
                             <div class="font-extrabold text-purple-300">දේශණය -: ${escapeHtml(s.topic)}</div>
-                            <div class="text-slate-300">${escapeHtml(s.lecturer)} | ${escapeHtml(s.venue)} | ${escapeHtml(s.date)} (${escapeHtml(s.time)})</div>
+                            <div class="text-slate-300">දේශකයා -: ${escapeHtml(s.lecturer)} | ස්ථානය -: ${escapeHtml(s.venue)}</div>
+                            <div class="text-slate-400">දිනය -: ${escapeHtml(s.date)} | වේලාව -: ${escapeHtml(s.time)} • <b class="text-emerald-400">සහභාගී: ${(s.rows || []).length}</b></div>
                         </div>
-                        <div class="flex gap-1">
-                            <button onclick="openLectureEditorModal('${escapeHtml(s.id)}')" class="px-2 py-1 bg-amber-500/20 text-amber-300 rounded-lg font-bold">Edit</button>
-                            <button onclick="deleteLectureSession('${escapeHtml(s.id)}')" class="px-2 py-1 bg-red-950 text-red-300 rounded-lg font-bold">Del</button>
+                        <div class="flex gap-1 shrink-0">
+                            <button onclick="openLectureEditorModal('${escapeHtml(s.id)}')" class="px-2.5 py-1 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-lg font-bold">Edit</button>
+                            <button onclick="deleteLectureSession('${escapeHtml(s.id)}')" class="px-2.5 py-1 bg-red-950 text-red-300 border border-red-800/50 rounded-lg font-bold">Del</button>
                         </div>
                     </div>
+
+                    ${(s.rows && s.rows.length) ? `
+                    <div class="overflow-x-auto border border-slate-800 rounded-xl">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-950 text-slate-400 font-bold">
+                                <tr>
+                                    <th class="p-1.5">S/N</th>
+                                    <th class="p-1.5">Svc No</th>
+                                    <th class="p-1.5">Rank</th>
+                                    <th class="p-1.5">Name</th>
+                                    <th class="p-1.5">Unit</th>
+                                    <th class="p-1.5">Working Place</th>
+                                    <th class="p-1.5">SFHQ</th>
+                                    <th class="p-1.5">DIV</th>
+                                    <th class="p-1.5">BDE</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800/80">
+                                ${s.rows.map((r, i) => `
+                                    <tr>
+                                        <td class="p-1.5 text-slate-400">${i + 1}</td>
+                                        <td class="p-1.5 font-mono font-bold text-emerald-300">${escapeHtml(r.svcNo)}</td>
+                                        <td class="p-1.5">${escapeHtml(r.rank)}</td>
+                                        <td class="p-1.5 font-semibold">${escapeHtml(r.name)}</td>
+                                        <td class="p-1.5">${escapeHtml(r.unit)}</td>
+                                        <td class="p-1.5">${escapeHtml(r.workingPlace)}</td>
+                                        <td class="p-1.5">${escapeHtml(r.sfhq)}</td>
+                                        <td class="p-1.5">${escapeHtml(r.div)}</td>
+                                        <td class="p-1.5">${escapeHtml(r.bde || '-')}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>` : ''}
                 </div>
             `).join('');
         };
 
+        // Instant Svc No Auto-Fill
         window.handleSvcNoAutoFill = (rawVal) => {
             const clean = normalizeSvcKey(rawVal);
-            if (!clean) { svcSuggestDropdown.classList.add('hidden'); return; }
+            if (!clean) {
+                svcSuggestDropdown.classList.add('hidden');
+                svcAutoMatchBadge.classList.add('hidden');
+                return;
+            }
+
+            const exact = state.masterPersonnelMap.get(clean);
+            if (exact) {
+                attRank.value = exact.rank || '';
+                attName.value = exact.name || '';
+                attUnit.value = exact.unit || '';
+                attWorkingPlace.value = exact.workingPlace || '';
+                attSfhq.value = exact.sfhq || '';
+                attDiv.value = exact.div || '';
+                attBde.value = exact.bde || '-';
+                svcAutoMatchBadge.classList.remove('hidden');
+            } else {
+                svcAutoMatchBadge.classList.add('hidden');
+            }
+
             const matches = [...state.masterPersonnelMap.values()].filter(m => m.svcNo.includes(clean));
             if (matches.length) {
-                svcSuggestDropdown.innerHTML = matches.slice(0, 6).map(m => `<button type="button" onclick="selectSuggestedSvc('${escapeHtml(m.svcNo)}')" class="w-full px-2.5 py-2 text-left hover:bg-slate-800"><b class="text-emerald-300">${escapeHtml(m.svcNo)}</b> ${escapeHtml(m.rank)} ${escapeHtml(m.name)}</button>`).join('');
+                svcSuggestDropdown.innerHTML = matches.slice(0, 8).map(m => `
+                    <button type="button" onclick="selectSuggestedSvc('${escapeHtml(m.svcNo)}')" class="w-full px-2.5 py-2 text-left hover:bg-slate-800 block">
+                        <b class="text-emerald-300 font-mono">${escapeHtml(m.svcNo)}</b> • ${escapeHtml(m.rank)} ${escapeHtml(m.name)} (${escapeHtml(m.unit)})
+                    </button>
+                `).join('');
                 svcSuggestDropdown.classList.remove('hidden');
-            } else svcSuggestDropdown.classList.add('hidden');
+            } else {
+                svcSuggestDropdown.classList.add('hidden');
+            }
         };
 
         window.selectSuggestedSvc = (svcNo) => {
             const m = state.masterPersonnelMap.get(normalizeSvcKey(svcNo));
             if (!m) return;
-            attSvcNo.value = m.svcNo; attRank.value = m.rank || ''; attName.value = m.name || ''; attUnit.value = m.unit || '';
-            attWorkingPlace.value = m.workingPlace || ''; attSfhq.value = m.sfhq || ''; attDiv.value = m.div || ''; attBde.value = m.bde || '-';
+            attSvcNo.value = m.svcNo;
+            attRank.value = m.rank || '';
+            attName.value = m.name || '';
+            attUnit.value = m.unit || '';
+            attWorkingPlace.value = m.workingPlace || '';
+            attSfhq.value = m.sfhq || '';
+            attDiv.value = m.div || '';
+            attBde.value = m.bde || '-';
             svcSuggestDropdown.classList.add('hidden');
+            svcAutoMatchBadge.classList.remove('hidden');
         };
 
         window.openLectureEditorModal = (sessionId = '') => {
             editingLectureSessionId.value = sessionId;
+            lectureEditorHeading.textContent = sessionId ? 'දේශණය වෙනස් කරන්න (Edit)' : 'අලුත් දේශණ නාමලේඛණයක්';
             if (sessionId) {
                 const s = state.lectureSessions.find(x => x.id === sessionId);
-                if (s) { lecTopicInput.value = s.topic; lecLecturerInput.value = s.lecturer; lecVenueInput.value = s.venue; lecDateInput.value = s.date; lecTimeInput.value = s.time; state.draftAttendees = JSON.parse(JSON.stringify(s.rows || [])); }
-            } else { lecTopicInput.value = ''; lecLecturerInput.value = ''; lecVenueInput.value = ''; lecDateInput.value = ''; lecTimeInput.value = ''; state.draftAttendees = []; }
-            renderLectureDraftTable(); lectureEditorModal.classList.remove('hidden');
+                if (s) {
+                    lecTopicInput.value = s.topic || '';
+                    lecLecturerInput.value = s.lecturer || '';
+                    lecVenueInput.value = s.venue || '';
+                    lecDateInput.value = s.date || '';
+                    lecTimeInput.value = s.time || '';
+                    state.draftAttendees = JSON.parse(JSON.stringify(s.rows || []));
+                }
+            } else {
+                lecTopicInput.value = ''; lecLecturerInput.value = ''; lecVenueInput.value = ''; lecDateInput.value = ''; lecTimeInput.value = '';
+                state.draftAttendees = [];
+            }
+            renderLectureDraftTable();
+            lectureEditorModal.classList.remove('hidden');
         };
+
         window.closeLectureEditorModal = () => lectureEditorModal.classList.add('hidden');
+
         window.addAttendeeToDraft = () => {
             const svcNo = normalizeSvcKey(attSvcNo.value);
-            if (!svcNo || !attName.value.trim()) return showToast('Svc No & Name required.');
-            state.draftAttendees.push({ svcNo, rank: attRank.value.trim().toUpperCase(), name: attName.value.trim().toUpperCase(), unit: attUnit.value.trim().toUpperCase(), workingPlace: attWorkingPlace.value.trim().toUpperCase(), sfhq: attSfhq.value.trim().toUpperCase(), div: attDiv.value.trim().toUpperCase(), bde: attBde.value.trim().toUpperCase() || '-' });
+            if (!isValidSvcNo(svcNo)) return showToast('නිවැරදි Svc No දාන්න (උදා: S/123456).');
+            if (!attName.value.trim()) return showToast('Name required.');
+
+            const entry = {
+                svcNo,
+                rank: attRank.value.trim().toUpperCase(),
+                name: attName.value.trim().toUpperCase(),
+                unit: attUnit.value.trim().toUpperCase(),
+                workingPlace: attWorkingPlace.value.trim().toUpperCase(),
+                sfhq: attSfhq.value.trim().toUpperCase(),
+                div: attDiv.value.trim().toUpperCase(),
+                bde: attBde.value.trim().toUpperCase() || '-'
+            };
+
+            const existingIdx = state.draftAttendees.findIndex(r => normalizeSvcKey(r.svcNo) === svcNo);
+            if (existingIdx >= 0) {
+                state.draftAttendees[existingIdx] = entry;
+                showToast('පවතින Svc No විස්තර යාවත්කාලීන විය.');
+            } else {
+                state.draftAttendees.push(entry);
+            }
+
+            attSvcNo.value = ''; attRank.value = ''; attName.value = ''; attUnit.value = '';
+            attWorkingPlace.value = ''; attSfhq.value = ''; attDiv.value = ''; attBde.value = '';
+            svcAutoMatchBadge.classList.add('hidden');
             renderLectureDraftTable();
         };
-        function renderLectureDraftTable() {
-            lectureDraftTableBody.innerHTML = state.draftAttendees.map((r, i) => `<tr><td class="p-1.5">${i+1}</td><td class="p-1.5 font-mono text-emerald-300">${escapeHtml(r.svcNo)}</td><td class="p-1.5">${escapeHtml(r.rank)}</td><td class="p-1.5">${escapeHtml(r.name)}</td><td class="p-1.5">${escapeHtml(r.unit)}</td><td class="p-1.5">${escapeHtml(r.workingPlace)}</td><td class="p-1.5">${escapeHtml(r.sfhq)}</td><td class="p-1.5">${escapeHtml(r.div)}</td><td class="p-1.5">${escapeHtml(r.bde)}</td><td class="p-1.5"><button onclick="state.draftAttendees.splice(${i},1);renderLectureDraftTable()" class="text-red-400 font-bold">✕</button></td></tr>`).join('');
-        }
-        window.saveLectureSessionToCloudAndSheet = async () => {
-            const sessionId = editingLectureSessionId.value || `lec_${Date.now()}`;
-            await syncUniquePersonnelToMaster(state.draftAttendees);
-            await setDoc(doc(db, 'lecture_sessions', sessionId), { id: sessionId, topic: lecTopicInput.value.trim(), lecturer: lecLecturerInput.value.trim(), venue: lecVenueInput.value.trim(), date: lecDateInput.value.trim(), time: lecTimeInput.value.trim(), rows: state.draftAttendees, updatedAtMs: Date.now() }, { merge: true });
-            closeLectureEditorModal(); showToast('Saved!');
-        };
-        window.deleteLectureSession = (id) => openConfirmModal('Delete?', 'Remove lecture?', async (ok) => { if (ok) await deleteDoc(doc(db, 'lecture_sessions', id)); });
 
-        // Vehicles
+        function renderLectureDraftTable() {
+            lectureDraftTableBody.innerHTML = state.draftAttendees.map((r, i) => `
+                <tr>
+                    <td class="p-1.5">${i + 1}</td>
+                    <td class="p-1.5 font-mono text-emerald-300">${escapeHtml(r.svcNo)}</td>
+                    <td class="p-1.5">${escapeHtml(r.rank)}</td>
+                    <td class="p-1.5">${escapeHtml(r.name)}</td>
+                    <td class="p-1.5">${escapeHtml(r.unit)}</td>
+                    <td class="p-1.5">${escapeHtml(r.workingPlace)}</td>
+                    <td class="p-1.5">${escapeHtml(r.sfhq)}</td>
+                    <td class="p-1.5">${escapeHtml(r.div)}</td>
+                    <td class="p-1.5">${escapeHtml(r.bde)}</td>
+                    <td class="p-1.5"><button type="button" onclick="state.draftAttendees.splice(${i},1);renderLectureDraftTable()" class="text-red-400 font-bold">✕</button></td>
+                </tr>
+            `).join('');
+        }
+
+        // Saved Cloud click කළ සැනින් සම්පූර්ණ ලිස්ට් එකම Google Sheet එකේ save වේ
+        window.saveLectureSessionToCloudAndSheet = async () => {
+            const oldId = editingLectureSessionId.value;
+            const sessionId = oldId && !oldId.startsWith('sheet_blk_') ? oldId : `lec_${Date.now()}`;
+            const sessionPayload = {
+                id: sessionId,
+                topic: lecTopicInput.value.trim(),
+                lecturer: lecLecturerInput.value.trim(),
+                venue: lecVenueInput.value.trim(),
+                date: lecDateInput.value.trim(),
+                time: lecTimeInput.value.trim(),
+                rows: state.draftAttendees,
+                updatedAtMs: Date.now()
+            };
+
+            if (!sessionPayload.topic) return showToast('දේශණය (Topic) ඇතුළත් කරන්න.');
+
+            await syncUniquePersonnelToMaster(state.draftAttendees);
+            await setDoc(doc(db, 'lecture_sessions', sessionId), sessionPayload, { merge: true });
+
+            // Update local merged list immediately and push full list to Google Sheet
+            const idx = state.lectureSessions.findIndex(x => x.id === oldId || x.id === sessionId);
+            if (idx >= 0) state.lectureSessions[idx] = sessionPayload;
+            else state.lectureSessions.unshift(sessionPayload);
+
+            sheetFetchedSessions = [...state.lectureSessions];
+            renderLectureSessions();
+
+            const pushed = await pushAllSessionsToGoogleSheet(state.lectureSessions);
+            closeLectureEditorModal();
+
+            if (pushed) {
+                showToast('Saved Cloud & සම්පූර්ණ ලිස්ට් එකම Google Sheet එකේ Save විය!');
+            } else {
+                showToast('Cloud Save විය. Google Sheet update වීමට Lecture Deployment URL එක Admin panel එකේ දාන්න.');
+            }
+        };
+
+        // App එකෙන් Google Sheet එකේ ඇති දෙයක් ඉවත් කිරීම
+        window.deleteLectureSession = (id) => {
+            openConfirmModal('දේශණය ඉවත් කරන්නද?', 'මෙම දේශණය App එකෙන් සහ Google Sheet එකෙන් ඉවත් වේ.', async (ok) => {
+                if (!ok) return;
+                if (!id.startsWith('sheet_blk_') && !id.startsWith('sheet_lec_')) {
+                    await deleteDoc(doc(db, 'lecture_sessions', id)).catch(() => {});
+                }
+                state.lectureSessions = state.lectureSessions.filter(s => s.id !== id);
+                sheetFetchedSessions = sheetFetchedSessions.filter(s => s.id !== id);
+                renderLectureSessions();
+                await pushAllSessionsToGoogleSheet(state.lectureSessions);
+                showToast('දේශණය ඉවත් කර Google Sheet යාවත්කාලීන කරන ලදී.');
+            });
+        };
+
+        // Download Excel (.xlsx) with Auto-Adjusted Cell Widths & Row Heights
+        window.downloadLecturesExcel = () => {
+            if (!state.lectureSessions.length) return showToast('Download කිරීමට දේශණ දත්ත නොමැත.');
+            if (typeof XLSX === 'undefined') return showToast('Excel library loading...');
+
+            const aoa = [];
+            const ordered = state.lectureSessions.slice().reverse();
+
+            ordered.forEach((s, idx) => {
+                if (idx > 0) {
+                    aoa.push([]);
+                    aoa.push([]); // හිස් rows 2ක්
+                }
+                aoa.push([`දේශණය -: ${s.topic || ''}`]);
+                aoa.push([`දේශකයා -: ${s.lecturer || '-'}`]);
+                aoa.push([`ස්ථානය -: ${s.venue || '-'}`]);
+                aoa.push([`දිනය -: ${s.date || '-'}`]);
+                aoa.push([`වේලාව -: ${s.time || '-'}`]);
+                aoa.push(['S/N', 'Svc No', 'Rank', 'Name', 'Unit', 'Working Place', 'SFHQ', 'DIV', 'BDE']);
+
+                (s.rows || []).forEach((r, i) => {
+                    aoa.push([
+                        i + 1,
+                        r.svcNo || '',
+                        r.rank || '',
+                        r.name || '',
+                        r.unit || '',
+                        r.workingPlace || '',
+                        r.sfhq || '',
+                        r.div || '',
+                        r.bde || '-'
+                    ]);
+                });
+            });
+
+            const ws = XLSX.utils.aoa_to_sheet(aoa);
+
+            // Auto-adjust column widths based on max character length in each column
+            const colCount = 9;
+            const colWidths = Array(colCount).fill(8);
+            aoa.forEach(row => {
+                row.forEach((cell, cIdx) => {
+                    if (cIdx < colCount && cell != null) {
+                        const len = String(cell).length;
+                        // Metadata rows span across columns visually, so cap col 0 influence from long topic lines
+                        const effectiveLen = (row.length === 1 && cIdx === 0) ? Math.min(len, 24) : len;
+                        if (effectiveLen + 4 > colWidths[cIdx]) {
+                            colWidths[cIdx] = effectiveLen + 4;
+                        }
+                    }
+                });
+            });
+            ws['!cols'] = colWidths.map(wch => ({ wch }));
+
+            // Auto-adjust row heights based on content length
+            ws['!rows'] = aoa.map(row => {
+                const maxLen = row.reduce((m, c) => Math.max(m, String(c || '').length), 0);
+                return { hpt: maxLen > 45 ? 32 : 22 };
+            });
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Lectures');
+            const dateTag = new Date().toISOString().split('T')[0];
+            XLSX.writeFile(wb, `Lectures_List_${dateTag}.xlsx`);
+            showToast('Excel file (Auto-Adjusted Cells) download විය!');
+        };
+
+        // ==========================================
+        // VEHICLES
+        // ==========================================
         window.switchVehicleTab = (tab) => {
             state.activeVehicleTab = tab;
             const map = { temp: ['tabBtnTemp', 'tempVehiclesView'], office: ['tabBtnOffice', 'officeSheetView'], verify: ['tabBtnVerify', 'verifyPdfView'] };
@@ -851,12 +1240,14 @@
         window.downloadApprovedVehiclePdf = () => { printReportRoot.innerHTML = `<div class="pdf-banner"><b>Approved Vehicles</b></div>`; setTimeout(() => window.print(), 200); };
         window.downloadAllTemporaryVehicles = () => { printReportRoot.innerHTML = `<div class="pdf-banner"><b>Temporary Vehicles</b></div>`; setTimeout(() => window.print(), 200); };
 
-        // Admin & Operator Gmail Code Sender
+        // ==========================================
+        // ADMIN & OPERATOR GMAIL CODE SENDER
+        // ==========================================
         window.openAdminModal = () => {
             renderAdminUsersList();
             adminSheetUrlInput.value = state.officeSheetUrl;
             adminLectureSheetUrlInput.value = state.lectureSheetUrl;
-            adminGatewayUrlInput.value = OTP_DEPLOY_URL;
+            adminLectureDeployUrlInput.value = state.lectureDeployUrl || LECTURE_DEPLOY_URL;
             adminModal.classList.remove('hidden');
         };
         window.closeAdminModal = () => adminModal.classList.add('hidden');
@@ -881,15 +1272,7 @@
                 ...(existing ? {} : { pin: code, oneTimeCode: code, oneTimeCodeUsed: false, oneTimeCodeExpiresAt: Date.now() + ONE_TIME_CODE_TTL_MS, mustChangePin: true })
             };
             await setDoc(doc(db, 'authorized_users', docKeyForReg(regNo)), payload, { merge: true });
-
-            await sendOtpEmail({
-                type: 'operator_code',
-                email,
-                code,
-                regNo,
-                expiresInMinutes: 10
-            });
-
+            await sendOtpEmail({ type: 'operator_code', email, code, regNo, expiresInMinutes: 10 });
             adminUserForm.reset();
             showToast(`Operator saved & code sent to ${email}`);
         };
@@ -906,13 +1289,14 @@
 
         window.saveGlobalSheetUrl = async () => {
             if (state.currentUser?.role !== 'ADMIN') return showToast('Admin only!');
+            const lecDeploy = (adminLectureDeployUrlInput.value || '').trim() || LECTURE_DEPLOY_URL;
             await setDoc(doc(db, 'app_settings', 'global'), {
                 officeSheetUrl: adminSheetUrlInput.value.trim(),
                 lectureSheetUrl: adminLectureSheetUrlInput.value.trim(),
-                otpDeployUrl: OTP_DEPLOY_URL
+                lectureDeployUrl: lecDeploy
             }, { merge: true });
-            state.otpDeployUrl = OTP_DEPLOY_URL;
-            showToast('Saved!');
+            state.lectureDeployUrl = lecDeploy;
+            showToast('Links Saved! Syncing now...');
             fetchLectureSheet(true);
             fetchOfficeSheet(false);
         };
@@ -928,7 +1312,7 @@
         function renderChatMessages() { chatMessagesContainer.innerHTML = state.chatMessages.map(m => `<div class="bg-slate-950 border border-slate-800 p-2 rounded-xl"><b class="text-amber-400">${escapeHtml(m.senderRegNo)}:</b> ${escapeHtml(m.body)}</div>`).join(''); }
         function openConfirmModal(t, m, cb) { confirmTitle.textContent = t; confirmMessage.textContent = m; state.confirmCallback = cb; confirmModal.classList.remove('hidden'); }
         window.closeConfirmModal = (ok) => { confirmModal.classList.add('hidden'); if (state.confirmCallback) state.confirmCallback(ok); };
-        function showToast(m) { toastText.textContent = m; toastBox.classList.remove('hidden'); clearTimeout(window._tt); window._tt = setTimeout(() => toastBox.classList.add('hidden'), 3000); }
+        function showToast(m) { toastText.textContent = m; toastBox.classList.remove('hidden'); clearTimeout(window._tt); window._tt = setTimeout(() => toastBox.classList.add('hidden'), 3200); }
         function escapeHtml(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;'); }
 
         window.addEventListener('DOMContentLoaded', () => { lucide.createIcons(); initFirebase(); });
