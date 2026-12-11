@@ -6,8 +6,7 @@
     <meta name="theme-color" content="#020617">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>වාහන පාලන පද්ධතිය</title>
+    <title>වාහන හා දේශණ පාලන පද්ධතිය</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,45 +23,18 @@
     <style>
         html, body { font-family: 'Noto Sans Sinhala', 'Inter', sans-serif; font-size: 8.5pt; -webkit-tap-highlight-color: transparent; }
         input, select, textarea, button { font-size: 8.5pt !important; }
-        button.btn-click-highlight {
-            outline: 2.5px solid #38bdf8 !important;
-            outline-offset: 1px !important;
-            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.35) !important;
-            transform: scale(0.98);
-            transition: transform 0.12s ease, box-shadow 0.12s ease;
-        }
-        .swipe-reply-wrap { position: relative; overflow: hidden; border-radius: 0.75rem; }
-        .swipe-reply-bg {
-            position: absolute; inset: 0; display: flex; align-items: center; padding-left: 14px;
-            background: linear-gradient(90deg, rgba(2, 132, 199, 0.45), rgba(16, 185, 129, 0.15));
-            color: #7dd3fc; font-weight: 800; pointer-events: none;
-        }
-        .swipe-reply-card {
-            position: relative; transition: transform 0.18s ease-out, border-color 0.18s ease;
-            touch-action: pan-y; user-select: none;
-        }
-        .swipe-reply-card.swiping { transition: none; }
-        @keyframes pulse-border {
-            0%, 100% { border-color: rgba(16, 185, 129, 0.9); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
-            50% { border-color: rgba(16, 185, 129, 0.3); box-shadow: 0 0 0 4px rgba(16, 185, 129, 0); }
-        }
-        .new-vehicle-card { animation: pulse-border 2.5s infinite; }
+        button.btn-click-highlight { outline: 2.5px solid #38bdf8 !important; transform: scale(0.98); transition: transform 0.12s ease; }
         .spin-slow { animation: spin 1.2s linear infinite; }
         @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
         @media print {
             @page { size: A4 portrait; margin: 9mm; }
             html, body { background: #fff !important; color: #0f172a !important; font-size: 8pt !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-            #loginScreen, #mainAppShell, #addTempModal, #adminModal, #chatModal, #changeEmailAuthModal, #changeEmailModal, #newOpRequestModal, #exitOpModal, #pinDispatchModal, #confirmModal, #toastBox, #forcePinChangeModal, #adminReviewNewOpModal, #hintPopupModal { display: none !important; }
+            #loginScreen, #mainAppShell, #addTempModal, #adminModal, #chatModal, #lectureEditorModal, #confirmModal, #toastBox, #forcePinChangeModal, #hintPopupModal { display: none !important; }
             #printReportRoot { display: block !important; position: static !important; width: 100% !important; color: #0f172a !important; }
             .pdf-banner { border-radius: 10px; padding: 10px 14px; color: #fff !important; background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #059669 100%) !important; margin-bottom: 10px; }
-            .pdf-summary-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-            .pdf-chip { border-radius: 8px; padding: 4px 8px; font-weight: 700; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; }
-            .pdf-chip b { margin-left: 4px; }
-            .pdf-section { margin-top: 10px; page-break-inside: avoid; }
-            .pdf-section-title { padding: 5px 10px; border-left: 5px solid #2563eb; background: #eff6ff; color: #1e3a8a; font-weight: 800; font-size: 9pt; border-radius: 0 6px 6px 0; margin-bottom: 4px; }
             #printReportRoot table { width: 100% !important; border-collapse: collapse !important; margin-bottom: 8px; }
-            #printReportRoot th, #printReportRoot td { border: 1px solid #cbd5e1 !important; padding: 4px 5px !important; text-align: left !important; font-size: 7.5pt !important; word-break: break-word; }
+            #printReportRoot th, #printReportRoot td { border: 1px solid #cbd5e1 !important; padding: 4px 5px !important; text-align: left !important; font-size: 7.5pt !important; }
             #printReportRoot th { background: #1e293b !important; color: #ffffff !important; font-weight: 800 !important; }
             #printReportRoot tr:nth-child(even) td { background: #f8fafc !important; }
         }
@@ -79,21 +51,17 @@
                         <i data-lucide="shield-check" class="w-4 h-4"></i>
                     </div>
                     <div class="min-w-0">
-                        <h1 class="font-extrabold text-white truncate">වාහන පාලන පද්ධතිය</h1>
+                        <h1 class="font-extrabold text-white truncate">වාහන හා දේශණ පාලන පද්ධතිය</h1>
                         <div id="cloudStatusPill" class="flex items-center gap-1 text-slate-400 truncate">
                             <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
                             <span>Connecting...</span>
                         </div>
                     </div>
                 </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" onclick="openChatModal()" title="Chat"
-                        class="relative p-2 rounded-xl bg-blue-600/20 text-blue-300 border border-blue-500/40 hover:bg-blue-600/30">
-                        <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
-                        <span id="loginChatBadge" class="hidden absolute -top-1 -right-1 px-1 rounded-full bg-red-600 text-white text-[9px] font-extrabold">0</span>
-                    </button>
-                    <button id="installAppBtnLogin" onclick="triggerInstallPWA()" class="hidden px-2 py-1 bg-blue-600 text-white rounded-lg font-bold">Install</button>
-                </div>
+                <button type="button" onclick="openChatModal()" title="Chat" class="relative p-2 rounded-xl bg-blue-600/20 text-blue-300 border border-blue-500/40">
+                    <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+                    <span id="loginChatBadge" class="hidden absolute -top-1 -right-1 px-1 rounded-full bg-red-600 text-white text-[9px] font-extrabold">0</span>
+                </button>
             </div>
 
             <div class="grid grid-cols-2 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
@@ -103,17 +71,11 @@
 
             <form id="operatorLoginForm" onsubmit="handleOperatorLogin(event)" class="space-y-2.5">
                 <div>
-                    <div class="flex items-center justify-between mb-1">
-                        <label class="font-bold text-slate-300">Registration Number (Reg No)</label>
-                        <button type="button" onclick="showFieldHint('loginRegNo')" class="text-amber-400 font-bold">Hint</button>
-                    </div>
+                    <label class="font-bold text-slate-300 block mb-1">Registration Number (Reg No)</label>
                     <input type="text" id="loginRegNo" required autocomplete="off" class="w-full px-3 py-2 font-bold uppercase bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
                 </div>
                 <div>
-                    <div class="flex items-center justify-between mb-1">
-                        <label class="font-bold text-slate-300">PIN / One-Time Code</label>
-                        <button type="button" onclick="showFieldHint('loginPin')" class="text-amber-400 font-bold">Hint</button>
-                    </div>
+                    <label class="font-bold text-slate-300 block mb-1">PIN / One-Time Code</label>
                     <input type="password" id="loginPin" required inputmode="numeric" maxlength="6" class="w-full px-3 py-2 tracking-[0.35em] font-bold bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
                 </div>
                 <button type="submit" class="w-full py-2.5 bg-emerald-600 text-white font-bold rounded-xl">පිවිසෙන්න</button>
@@ -121,13 +83,10 @@
 
             <div id="adminLoginForm" class="hidden space-y-2.5">
                 <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl space-y-1.5">
-                    <div class="flex items-center justify-between">
-                        <label for="adminEmailInput" class="text-slate-400 font-bold">Admin Gmail</label>
-                        <span id="adminEmailStatusBadge" class="hidden px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-700 font-bold">Verified</span>
-                    </div>
-                    <input type="email" id="adminEmailInput" oninput="handleAdminEmailTyping()" placeholder="admin@gmail.com" class="w-full px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white outline-none">
+                    <label for="adminEmailInput" class="text-slate-400 font-bold">Admin Gmail</label>
+                    <input type="email" id="adminEmailInput" placeholder="admin@gmail.com" class="w-full px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white outline-none">
                 </div>
-                <button type="button" id="sendOtpBtn" onclick="sendAdminEmailOtp()" class="w-full py-2.5 bg-amber-500 text-slate-950 font-extrabold rounded-xl">Send OTP</button>
+                <button type="button" onclick="sendAdminEmailOtp()" class="w-full py-2.5 bg-amber-500 text-slate-950 font-extrabold rounded-xl">Send OTP</button>
                 <form id="verifyOtpForm" onsubmit="verifyAdminEmailOtp(event)" class="hidden space-y-2 pt-1 border-t border-slate-800">
                     <input type="text" id="adminOtpInput" required inputmode="numeric" maxlength="6" placeholder="••••••" class="w-full px-3 py-2 text-center tracking-[0.4em] font-mono font-extrabold bg-slate-800 border border-amber-500 rounded-xl text-white outline-none">
                     <button type="submit" class="w-full py-2.5 bg-emerald-600 text-white font-bold rounded-xl">Verify OTP</button>
@@ -158,20 +117,15 @@
             <div class="max-w-4xl mx-auto px-2.5 py-2 flex items-center justify-between gap-2">
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
-                        <h1 class="font-bold text-white truncate">වාහන පාලන පද්ධතිය</h1>
+                        <h1 class="font-bold text-white truncate">පාලන පද්ධතිය</h1>
                         <span id="roleBadgeHeader" class="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-700/60 font-extrabold uppercase">OPERATOR</span>
                     </div>
                     <p id="loggedUserDisplay" class="text-slate-300 truncate"></p>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
-                    <button onclick="openChatModal()" class="relative px-2.5 py-1.5 rounded-xl bg-blue-600/20 text-blue-300 border border-blue-500/40 font-bold flex items-center gap-1">
+                    <button onclick="openChatModal()" class="relative px-2 py-1.5 rounded-xl bg-blue-600/20 text-blue-300 border border-blue-500/40 font-bold flex items-center gap-1">
                         <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
-                        <span>Chat</span>
-                        <span id="chatUnreadBadge" class="hidden px-1.5 rounded-full bg-red-600 text-white font-extrabold">0</span>
-                    </button>
-                    <button id="installAppBtnHeader" onclick="triggerInstallPWA()" class="hidden px-2 py-1.5 rounded-xl bg-blue-600 text-white font-bold">Install</button>
-                    <button onclick="toggleSound()" class="p-2 rounded-xl bg-slate-800 text-slate-300 border border-slate-700">
-                        <i id="soundIcon" data-lucide="volume-2" class="w-3.5 h-3.5 text-emerald-400"></i>
+                        <span id="chatUnreadBadge" class="hidden px-1 rounded-full bg-red-600 text-white font-extrabold">0</span>
                     </button>
                     <button id="adminNavBtn" onclick="openAdminModal()" class="hidden px-2.5 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold">Admin</button>
                     <button onclick="handleLogout()" class="p-2 rounded-xl bg-red-950/70 text-red-300 border border-red-800/50">
@@ -180,213 +134,243 @@
                 </div>
             </div>
 
-            <!-- 2-Column Summary Strip (Approved & Temporary Vehicles Only) -->
-            <div class="bg-slate-950 border-t border-slate-800/80">
-                <div class="max-w-4xl mx-auto px-2.5 py-1.5 grid grid-cols-2 gap-2">
-                    <button type="button" onclick="downloadApprovedVehiclePdf()" class="bg-slate-900 hover:bg-slate-800 border border-blue-800/60 px-3 py-1.5 rounded-xl flex items-center justify-between text-left">
-                        <span class="text-blue-300 font-bold truncate">Approved Vehicles</span>
-                        <span id="statPermanentCount" class="font-extrabold text-blue-400">0</span>
+            <!-- PRIMARY 2 MODULE BUTTONS: වාහන විස්තර vs දේශණ විස්තරය -->
+            <div class="bg-slate-950 border-t border-slate-800">
+                <div class="max-w-4xl mx-auto px-2.5 py-2 grid grid-cols-2 gap-2">
+                    <button type="button" id="mainModuleBtnVehicles" onclick="switchMainModule('vehicles')"
+                        class="py-2.5 px-3 rounded-xl font-extrabold flex items-center justify-center gap-2 bg-emerald-600 text-white shadow-lg border border-emerald-400/50">
+                        <i data-lucide="car" class="w-4 h-4"></i>
+                        <span>වාහන විස්තර</span>
                     </button>
-                    <button type="button" onclick="downloadAllTemporaryVehicles()" class="bg-slate-900 hover:bg-slate-800 border border-emerald-800/60 px-3 py-1.5 rounded-xl flex items-center justify-between text-left">
-                        <span class="text-emerald-300 font-bold truncate">Temporary Vehicles</span>
-                        <span id="statTempTotalCount" class="font-extrabold text-emerald-400">0</span>
+                    <button type="button" id="mainModuleBtnLectures" onclick="switchMainModule('lectures')"
+                        class="py-2.5 px-3 rounded-xl font-extrabold flex items-center justify-center gap-2 bg-slate-900 text-slate-300 border border-slate-700">
+                        <i data-lucide="book-open" class="w-4 h-4 text-purple-400"></i>
+                        <span>දේශණ විස්තරය</span>
+                        <span id="lectureLockBadge" class="hidden px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px]">Admin</span>
                     </button>
                 </div>
             </div>
 
-            <!-- 3-Column Navigation Tabs -->
-            <div class="max-w-4xl mx-auto px-2.5 pt-1.5 grid grid-cols-3 gap-1.5 bg-slate-900">
-                <button id="tabBtnTemp" onclick="switchTab('temp')" class="py-2 px-2 rounded-t-xl font-bold flex items-center justify-center gap-1 border-b-2 border-emerald-500 bg-slate-800 text-emerald-400 truncate">
+            <!-- SUB-TABS FOR VEHICLES MODULE -->
+            <div id="vehicleSubTabsBar" class="max-w-4xl mx-auto px-2.5 pt-1 grid grid-cols-3 gap-1.5 bg-slate-900 border-t border-slate-800/60">
+                <button id="tabBtnTemp" onclick="switchVehicleTab('temp')" class="py-2 px-2 rounded-t-xl font-bold flex items-center justify-center gap-1 border-b-2 border-emerald-500 bg-slate-800 text-emerald-400">
                     <span>Temporary</span>
                     <span id="tempTabBadge" class="px-1.5 rounded-full bg-emerald-600 text-white font-extrabold">0</span>
                 </button>
-                <button id="tabBtnOffice" onclick="switchTab('office')" class="py-2 px-2 rounded-t-xl font-bold flex items-center justify-center gap-1 border-b-2 border-transparent text-slate-400 truncate">
-                    <span>Approved</span>
-                    <span id="officeNewBadge" class="hidden px-1 rounded-full bg-blue-600 text-white font-extrabold animate-pulse">NEW</span>
+                <button id="tabBtnOffice" onclick="switchVehicleTab('office')" class="py-2 px-2 rounded-t-xl font-bold flex items-center justify-center gap-1 border-b-2 border-transparent text-slate-400">
+                    <span>Approved (<span id="statPermanentCount">0</span>)</span>
                 </button>
-                <button id="tabBtnVerify" onclick="switchTab('verify')" class="py-2 px-2 rounded-t-xl font-bold flex items-center justify-center gap-1 border-b-2 border-transparent text-slate-400 truncate">
+                <button id="tabBtnVerify" onclick="switchVehicleTab('verify')" class="py-2 px-2 rounded-t-xl font-bold flex items-center justify-center gap-1 border-b-2 border-transparent text-slate-400">
                     <span>Check & PDF</span>
                 </button>
             </div>
         </header>
 
         <main class="max-w-4xl mx-auto px-2.5 pt-3 space-y-3">
-            <div id="liveAlertBanner" class="hidden bg-emerald-600 text-white p-2.5 rounded-xl flex items-center justify-between gap-2">
-                <div>
-                    <p id="liveAlertTitle" class="font-bold"></p>
-                    <p id="liveAlertSub" class="text-emerald-100"></p>
-                </div>
-                <button onclick="dismissAlertBanner()" class="px-2.5 py-1 bg-white/20 rounded-lg font-bold">OK</button>
+            <!-- ==================== MODULE 1: වාහන විස්තර ==================== -->
+            <div id="vehiclesModuleContainer" class="space-y-3">
+                <!-- TAB 1: TEMPORARY VEHICLES -->
+                <section id="tempVehiclesView" class="space-y-3">
+                    <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-2xl space-y-2.5">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <h2 class="font-bold text-white flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                <span>Temporary Vehicle (<span id="statTempTotalCount">0</span>)</span>
+                            </h2>
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="downloadAllTemporaryVehicles()" class="px-2.5 py-2 bg-slate-800 text-emerald-300 border border-emerald-700/50 font-bold rounded-xl">PDF</button>
+                                <button onclick="openAddTempModal()" class="px-3 py-2 bg-emerald-600 text-white font-bold rounded-xl">+ Add</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-12 gap-1.5">
+                            <input type="text" id="tempSearchInput" oninput="renderTempVehicles()" placeholder="Vehicle No, Reg No, Name..." class="col-span-8 px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
+                            <input type="date" id="tempDateFilter" onchange="renderTempVehicles()" class="col-span-4 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
+                        </div>
+                    </div>
+                    <div id="tempVehiclesContainer" class="space-y-2.5"></div>
+                    <div id="tempEmptyState" class="hidden text-center py-8 bg-slate-900 border border-slate-800 rounded-2xl text-slate-400 font-bold">No temporary vehicles</div>
+                </section>
+
+                <!-- TAB 2: APPROVED VEHICLES -->
+                <section id="officeSheetView" class="hidden space-y-3">
+                    <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-2xl space-y-2.5">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <div>
+                                <h2 class="font-bold text-white">Approved Vehicle</h2>
+                                <p id="officeLastUpdatedText" class="text-slate-400"></p>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <button onclick="downloadApprovedVehiclePdf()" class="px-2.5 py-1.5 bg-emerald-600 text-white rounded-xl font-bold">PDF</button>
+                                <button onclick="fetchOfficeSheet(true)" class="px-2.5 py-1.5 bg-blue-600 text-white rounded-xl font-bold flex items-center gap-1">
+                                    <i id="officeRefreshIcon" data-lucide="refresh-cw" class="w-3 h-3"></i><span>Sync</span>
+                                </button>
+                            </div>
+                        </div>
+                        <input type="text" id="officeSearchInput" oninput="renderOfficeVehicles()" placeholder="Search vehicle, name, unit..." class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
+                    </div>
+                    <div id="officeVehiclesContainer" class="space-y-2.5"></div>
+                </section>
+
+                <!-- TAB 3: CHECK & PDF -->
+                <section id="verifyPdfView" class="hidden space-y-3">
+                    <div class="bg-slate-900 border border-slate-800 p-3 rounded-2xl space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <h2 class="font-bold text-white">Vehicle Check & Download</h2>
+                            <button onclick="clearVerifyInput()" class="px-2 py-1 bg-slate-800 text-slate-300 rounded-lg font-bold">Clear</button>
+                        </div>
+                        <textarea id="verifyNumbersInput" rows="3" oninput="runVehicleVerification()" placeholder="8790&#10;YM 8790" class="w-full p-2.5 font-mono font-bold uppercase bg-slate-800 border border-slate-700 rounded-xl text-white outline-none"></textarea>
+                        <div class="flex items-center justify-between gap-2">
+                            <span id="verifyMatchSummary" class="font-bold text-slate-300">Approved: 0 | Temp: 0 | Missing: 0</span>
+                            <button onclick="downloadGroupedPdf()" class="px-3.5 py-2 bg-emerald-600 text-white font-bold rounded-xl">Download PDF</button>
+                        </div>
+                    </div>
+                    <div id="verifyResultsPreview" class="space-y-3"></div>
+                </section>
             </div>
 
-            <!-- TAB 1: TEMPORARY VEHICLES -->
-            <section id="tempVehiclesView" class="space-y-3">
-                <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-2xl space-y-2.5">
-                    <div class="flex items-center justify-between gap-2 flex-wrap">
-                        <h2 class="font-bold text-white flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                            <span>Temporary Vehicle</span>
-                        </h2>
-                        <div class="flex items-center gap-1.5 flex-wrap">
-                            <button onclick="downloadAllTemporaryVehicles()" class="px-2.5 py-2 bg-slate-800 text-emerald-300 border border-emerald-700/50 font-bold rounded-xl">Download PDF</button>
-                            <button onclick="openAddTempModal()" class="px-3 py-2 bg-emerald-600 text-white font-bold rounded-xl">+ Add</button>
-                        </div>
-                    </div>
-                    <div id="tempCategoryBreakdown" class="flex flex-wrap gap-1.5"></div>
-                    <div class="grid grid-cols-12 gap-1.5">
-                        <input type="text" id="tempSearchInput" oninput="renderTempVehicles()" placeholder="Vehicle No, Reg No, Name..." class="col-span-8 px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
-                        <input type="date" id="tempDateFilter" onchange="renderTempVehicles()" class="col-span-4 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
-                    </div>
-                </div>
-                <div id="tempVehiclesContainer" class="space-y-2.5"></div>
-                <div id="tempEmptyState" class="hidden text-center py-8 bg-slate-900 border border-slate-800 rounded-2xl text-slate-400 font-bold">No temporary vehicles</div>
-            </section>
-
-            <!-- TAB 2: APPROVED VEHICLES -->
-            <section id="officeSheetView" class="hidden space-y-3">
-                <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-2xl space-y-2.5">
+            <!-- ==================== MODULE 2: දේශණ විස්තරය ==================== -->
+            <div id="lecturesModuleContainer" class="hidden space-y-3">
+                <!-- Top Control Header -->
+                <div class="bg-slate-900 border border-purple-700/50 p-3 rounded-2xl space-y-2.5">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
                         <div>
-                            <h2 class="font-bold text-white flex items-center gap-1.5">
-                                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-blue-400"></i>
-                                <span>Approved Vehicle</span>
+                            <h2 class="font-extrabold text-purple-300 flex items-center gap-1.5">
+                                <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+                                <span>දේශණ නාමලේඛණය (Lectures)</span>
                             </h2>
-                            <p id="officeLastUpdatedText" class="text-slate-400"></p>
+                            <p id="lectureSyncStatusText" class="text-slate-400">Auto-Syncing Master Personnel...</p>
                         </div>
-                        <div class="flex items-center gap-1 flex-wrap">
-                            <button onclick="downloadApprovedVehiclePdf()" class="px-2.5 py-1.5 bg-emerald-600 text-white rounded-xl font-bold">Download PDF</button>
-                            <button onclick="fetchOfficeSheet(true)" class="px-2.5 py-1.5 bg-blue-600 text-white rounded-xl font-bold flex items-center gap-1">
-                                <i id="officeRefreshIcon" data-lucide="refresh-cw" class="w-3 h-3"></i><span>Refresh</span>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <button onclick="fetchLectureSheet(true)" class="px-2.5 py-2 bg-blue-600 text-white rounded-xl font-bold flex items-center gap-1">
+                                <i id="lectureRefreshIcon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                                <span>Sync Sheet</span>
                             </button>
-                            <button id="officeConfigBtn" onclick="openAdminModal('sheet')" class="hidden px-2.5 py-1.5 bg-slate-800 text-slate-200 border border-slate-700 rounded-xl font-bold">Link</button>
+                            <button onclick="openLectureEditorModal()" class="px-3 py-2 bg-purple-600 text-white rounded-xl font-extrabold flex items-center gap-1">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                <span>+ අලුත් දේශණයක්</span>
+                            </button>
                         </div>
                     </div>
-                    <div id="officeCategoryBreakdown" class="flex flex-wrap gap-1.5"></div>
-                    <input type="text" id="officeSearchInput" oninput="renderOfficeVehicles()" placeholder="Search vehicle, name, unit, phone..." class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
-                </div>
-                <div id="officeNoLinkBox" class="hidden bg-slate-900 border border-slate-800 p-5 rounded-2xl text-center space-y-2">
-                    <p class="font-bold text-slate-300">Google Sheet URL missing</p>
-                    <button id="officeSetLinkPromptBtn" onclick="openAdminModal('sheet')" class="hidden px-3 py-2 bg-blue-600 text-white rounded-xl font-bold">Set Link</button>
-                </div>
-                <div id="officeErrorBox" class="hidden bg-red-950/70 border border-red-800 text-red-200 p-3 rounded-2xl"><p id="officeErrorDesc"></p></div>
-                <div id="officeVehiclesContainer" class="space-y-2.5"></div>
-            </section>
 
-            <!-- TAB 3: CHECK & DOWNLOAD -->
-            <section id="verifyPdfView" class="hidden space-y-3">
-                <div class="bg-slate-900 border border-slate-800 p-3 rounded-2xl space-y-2.5">
-                    <div class="flex items-center justify-between gap-2">
-                        <h2 class="font-bold text-white">Vehicle Check & Download</h2>
-                        <button onclick="clearVerifyInput()" class="px-2 py-1 bg-slate-800 text-slate-300 rounded-lg font-bold">Clear</button>
-                    </div>
-                    <div class="relative">
-                        <input type="text" id="quickSuggestInput" oninput="handleVehicleSuggest(this.value)" autocomplete="off"
-                            placeholder="Auto-suggest (e.g. 8790, YM)..."
-                            class="w-full px-3 py-2 font-mono font-bold uppercase bg-slate-800 border border-emerald-600/60 rounded-xl text-white outline-none">
-                        <div id="suggestDropdown" class="hidden mt-1 bg-slate-950 border border-slate-700 rounded-xl shadow-2xl max-h-48 overflow-y-auto divide-y divide-slate-800 z-20"></div>
-                    </div>
-                    <textarea id="verifyNumbersInput" rows="3" oninput="runVehicleVerification()" placeholder="8790&#10;YM 8790" class="w-full p-2.5 font-mono font-bold uppercase bg-slate-800 border border-slate-700 rounded-xl text-white outline-none"></textarea>
-                    <div class="flex items-center justify-between gap-2">
-                        <span id="verifyMatchSummary" class="font-bold text-slate-300">Approved: 0 | Temp: 0 | Missing: 0 | Unknown: 0</span>
-                        <button onclick="downloadGroupedPdf()" class="px-3.5 py-2 bg-emerald-600 text-white font-bold rounded-xl">Download PDF</button>
+                    <div class="grid grid-cols-12 gap-1.5">
+                        <input type="text" id="lectureSearchInput" oninput="renderLectureSessions()" placeholder="මාතෘකාව, දේශකයා, Svc No, නම සොයන්න..." class="col-span-8 px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
+                        <div class="col-span-4 bg-slate-950 border border-slate-800 rounded-xl px-2 flex items-center justify-center font-bold text-emerald-400">
+                            Master DB: <span id="masterPersonnelCount" class="ml-1">0</span>
+                        </div>
                     </div>
                 </div>
-                <div id="verifyResultsPreview" class="space-y-3"></div>
-            </section>
+
+                <!-- Lecture Sessions List (Matches Google Sheet Layout) -->
+                <div id="lectureSessionsContainer" class="space-y-3"></div>
+                <div id="lectureEmptyState" class="hidden text-center py-8 bg-slate-900 border border-slate-800 rounded-2xl text-slate-400 font-bold">
+                    දේශණ දත්ත නොමැත. Admin පැනලයෙන් Google Sheet Link එක එක් කරන්න හෝ "+ අලුත් දේශණයක්" ඔබන්න.
+                </div>
+            </div>
         </main>
     </div>
 
-    <!-- CHAT & REQUESTS MODAL -->
-    <div id="chatModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex items-end sm:items-center justify-center p-0 sm:p-3">
-        <div class="bg-slate-900 w-full max-w-lg rounded-t-2xl sm:rounded-2xl border border-slate-700 p-4 flex flex-col max-h-[92vh] space-y-2">
+    <!-- LECTURE CREATE / EDIT MODAL (WITH AUTO-FILL BY SVC NO & DIRECT SHEET SAVE) -->
+    <div id="lectureEditorModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex items-end sm:items-center justify-center p-0 sm:p-3 overflow-y-auto">
+        <div class="bg-slate-900 w-full max-w-3xl rounded-t-2xl sm:rounded-2xl border border-purple-600/60 p-4 space-y-3 my-auto max-h-[94vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <h3 id="lectureEditorHeading" class="font-extrabold text-purple-300">අලුත් දේශණ නාමලේඛණයක්</h3>
+                <button onclick="closeLectureEditorModal()" class="p-1.5 bg-slate-800 rounded-lg text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+
+            <input type="hidden" id="editingLectureSessionId" value="">
+
+            <!-- Header Details (Exact Sheet Top 5 Rows) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-slate-950 p-3 rounded-xl border border-slate-800">
+                <div class="sm:col-span-2">
+                    <label class="text-slate-300 font-bold block mb-0.5">දේශණය (මාතෘකාව) *</label>
+                    <input type="text" id="lecTopicInput" required placeholder="උදා: යුද්ධහමුදා විනය හා පැවැත්ම" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
+                </div>
                 <div>
-                    <h3 id="chatModalTitle" class="font-extrabold text-white">Request Desk</h3>
-                    <p id="chatModalSubtitle" class="text-slate-400">Live Chat & File Share</p>
+                    <label class="text-slate-300 font-bold block mb-0.5">දේශකයා *</label>
+                    <input type="text" id="lecLecturerInput" required placeholder="උදා: කෝප්‍රල් පෙරේරා බීඑම්එම්" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
                 </div>
-                <div class="flex items-center gap-1.5">
-                    <button id="deleteAllChatBtn" type="button" onclick="deleteAllVisibleChats()" class="hidden px-2 py-1 rounded-lg bg-red-950 text-red-300 border border-red-700/60 font-bold">Delete All</button>
-                    <button onclick="closeChatModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+                <div>
+                    <label class="text-slate-300 font-bold block mb-0.5">ස්ථානය *</label>
+                    <input type="text" id="lecVenueInput" required placeholder="උදා: ඉංජිසේමු" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
+                </div>
+                <div>
+                    <label class="text-slate-300 font-bold block mb-0.5">දිනය *</label>
+                    <input type="text" id="lecDateInput" required placeholder="2026.12.11" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
+                </div>
+                <div>
+                    <label class="text-slate-300 font-bold block mb-0.5">වේලාව *</label>
+                    <input type="text" id="lecTimeInput" required placeholder="1030 - 1230" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
                 </div>
             </div>
-            <div id="adminChatFilterBox" class="hidden">
-                <input type="text" id="adminChatFilterInput" oninput="renderChatMessages()" placeholder="Filter by Reg No, Phone, Gmail..." class="w-full px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-xl text-white outline-none">
-            </div>
-            <div id="chatMessagesContainer" class="flex-1 overflow-y-auto py-2 space-y-2 min-h-[150px]"></div>
 
-            <div id="replyContextBanner" class="hidden items-center justify-between bg-sky-950/80 border border-sky-500/60 px-2.5 py-1.5 rounded-xl text-sky-200">
-                <span id="replyContextText" class="truncate font-bold"></span>
-                <button type="button" onclick="clearReplyContext()" class="text-red-300 font-extrabold ml-2">✕</button>
+            <!-- Add Attendee Form (Auto-fills from Master DB on Svc No typing!) -->
+            <div class="bg-slate-800/70 border border-slate-700 p-3 rounded-xl space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-emerald-400">+ සහභාගී වන්නන් එක් කරන්න (Svc No ගැසූ විට විස්තර Auto-Fill වේ)</span>
+                    <span id="svcAutoMatchBadge" class="hidden px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-600 font-bold">Auto-Filled!</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <div>
+                        <label class="text-slate-400 block">Svc No *</label>
+                        <input type="text" id="attSvcNo" oninput="handleSvcNoAutoFill(this.value)" placeholder="S/245900" class="w-full px-2 py-1.5 uppercase font-mono font-bold bg-slate-900 border border-emerald-500/60 rounded-lg text-white">
+                    </div>
+                    <div>
+                        <label class="text-slate-400 block">Rank *</label>
+                        <input type="text" id="attRank" placeholder="S/SGT / CPL / SPR" class="w-full px-2 py-1.5 uppercase bg-slate-900 border border-slate-700 rounded-lg text-white">
+                    </div>
+                    <div class="col-span-2">
+                        <label class="text-slate-400 block">Name *</label>
+                        <input type="text" id="attName" placeholder="KUMARARATHNA BM" class="w-full px-2 py-1.5 uppercase bg-slate-900 border border-slate-700 rounded-lg text-white">
+                    </div>
+                    <div>
+                        <label class="text-slate-400 block">Unit *</label>
+                        <input type="text" id="attUnit" placeholder="14 CBRNE" class="w-full px-2 py-1.5 uppercase bg-slate-900 border border-slate-700 rounded-lg text-white">
+                    </div>
+                    <div>
+                        <label class="text-slate-400 block">Working Place</label>
+                        <input type="text" id="attWorkingPlace" placeholder="ENGR DIV" class="w-full px-2 py-1.5 uppercase bg-slate-900 border border-slate-700 rounded-lg text-white">
+                    </div>
+                    <div>
+                        <label class="text-slate-400 block">SFHQ</label>
+                        <input type="text" id="attSfhq" placeholder="(W)" class="w-full px-2 py-1.5 uppercase bg-slate-900 border border-slate-700 rounded-lg text-white">
+                    </div>
+                    <div>
+                        <label class="text-slate-400 block">DIV / BDE</label>
+                        <div class="grid grid-cols-2 gap-1">
+                            <input type="text" id="attDiv" placeholder="DIV" class="w-full px-1.5 py-1.5 uppercase bg-slate-900 border border-slate-700 rounded-lg text-white">
+                            <input type="text" id="attBde" placeholder="BDE" class="w-full px-1.5 py-1.5 uppercase bg-slate-900 border border-slate-700 rounded-lg text-white">
+                        </div>
+                    </div>
+                </div>
+                <button type="button" onclick="addAttendeeToDraft()" class="w-full py-2 bg-emerald-600 text-white font-extrabold rounded-xl">+ ලැයිස්තුවට Add කරන්න</button>
             </div>
 
-            <form id="directChatForm" onsubmit="sendDirectChatMessage(event)" class="hidden pt-2 border-t border-slate-800 space-y-1.5">
-                <div id="adminChatTargetRow" class="hidden">
-                    <input type="text" id="adminChatTargetRegNo" placeholder="Target Operator Reg No (e.g. S/680746)" oninput="this.value=this.value.toUpperCase()" class="w-full px-2.5 py-1.5 uppercase bg-slate-800 border border-slate-700 rounded-xl text-white">
-                </div>
-                <div id="chatAttachmentPreview" class="hidden flex items-center justify-between bg-slate-950 border border-slate-700 px-2.5 py-1 rounded-lg text-slate-300">
-                    <span id="chatAttachmentName" class="truncate"></span>
-                    <button type="button" onclick="clearChatAttachment()" class="text-red-400 font-bold ml-2">✕</button>
-                </div>
-                <div class="flex items-center gap-1.5">
-                    <label class="p-2 rounded-xl bg-slate-800 border border-slate-700 text-blue-300 cursor-pointer shrink-0" title="Attach Photo/File">
-                        <i data-lucide="paperclip" class="w-4 h-4"></i>
-                        <input type="file" id="chatFileInput" accept="image/*,.pdf,.doc,.docx,.txt,.csv" onchange="handleChatFileSelect(event)" class="hidden">
-                    </label>
-                    <input type="text" id="directChatInput" placeholder="Write message to Admin / Operator..." class="flex-1 px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
-                    <button type="submit" class="px-3 py-2 bg-blue-600 text-white font-bold rounded-xl shrink-0">Send</button>
-                </div>
-            </form>
-            <div id="guestChatActions" class="pt-2 border-t border-slate-800 space-y-2">
-                <input type="text" id="guestReqRegNo" placeholder="Reg No (e.g. S/680746)" oninput="this.value=this.value.toUpperCase()" class="w-full px-2.5 py-2 uppercase bg-slate-800 border border-slate-700 rounded-xl text-white">
-                <div class="grid grid-cols-3 gap-1.5">
-                    <button type="button" onclick="sendResetPinRequest()" class="py-2 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-xl font-extrabold">RESET MY PIN</button>
-                    <button type="button" onclick="openChangeEmailAuthModal()" class="py-2 bg-blue-950/70 text-blue-300 border border-blue-700/50 rounded-xl font-extrabold">Change Gmail</button>
-                    <button type="button" onclick="openNewOperatorRequestModal()" class="py-2 bg-emerald-950/70 text-emerald-300 border border-emerald-700/50 rounded-xl font-extrabold">NEW OP</button>
-                </div>
+            <!-- Draft Table Preview (9 Columns: S/N, Svc No, Rank, Name, Unit, Working Place, SFHQ, DIV, BDE) -->
+            <div class="overflow-x-auto border border-slate-800 rounded-xl">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-slate-950 text-slate-300 font-bold">
+                        <tr>
+                            <th class="p-2 border-b border-slate-800">S/N</th>
+                            <th class="p-2 border-b border-slate-800">Svc No</th>
+                            <th class="p-2 border-b border-slate-800">Rank</th>
+                            <th class="p-2 border-b border-slate-800">Name</th>
+                            <th class="p-2 border-b border-slate-800">Unit</th>
+                            <th class="p-2 border-b border-slate-800">Working Place</th>
+                            <th class="p-2 border-b border-slate-800">SFHQ</th>
+                            <th class="p-2 border-b border-slate-800">DIV</th>
+                            <th class="p-2 border-b border-slate-800">BDE</th>
+                            <th class="p-2 border-b border-slate-800">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lectureDraftTableBody" class="divide-y divide-slate-800 bg-slate-900"></tbody>
+                </table>
             </div>
-            <div id="operatorChatActions" class="hidden pt-1 grid grid-cols-2 gap-1.5">
-                <button type="button" onclick="sendResetPinRequest()" class="py-1.5 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-xl font-extrabold">RESET MY PIN</button>
-                <button type="button" onclick="openChangeEmailAuthModal()" class="py-1.5 bg-blue-950/70 text-blue-300 border border-blue-700/50 rounded-xl font-extrabold">Change Gmail</button>
-                <button type="button" onclick="openExitOperatorModal()" class="py-1.5 bg-red-950/70 text-red-300 border border-red-700/50 rounded-xl font-extrabold">EXIT MY OP</button>
-                <button type="button" onclick="openNewOperatorRequestModal()" class="py-1.5 bg-emerald-950/70 text-emerald-300 border border-emerald-700/50 rounded-xl font-extrabold">NEW OP</button>
-            </div>
+
+            <button type="button" onclick="saveLectureSessionToCloudAndSheet()" class="w-full py-3 bg-purple-600 hover:bg-purple-500 text-white font-extrabold rounded-xl shadow-lg">
+                Save & Sync to Google Sheet
+            </button>
         </div>
     </div>
-
-    <!-- CHANGE GMAIL AUTH & FORM MODALS -->
-    <div id="changeEmailAuthModal" class="hidden fixed inset-0 z-[54] bg-slate-950/90 flex items-center justify-center p-3">
-        <div class="bg-slate-900 border border-blue-600/60 rounded-2xl max-w-xs w-full p-4 space-y-2.5">
-            <div class="flex justify-between items-center border-b border-slate-800 pb-2"><h4 class="font-extrabold text-blue-300">Verify Reg No & PIN</h4><button onclick="closeChangeEmailAuthModal()" class="p-1 bg-slate-800 rounded-lg text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button></div>
-            <form onsubmit="verifyChangeEmailGate(event)" class="space-y-2">
-                <input type="text" id="chgAuthRegNo" required placeholder="Reg No" oninput="this.value=this.value.toUpperCase()" class="w-full px-2.5 py-2 uppercase bg-slate-800 border border-slate-700 rounded-xl text-white">
-                <input type="password" id="chgAuthPin" required inputmode="numeric" maxlength="6" placeholder="Current PIN" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
-                <button type="submit" class="w-full py-2.5 bg-blue-600 text-white font-bold rounded-xl">Continue</button>
-            </form>
-        </div>
-    </div>
-    <div id="changeEmailModal" class="hidden fixed inset-0 z-[55] bg-slate-950/90 flex items-center justify-center p-3">
-        <div class="bg-slate-900 border border-blue-600/60 rounded-2xl max-w-md w-full p-4 space-y-2.5">
-            <div class="flex justify-between items-center border-b border-slate-800 pb-2"><h4 class="font-extrabold text-blue-300">Change Gmail Request</h4><button onclick="closeChangeEmailModal()" class="p-1 bg-slate-800 rounded-lg text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button></div>
-            <form id="changeEmailForm" onsubmit="submitChangeEmailRequest(event)" class="space-y-2">
-                <input type="email" id="chgOldEmail" required placeholder="Old Gmail" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
-                <input type="email" id="chgNewEmail" required placeholder="New Gmail" class="w-full px-2.5 py-2 bg-slate-800 border border-blue-500/60 rounded-xl text-white">
-                <input type="text" id="chgRegNo" readonly class="w-full px-2.5 py-2 uppercase bg-slate-950 border border-slate-800 rounded-xl text-slate-300">
-                <select id="chgRank" class="rank-select w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"></select>
-                <input type="text" id="chgName" required placeholder="Name" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
-                <input type="text" id="chgUnit" required placeholder="Unit" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
-                <input type="tel" id="chgPhone" required placeholder="Phone" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white">
-                <button type="submit" class="w-full py-2.5 bg-blue-600 text-white font-bold rounded-xl">Send to Admin</button>
-            </form>
-        </div>
-    </div>
-    <div id="exitOpModal" class="hidden fixed inset-0 z-[55] bg-slate-950/90 flex items-center justify-center p-3">
-        <div class="bg-slate-900 border border-red-700/60 rounded-2xl max-w-xs w-full p-4 space-y-3"><h4 class="font-extrabold text-red-400">EXIT MY OPERATOR</h4><form onsubmit="submitExitOperatorRequest(event)" class="space-y-2.5"><input type="password" id="exitOpPinInput" required inputmode="numeric" maxlength="6" placeholder="PIN" class="w-full px-3 py-2 text-center bg-slate-800 border border-slate-700 rounded-xl text-white"><div class="flex justify-end gap-2"><button type="button" onclick="closeExitOperatorModal()" class="px-3 py-1.5 bg-slate-800 rounded-lg font-bold">Cancel</button><button type="submit" class="px-3 py-1.5 bg-red-600 text-white rounded-lg font-bold">Send</button></div></form></div>
-    </div>
-    <div id="newOpRequestModal" class="hidden fixed inset-0 z-[55] bg-slate-950/90 flex items-center justify-center p-3">
-        <div class="bg-slate-900 border border-emerald-700/50 rounded-2xl max-w-md w-full p-4 space-y-2.5"><div class="flex justify-between items-center border-b border-slate-800 pb-2"><h4 class="font-extrabold text-emerald-400">NEW OPERATOR</h4><button onclick="closeNewOperatorRequestModal()" class="p-1 bg-slate-800 rounded-lg text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button></div><form id="newOpReqForm" onsubmit="submitNewOperatorRequest(event)" class="space-y-2"><input type="text" id="reqOpRegNo" required placeholder="Reg No" class="w-full px-2.5 py-2 uppercase bg-slate-800 border border-slate-700 rounded-xl text-white"><select id="reqOpRank" class="rank-select w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"></select><input type="text" id="reqOpName" required placeholder="Name" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"><input type="text" id="reqOpUnit" required placeholder="Unit" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"><input type="email" id="reqOpEmail" required placeholder="Gmail" class="w-full px-2.5 py-2 bg-slate-800 border border-emerald-600/60 rounded-xl text-white"><input type="tel" id="reqOpPhone" required placeholder="Phone" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"><button type="submit" class="w-full py-2.5 bg-emerald-600 text-white font-bold rounded-xl">Send to Admin</button></form></div>
-    </div>
-    <div id="adminReviewNewOpModal" class="hidden fixed inset-0 z-[56] bg-slate-950/90 flex items-center justify-center p-3"><div class="bg-slate-900 border border-amber-500/60 rounded-2xl max-w-sm w-full p-4 space-y-3"><div class="flex justify-between items-center border-b border-slate-800 pb-2"><h4 class="font-extrabold text-amber-400">Review New Operator</h4><button onclick="closeAdminReviewNewOpModal()" class="p-1 bg-slate-800 rounded-lg text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button></div><div id="reviewNewOpDetailsBox" class="bg-slate-950 border border-slate-800 p-3 rounded-xl space-y-1"></div><button onclick="approveNewOperatorRequest()" class="w-full py-2.5 bg-emerald-600 text-white font-extrabold rounded-xl">Approve & Send Code</button><input type="text" id="correctionReasonInput" placeholder="Reason..." class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"><button onclick="rejectNewOperatorRequest()" class="w-full py-2 bg-red-950 text-red-200 border border-red-700 font-bold rounded-xl">Reject</button></div></div>
-    <div id="pinDispatchModal" class="hidden fixed inset-0 z-[60] bg-slate-950/90 flex items-center justify-center p-3"><div class="bg-slate-900 border border-amber-500/60 rounded-2xl max-w-xs w-full p-4 space-y-3 text-center"><h4 class="font-extrabold text-white">One-Time Code</h4><p id="dispatchTargetInfo" class="text-slate-300"></p><div id="dispatchPinDisplay" class="bg-slate-950 border border-slate-800 py-2 rounded-xl font-mono text-base font-extrabold tracking-[0.35em] text-amber-400"></div><p id="dispatchStatusNote" class="font-bold"></p><button onclick="document.getElementById('pinDispatchModal').classList.add('hidden')" class="w-full py-2 bg-slate-800 text-white rounded-xl font-bold">Close</button></div></div>
 
     <!-- ADD / EDIT TEMPORARY VEHICLE MODAL -->
     <div id="addTempModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex items-end sm:items-center justify-center p-0 sm:p-3 overflow-y-auto">
@@ -411,24 +395,22 @@
                     <div><label class="text-slate-300 font-bold block mb-0.5">Phone *</label><input type="tel" id="tempPhone" required class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"></div>
                 </div>
                 <div><label class="text-slate-300 font-bold block mb-0.5">Approving Officer *</label><input type="text" id="tempApprovingOfficer" required class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"></div>
-                <div class="grid grid-cols-2 gap-2 bg-slate-950 p-2 rounded-xl border border-slate-800"><input type="text" id="lockedTimestampInput" disabled readonly class="px-2 py-1.5 font-mono bg-slate-900 rounded text-slate-300"><input type="text" id="lockedUpdatedByInput" disabled readonly class="px-2 py-1.5 bg-slate-900 rounded text-emerald-400"></div>
-                <button type="submit" id="submitTempBtn" class="w-full py-2.5 bg-emerald-600 text-white font-bold rounded-xl">Save</button>
+                <button type="submit" class="w-full py-2.5 bg-emerald-600 text-white font-bold rounded-xl">Save</button>
             </form>
         </div>
     </div>
 
-    <!-- ADMIN MODAL -->
+    <!-- ADMIN MODAL (ONLY ADMIN CAN ADD SHEET LINKS & GRANT LECTURE ACCESS) -->
     <div id="adminModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex items-end sm:items-center justify-center p-0 sm:p-3 overflow-y-auto">
         <div class="bg-slate-900 w-full max-w-xl rounded-t-2xl sm:rounded-2xl border border-slate-700 p-4 space-y-3 my-auto max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-800 pb-2"><h3 class="font-extrabold text-amber-400">Admin Panel</h3><button onclick="closeAdminModal()" class="p-1.5 bg-slate-800 rounded-lg text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button></div>
-            <div class="grid grid-cols-3 gap-1.5 bg-slate-950 p-1 rounded-xl">
-                <button id="adminSubTabUsers" onclick="switchAdminSubTab('users')" class="py-1.5 rounded-lg font-bold bg-amber-500 text-slate-950">Operators</button>
-                <button id="adminSubTabSheet" onclick="switchAdminSubTab('sheet')" class="py-1.5 rounded-lg font-bold text-slate-400">Sheets & API</button>
-                <button id="adminSubTabHints" onclick="switchAdminSubTab('hints')" class="py-1.5 rounded-lg font-bold text-slate-400">Hints</button>
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-950 p-1 rounded-xl">
+                <button id="adminSubTabUsers" onclick="switchAdminSubTab('users')" class="py-1.5 rounded-lg font-bold bg-amber-500 text-slate-950">Operators & Access</button>
+                <button id="adminSubTabSheet" onclick="switchAdminSubTab('sheet')" class="py-1.5 rounded-lg font-bold text-slate-400">Google Sheet Links</button>
             </div>
             <div id="adminUsersSection" class="space-y-2.5">
                 <form id="adminUserForm" onsubmit="saveAuthorizedUser(event)" class="bg-slate-800/60 p-3 rounded-xl space-y-2">
-                    <div class="flex justify-between items-center"><span id="userFormHeading" class="font-extrabold text-amber-400">+ Operator (Auto Gmail Code)</span><button type="button" id="cancelEditUserBtn" onclick="resetAdminUserForm()" class="hidden text-slate-300 underline">Cancel</button></div>
+                    <span class="font-extrabold text-amber-400 block">+ Add / Update Operator</span>
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                         <input type="text" id="usrRegNo" required placeholder="Reg No" oninput="this.value = this.value.toUpperCase()" class="px-2.5 py-1.5 uppercase bg-slate-900 border border-slate-700 rounded-lg text-white">
                         <select id="usrRank" class="rank-select px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white"></select>
@@ -436,28 +418,46 @@
                         <input type="text" id="usrUnit" required placeholder="Unit" class="px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white">
                         <input type="email" id="usrEmail" required placeholder="Gmail" class="px-2.5 py-1.5 bg-slate-900 border border-amber-500/60 rounded-lg text-amber-200">
                         <input type="tel" id="usrPhone" required placeholder="Phone" class="px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white">
-                        <input type="text" id="usrCodePreview" readonly placeholder="Auto Gmail Code" class="px-2.5 py-1.5 font-mono bg-slate-950 border border-slate-800 rounded-lg text-emerald-400">
                         <select id="usrStatus" class="px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white"><option value="Active">Active</option><option value="Blocked">Blocked</option></select>
-                        <button type="submit" class="col-span-2 py-1.5 bg-amber-500 text-slate-950 font-extrabold rounded-lg">Create & Send Code</button>
+                        <label class="col-span-2 flex items-center gap-2 px-2.5 py-1.5 bg-slate-900 border border-purple-600/50 rounded-lg text-purple-300 font-bold cursor-pointer">
+                            <input type="checkbox" id="usrLectureAccess" class="w-4 h-4 accent-purple-500">
+                            <span>දේශණ විස්තරය Access දෙන්න</span>
+                        </label>
+                        <button type="submit" class="col-span-2 sm:col-span-3 py-2 bg-amber-500 text-slate-950 font-extrabold rounded-lg">Save & Send Code</button>
                     </div>
                 </form>
                 <div id="adminUsersList" class="space-y-1.5 max-h-60 overflow-y-auto"></div>
             </div>
-            <div id="adminSheetSection" class="hidden space-y-2">
-                <label class="block text-slate-300 font-bold">Approved Vehicles Google Sheet URL</label>
-                <input type="url" id="adminSheetUrlInput" placeholder="https://docs.google.com/spreadsheets/d/..." class="w-full px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white">
-                <label class="block text-slate-300 font-bold pt-1">Apps Script Webhook URL</label>
-                <input type="url" id="adminGatewayUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white">
-                <button onclick="saveGlobalSheetUrl()" class="w-full py-2 bg-blue-600 text-white font-bold rounded-lg">Save Settings</button>
-            </div>
-            <div id="adminHintsSection" class="hidden space-y-2">
-                <div id="adminHintsFormContainer" class="space-y-1.5 max-h-60 overflow-y-auto"></div>
-                <button onclick="saveCustomHints()" class="w-full py-2 bg-emerald-600 text-white font-bold rounded-lg">Save Hints</button>
+            <div id="adminSheetSection" class="hidden space-y-2.5">
+                <div>
+                    <label class="block text-purple-300 font-bold mb-1">1. දේශණ විස්තරය Google Sheet Link (Admin Only) *</label>
+                    <input type="url" id="adminLectureSheetUrlInput" placeholder="https://docs.google.com/spreadsheets/d/..." class="w-full px-2.5 py-2 bg-slate-900 border border-purple-600/60 rounded-lg text-white">
+                </div>
+                <div>
+                    <label class="block text-blue-300 font-bold mb-1">2. Approved Vehicles Google Sheet Link</label>
+                    <input type="url" id="adminSheetUrlInput" placeholder="https://docs.google.com/spreadsheets/d/..." class="w-full px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white">
+                </div>
+                <div>
+                    <label class="block text-slate-300 font-bold mb-1">3. Apps Script Webhook URL (2-Way Sheet Save & OTP)</label>
+                    <input type="url" id="adminGatewayUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white">
+                </div>
+                <button onclick="saveGlobalSheetUrl()" class="w-full py-2.5 bg-blue-600 text-white font-extrabold rounded-lg">Save Links & Sync Now</button>
             </div>
         </div>
     </div>
 
-    <div id="hintPopupModal" class="hidden fixed inset-0 z-[65] bg-slate-950/85 flex items-center justify-center p-3"><div class="bg-slate-900 border border-amber-500/60 rounded-2xl max-w-xs w-full p-4 space-y-2"><div class="flex justify-between text-amber-400 font-extrabold"><span id="hintPopupTitle">Hint</span><button onclick="document.getElementById('hintPopupModal').classList.add('hidden')">✕</button></div><p id="hintPopupBody" class="text-slate-200"></p></div></div>
+    <!-- CHAT MODAL -->
+    <div id="chatModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex items-end sm:items-center justify-center p-0 sm:p-3">
+        <div class="bg-slate-900 w-full max-w-lg rounded-t-2xl sm:rounded-2xl border border-slate-700 p-4 flex flex-col max-h-[85vh] space-y-2">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2"><h3 class="font-extrabold text-white">Request Desk</h3><button onclick="closeChatModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+            <div id="chatMessagesContainer" class="flex-1 overflow-y-auto py-2 space-y-2 min-h-[140px]"></div>
+            <form id="directChatForm" onsubmit="sendDirectChatMessage(event)" class="hidden pt-2 border-t border-slate-800 flex gap-1.5">
+                <input type="text" id="directChatInput" placeholder="Write message..." class="flex-1 px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
+                <button type="submit" class="px-3 py-2 bg-blue-600 text-white font-bold rounded-xl">Send</button>
+            </form>
+        </div>
+    </div>
+
     <div id="confirmModal" class="hidden fixed inset-0 z-[60] bg-slate-950/85 flex items-center justify-center p-3"><div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xs w-full p-4 space-y-3"><h4 id="confirmTitle" class="font-bold text-white"></h4><p id="confirmMessage" class="text-slate-300"></p><div class="flex justify-end gap-2"><button onclick="closeConfirmModal(false)" class="px-3 py-1.5 bg-slate-800 rounded-lg font-bold">No</button><button onclick="closeConfirmModal(true)" class="px-3 py-1.5 bg-red-600 text-white rounded-lg font-bold">Yes</button></div></div></div>
     <div id="toastBox" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[70] hidden bg-slate-800 border border-slate-700 text-white px-3.5 py-2 rounded-full shadow-2xl font-bold"><span id="toastText"></span></div>
     <div id="printReportRoot" class="hidden"></div>
@@ -480,290 +480,901 @@
         const APPS_SCRIPT_OTP_URL = "https://script.google.com/macros/s/AKfycbw4tDpWpb4g4JFd-2ysVgUOKuAVEdjqDVhfo8qGSu7GpLgHxhDlfm_8KssaK1LpIQRlRg/exec";
         const ADMIN_EMAIL = "amilalasantha940703@gmail.com";
         const RANKS = ["සා/සෙ", "ලා/කෝ", "කෝප්‍රල්", "සැරයන්", "මා/සැ", "බනි 2", "බනි 1"];
-        const EDIT_WINDOW_MS = 60 * 60 * 1000;
-        const CHAT_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
         const ONE_TIME_CODE_TTL_MS = 10 * 60 * 1000;
-        const EMAIL_CHANGE_OTP_TTL_MS = 2 * 60 * 1000;
-        const SEEN_CHAT_STORAGE_KEY = "vp_seen_chat_ids_v4";
-
-        const TYPE_COLORS = {
-            'Car': { badge: 'bg-sky-500/20 text-sky-300 border-sky-500/40', hex: '#0284c7', bgHex: '#e0f2fe' },
-            'Van': { badge: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40', hex: '#4f46e5', bgHex: '#e0e7ff' },
-            'Motorbike': { badge: 'bg-amber-500/20 text-amber-300 border-amber-500/40', hex: '#d97706', bgHex: '#fef3c7' },
-            'Three-Wheeler': { badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40', hex: '#059669', bgHex: '#d1fae5' },
-            'Cab / Jeep': { badge: 'bg-violet-500/20 text-violet-300 border-violet-500/40', hex: '#7c3aed', bgHex: '#ede9fe' },
-            'Lorry / Truck': { badge: 'bg-rose-500/20 text-rose-300 border-rose-500/40', hex: '#e11d48', bgHex: '#ffe4e6' },
-            'Bus': { badge: 'bg-teal-500/20 text-teal-300 border-teal-500/40', hex: '#0d9488', bgHex: '#ccfbf1' },
-            'Other': { badge: 'bg-slate-500/20 text-slate-300 border-slate-500/40', hex: '#475569', bgHex: '#f1f5f9' }
-        };
-        const DEFAULT_HINTS = { loginRegNo: "S/680746", loginPin: "PIN or 1-time Gmail code", tempVehicleNo: "WP ABC-1234 / YM 8790", tempVehicleType: "Vehicle type" };
 
         let db = null;
         const state = {
-            currentUser: null, pendingPinChangeUser: null, verifiedChangeEmailAuth: null, editingOperatorRegNo: null, chatAttachment: null, replyContext: null,
-            adminEmailVerified: false, generatedAdminOtp: null, otpExpiresAt: 0,
-            usersList: [], tempVehicles: [], officeSheetUrl: '', gatewayWebhookUrl: '', officeVehicles: [], officeHeaders: [],
-            officeKnownHashes: new Set(), isFirstOfficeLoad: true,
-            tempCategoryFilter: 'ALL', officeCategoryFilter: 'ALL',
-            chatMessages: [], chatModalOpen: false, seenChatIds: new Set(), fieldHints: { ...DEFAULT_HINTS },
-            reviewingChatMsgId: null, activeTab: 'temp', soundEnabled: true, timestampInterval: null, officeTimer: null,
-            confirmCallback: null, deferredInstallPrompt: null,
-            lastVerifyData: { officeMatched: [], tempMatched: [], missingTempInLot: [], notFoundList: [] }
+            currentUser: null, pendingPinChangeUser: null,
+            generatedAdminOtp: null, otpExpiresAt: 0,
+            usersList: [], tempVehicles: [],
+            officeSheetUrl: '', lectureSheetUrl: '', gatewayWebhookUrl: '',
+            officeVehicles: [], officeHeaders: [],
+            lectureSessions: [], masterPersonnelMap: new Map(),
+            draftAttendees: [],
+            chatMessages: [], activeModule: 'vehicles', activeVehicleTab: 'temp',
+            confirmCallback: null, lastVerifyData: { officeMatched: [], tempMatched: [], missingTempInLot: [], notFoundList: [] }
         };
 
-        function populateRankSelects() { document.querySelectorAll('.rank-select').forEach(sel => { sel.innerHTML = RANKS.map(r => `<option value="${r}">${r}</option>`).join(''); }); }
-        document.addEventListener('pointerdown', (e) => { const btn = e.target.closest('button, label.cursor-pointer'); if (!btn) return; btn.classList.add('btn-click-highlight'); clearTimeout(btn._hlTimer); btn._hlTimer = setTimeout(() => btn.classList.remove('btn-click-highlight'), 450); }, true);
-
         const docKeyForReg = (regNo) => String(regNo || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '_');
+        const normalizeSvcKey = (svc) => String(svc || '').trim().toUpperCase().replace(/\s+/g, ' ');
         const isValidGmail = (email) => /^[a-z0-9._%+-]+@gmail\.com$/i.test(String(email || '').trim());
         const generateRandomCode = () => String(Math.floor(100000 + Math.random() * 900000));
         const norm = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 
-        function normalizeCategory(rawType) {
-            const t = String(rawType || '').trim().toLowerCase();
-            if (!t) return 'Other';
-            if (t.includes('car')) return 'Car';
-            if (t.includes('van')) return 'Van';
-            if (t.includes('bike') || t.includes('moto')) return 'Motorbike';
-            if (t.includes('three') || t.includes('tuk')) return 'Three-Wheeler';
-            if (t.includes('cab') || t.includes('jeep') || t.includes('suv')) return 'Cab / Jeep';
-            if (t.includes('lorry') || t.includes('truck')) return 'Lorry / Truck';
-            if (t.includes('bus')) return 'Bus';
-            return String(rawType || 'Other').trim();
-        }
-        function getTypeTheme(type) { return TYPE_COLORS[normalizeCategory(type)] || TYPE_COLORS.Other; }
-        function groupVehiclesByCategory(list) { const map = new Map(); list.forEach(v => { const cat = normalizeCategory(v.vehicleType); if (!map.has(cat)) map.set(cat, []); map.get(cat).push(v); }); return [...map.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])); }
-        function renderCategoryPills(containerId, list, activeFilter, onClickFnName) {
-            const el = document.getElementById(containerId); if (!el) return;
-            const grouped = groupVehiclesByCategory(list);
-            const allPill = `<button type="button" onclick="${onClickFnName}('ALL')" class="px-2.5 py-1 rounded-full font-bold border ${activeFilter === 'ALL' ? 'bg-white text-slate-950 border-white' : 'bg-slate-950 text-slate-300 border-slate-700'}">All (${list.length})</button>`;
-            const pills = grouped.map(([cat, items]) => `<button type="button" onclick="${onClickFnName}('${escapeHtml(cat)}')" class="px-2.5 py-1 rounded-full font-bold border ${activeFilter === cat ? 'ring-2 ring-white ' : ''}${getTypeTheme(cat).badge}">${escapeHtml(cat)} (${items.length})</button>`).join('');
-            el.innerHTML = allPill + pills;
-        }
-        window.setTempCategoryFilter = (cat) => { state.tempCategoryFilter = cat; renderTempVehicles(); };
-        window.setOfficeCategoryFilter = (cat) => { state.officeCategoryFilter = cat; renderOfficeVehicles(); };
-
-        function extractPhoneHref(raw) {
-            const s = String(raw || '').trim(); if (!s || s === '-') return '';
-            const match = s.match(/(?:\+94|0094|0)?7\d[\d\s-]{7,11}|(?:\+?\d[\d\s-]{7,14})/); if (!match) return '';
-            let digits = match[0].replace(/[^0-9+]/g, ''); if (digits.startsWith('0094')) digits = '+94' + digits.slice(4); if (/^947\d{8}$/.test(digits)) digits = '+' + digits;
-            return digits.length >= 9 ? digits : '';
-        }
-        function renderPhoneCallHtml(raw, label = '') {
-            const tel = extractPhoneHref(raw); if (!tel) return `<b class="text-slate-100">${escapeHtml(raw || '-')}</b>`;
-            return `<span class="inline-flex items-center gap-1.5 flex-wrap"><a href="tel:${tel}" class="font-bold text-emerald-400 underline">${escapeHtml(label || raw)}</a><a href="tel:${tel}" class="inline-flex items-center gap-1 px-1.5 py-0.5 bg-emerald-600 text-white rounded-md font-bold"><i data-lucide="phone-call" class="w-3 h-3"></i><span>Call</span></a></span>`;
+        function populateRankSelects() {
+            document.querySelectorAll('.rank-select').forEach(sel => {
+                sel.innerHTML = RANKS.map(r => `<option value="${r}">${r}</option>`).join('');
+            });
         }
 
-        function loadSeenChatIds() { try { const raw = JSON.parse(localStorage.getItem(SEEN_CHAT_STORAGE_KEY) || "[]"); state.seenChatIds = new Set(Array.isArray(raw) ? raw : []); } catch (_) { state.seenChatIds = new Set(); } }
-        function saveSeenChatIds() { try { localStorage.setItem(SEEN_CHAT_STORAGE_KEY, JSON.stringify([...state.seenChatIds].slice(-300))); } catch (_) {} }
-        function getVisibleChatMessages() {
-            if (!state.currentUser) return [];
-            if (state.currentUser.role === 'ADMIN') {
-                const f = (adminChatFilterInput?.value || '').trim().toLowerCase();
-                if (!f) return state.chatMessages;
-                return state.chatMessages.filter(m => {
-                    const sender = state.usersList.find(u => u.regNo?.toUpperCase() === (m.senderRegNo || '').toUpperCase());
-                    return [m.senderRegNo, m.targetRegNo, m.body, m.title, m.newEmail, sender?.email, sender?.phone].join(' ').toLowerCase().includes(f);
-                });
-            }
-            const myReg = (state.currentUser.regNo || '').toUpperCase();
-            return state.chatMessages.filter(m => (m.senderRegNo || '').toUpperCase() === myReg || (m.targetRegNo || '').toUpperCase() === myReg);
+        async function initFirebase() {
+            populateRankSelects();
+            const app = initializeApp(FIREBASE_CONFIG);
+            db = getFirestore(app);
+            try { await signInAnonymously(getAuth(app)); } catch (_) {}
+            cloudStatusPill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span class="text-emerald-400">Online</span>`;
+            subscribeCollections();
         }
-        function markVisibleChatsSeen() { getVisibleChatMessages().forEach(m => { if (m?.id) state.seenChatIds.add(m.id); }); saveSeenChatIds(); renderChatBadgesOnly(); }
-        function renderChatBadgesOnly() { const unread = getVisibleChatMessages().filter(m => !state.seenChatIds.has(m.id)).length; chatUnreadBadge.textContent = unread; chatUnreadBadge.classList.toggle('hidden', unread === 0); loginChatBadge.textContent = unread; loginChatBadge.classList.toggle('hidden', unread === 0); }
-        function setupPWA() {
-            const svg = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#059669"/><path d="M256 76L112 140v116c0 98.5 61.4 190.6 144 220 82.6-29.4 144-121.5 144-220V140L256 76z" fill="#fff"/></svg>`);
-            const blob = new Blob([JSON.stringify({ name: "වාහන පාලන පද්ධතිය", short_name: "Vehicle Pass", start_url: location.href, display: "standalone", background_color: "#020617", theme_color: "#059669", icons: [{ src: `data:image/svg+xml;charset=utf-8,${svg}`, sizes: "512x512", type: "image/svg+xml" }] })], { type: 'application/json' });
-            const link = document.createElement('link'); link.rel = 'manifest'; link.href = URL.createObjectURL(blob); document.head.appendChild(link);
-        }
-        async function updateAppIconBadge(count) { try { if ('setAppBadge' in navigator) count > 0 ? await navigator.setAppBadge(count) : await navigator.clearAppBadge(); } catch (_) {} }
-        window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); state.deferredInstallPrompt = e; installAppBtnLogin?.classList.remove('hidden'); installAppBtnHeader?.classList.remove('hidden'); });
-        window.triggerInstallPWA = async () => { if (state.deferredInstallPrompt) { await state.deferredInstallPrompt.prompt(); state.deferredInstallPrompt = null; } else showToast('Add to Home screen'); };
-
-        async function initFirebase() { populateRankSelects(); loadSeenChatIds(); const app = initializeApp(FIREBASE_CONFIG); db = getFirestore(app); try { await signInAnonymously(getAuth(app)); } catch (_) {} updateCloudStatusPill(true, 'Online'); subscribeCollections(); }
-        function updateCloudStatusPill(ok, txt) { cloudStatusPill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${ok ? 'bg-emerald-400 animate-pulse' : 'bg-red-400'}"></span><span class="${ok ? 'text-emerald-400' : 'text-red-400'}">${escapeHtml(txt)}</span>`; }
 
         function subscribeCollections() {
             onSnapshot(collection(db, 'authorized_users'), (snap) => {
                 state.usersList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                if (state.currentUser?.role === 'OPERATOR') { const fresh = state.usersList.find(u => u.regNo.toUpperCase() === state.currentUser.regNo.toUpperCase()); if (!fresh || fresh.status !== 'Active') { alert('Access removed.'); window.location.reload(); return; } state.currentUser = { ...fresh, role: 'OPERATOR' }; }
+                if (state.currentUser?.role === 'OPERATOR') {
+                    const fresh = state.usersList.find(u => u.regNo.toUpperCase() === state.currentUser.regNo.toUpperCase());
+                    if (!fresh || fresh.status !== 'Active') { alert('Access removed.'); window.location.reload(); return; }
+                    state.currentUser = { ...fresh, role: 'OPERATOR' };
+                    updateLectureAccessBadge();
+                }
                 renderAdminUsersList();
             });
-            let initialTemp = true;
+
             onSnapshot(collection(db, 'temp_vehicles'), (snap) => {
-                const list = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-                if (!initialTemp && list.length > state.tempVehicles.length && state.currentUser && document.hidden) updateAppIconBadge(list.length - state.tempVehicles.length);
-                initialTemp = false; state.tempVehicles = list; renderTempVehicles(); updateSummaryCounters(); if (state.activeTab === 'verify') runVehicleVerification();
+                state.tempVehicles = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+                renderTempVehicles();
+                updateSummaryCounters();
             });
+
+            // Master Personnel Directory (No duplicates by Svc No)
+            onSnapshot(collection(db, 'lecture_personnel_master'), (snap) => {
+                state.masterPersonnelMap.clear();
+                snap.docs.forEach(d => {
+                    const p = d.data();
+                    if (p.svcNo) state.masterPersonnelMap.set(normalizeSvcKey(p.svcNo), { id: d.id, ...p });
+                });
+                masterPersonnelCount.textContent = state.masterPersonnelMap.size;
+            });
+
+            // Cloud-stored Lecture Sessions
+            onSnapshot(collection(db, 'lecture_sessions'), (snap) => {
+                const cloudSessions = snap.docs.map(d => ({ id: d.id, source: 'cloud', ...d.data() }));
+                mergeAndRenderLectures(cloudSessions);
+            });
+
             onSnapshot(doc(db, 'app_settings', 'global'), (snap) => {
-                if (!snap.exists()) return; const d = snap.data(); if (d.fieldHints) state.fieldHints = { ...DEFAULT_HINTS, ...d.fieldHints };
-                state.gatewayWebhookUrl = (d.gatewayWebhookUrl || '').trim(); adminGatewayUrlInput.value = state.gatewayWebhookUrl;
-                const newUrl = (d.officeSheetUrl || '').trim();
-                if (newUrl !== state.officeSheetUrl) { state.officeSheetUrl = newUrl; state.officeKnownHashes = new Set(); state.isFirstOfficeLoad = true; adminSheetUrlInput.value = newUrl; if (newUrl) fetchOfficeSheet(false); }
+                if (!snap.exists()) return;
+                const d = snap.data();
+                state.gatewayWebhookUrl = (d.gatewayWebhookUrl || '').trim();
+                adminGatewayUrlInput.value = state.gatewayWebhookUrl;
+
+                const newOfficeUrl = (d.officeSheetUrl || '').trim();
+                if (newOfficeUrl !== state.officeSheetUrl) {
+                    state.officeSheetUrl = newOfficeUrl;
+                    adminSheetUrlInput.value = newOfficeUrl;
+                    if (newOfficeUrl) fetchOfficeSheet(false);
+                }
+
+                const newLecUrl = (d.lectureSheetUrl || '').trim();
+                if (newLecUrl !== state.lectureSheetUrl) {
+                    state.lectureSheetUrl = newLecUrl;
+                    adminLectureSheetUrlInput.value = newLecUrl;
+                    if (newLecUrl) fetchLectureSheet(false);
+                }
             });
-            let initialChatSnap = true;
+
             onSnapshot(collection(db, 'admin_operator_chat'), (snap) => {
-                const now = Date.now(); const prevUnread = getVisibleChatMessages().filter(m => !state.seenChatIds.has(m.id)).length;
-                state.chatMessages = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(m => { if (now - (m.createdAtMs || now) > CHAT_RETENTION_MS) { deleteDoc(doc(db, 'admin_operator_chat', m.id)).catch(() => {}); return false; } return true; }).sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
-                if (state.chatModalOpen) markVisibleChatsSeen();
-                else { const currUnread = getVisibleChatMessages().filter(m => !state.seenChatIds.has(m.id)).length; if (!initialChatSnap && currUnread > prevUnread && state.currentUser) { playNotificationChime(); showAlertBanner('New Chat / Request', ''); if (document.hidden) updateAppIconBadge(currUnread); } renderChatBadgesOnly(); }
-                initialChatSnap = false; renderChatMessages();
+                state.chatMessages = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
+                renderChatMessages();
             });
         }
-        document.addEventListener('visibilitychange', () => { if (!document.hidden) updateAppIconBadge(0); });
 
-        // AUTH
-        window.switchLoginRole = (role) => { const isOp = role === 'OPERATOR'; roleTabOperator.className = isOp ? 'py-2 rounded-lg font-extrabold bg-emerald-600 text-white' : 'py-2 rounded-lg font-extrabold text-slate-400'; roleTabAdmin.className = !isOp ? 'py-2 rounded-lg font-extrabold bg-amber-500 text-slate-950' : 'py-2 rounded-lg font-extrabold text-slate-400'; operatorLoginForm.classList.toggle('hidden', !isOp); adminLoginForm.classList.toggle('hidden', isOp); };
-        window.handleAdminEmailTyping = () => { state.adminEmailVerified = false; adminEmailStatusBadge.classList.add('hidden'); };
-        window.sendAdminEmailOtp = async () => { const email = adminEmailInput.value.trim().toLowerCase(); if (email !== ADMIN_EMAIL.toLowerCase()) return showLoginError('Invalid email.'); state.adminEmailVerified = true; adminEmailStatusBadge.classList.remove('hidden'); const otp = generateRandomCode(); state.generatedAdminOtp = otp; state.otpExpiresAt = Date.now() + 300000; await fetch(state.gatewayWebhookUrl || APPS_SCRIPT_OTP_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'send_otp', otp, email }) }); verifyOtpForm.classList.remove('hidden'); showToast('OTP sent.'); };
-        window.verifyAdminEmailOtp = (e) => { e.preventDefault(); if (adminOtpInput.value.trim() !== state.generatedAdminOtp || Date.now() > state.otpExpiresAt) return showLoginError('Invalid OTP.'); state.currentUser = { id: 'MASTER_ADMIN', regNo: 'ADMIN', rank: 'Admin', name: 'System Admin', unit: 'HQ', role: 'ADMIN', status: 'Active' }; enterMainApp(); };
-        window.handleOperatorLogin = async (e) => {
-            e.preventDefault(); const regNo = loginRegNo.value.trim().toUpperCase(); const enteredCode = loginPin.value.trim();
-            const u = state.usersList.find(x => String(x.regNo || '').toUpperCase() === regNo);
-            if (!u || u.status !== 'Active') return showLoginError('Invalid credentials.');
-            if (u.pendingEmailCode) { if (u.pendingEmailCodeUsed || Date.now() > Number(u.pendingEmailCodeExpiresAt || 0) || String(u.pendingEmailCode).trim() !== enteredCode) return showLoginError('Invalid or expired code.'); const docId = u.id || docKeyForReg(u.regNo); await updateDoc(doc(db, 'authorized_users', docId), { email: u.pendingNewEmail, pendingNewEmail: null, pendingEmailCode: null, pendingEmailCodeUsed: true, pendingEmailCodeExpiresAt: 0, mustChangePin: true }); state.pendingPinChangeUser = { ...u, id: docId, email: u.pendingNewEmail, role: 'OPERATOR', mustChangePin: true }; forcePinChangeModal.classList.remove('hidden'); return; }
-            if (u.oneTimeCode) { if (u.oneTimeCodeUsed || (u.oneTimeCodeExpiresAt && Date.now() > Number(u.oneTimeCodeExpiresAt)) || String(u.oneTimeCode).trim() !== enteredCode) return showLoginError('Invalid or expired code.'); const docId = u.id || docKeyForReg(u.regNo); await updateDoc(doc(db, 'authorized_users', docId), { oneTimeCode: null, oneTimeCodeUsed: true, oneTimeCodeExpiresAt: 0, mustChangePin: true }); state.pendingPinChangeUser = { ...u, id: docId, role: 'OPERATOR', mustChangePin: true }; forcePinChangeModal.classList.remove('hidden'); return; }
-            if (String(u.pin || '').trim() !== enteredCode) return showLoginError('Invalid credentials.');
-            state.currentUser = { ...u, role: 'OPERATOR' };
-            if (u.mustChangePin) { state.pendingPinChangeUser = { ...u, role: 'OPERATOR' }; forcePinChangeModal.classList.remove('hidden'); return; }
+        // ==================== AUTH ====================
+        window.switchLoginRole = (role) => {
+            const isOp = role === 'OPERATOR';
+            roleTabOperator.className = isOp ? 'py-2 rounded-lg font-extrabold bg-emerald-600 text-white' : 'py-2 rounded-lg font-extrabold text-slate-400';
+            roleTabAdmin.className = !isOp ? 'py-2 rounded-lg font-extrabold bg-amber-500 text-slate-950' : 'py-2 rounded-lg font-extrabold text-slate-400';
+            operatorLoginForm.classList.toggle('hidden', !isOp);
+            adminLoginForm.classList.toggle('hidden', isOp);
+        };
+
+        window.sendAdminEmailOtp = async () => {
+            const email = adminEmailInput.value.trim().toLowerCase();
+            if (email !== ADMIN_EMAIL.toLowerCase()) return showLoginError('Invalid Admin Gmail.');
+            const otp = generateRandomCode();
+            state.generatedAdminOtp = otp;
+            state.otpExpiresAt = Date.now() + 300000;
+            await fetch(state.gatewayWebhookUrl || APPS_SCRIPT_OTP_URL, {
+                method: 'POST', mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'send_otp', otp, email })
+            });
+            verifyOtpForm.classList.remove('hidden');
+            showToast('OTP sent to Gmail.');
+        };
+
+        window.verifyAdminEmailOtp = (e) => {
+            e.preventDefault();
+            if (adminOtpInput.value.trim() !== state.generatedAdminOtp || Date.now() > state.otpExpiresAt) return showLoginError('Invalid OTP.');
+            state.currentUser = { id: 'MASTER_ADMIN', regNo: 'ADMIN', rank: 'Admin', name: 'System Admin', unit: 'HQ', role: 'ADMIN', status: 'Active', lectureAccess: true };
             enterMainApp();
         };
-        window.submitNewUserPin = async (e) => { e.preventDefault(); const p1 = newCustomPin1.value.trim(); if (p1.length < 4 || p1 !== newCustomPin2.value.trim()) return showToast('PIN mismatch.'); const target = state.pendingPinChangeUser || state.currentUser; const docId = target.id || docKeyForReg(target.regNo); await updateDoc(doc(db, 'authorized_users', docId), { pin: p1, mustChangePin: false, oneTimeCode: null, oneTimeCodeUsed: true, oneTimeCodeExpiresAt: 0 }); state.currentUser = { ...target, pin: p1, mustChangePin: false }; state.pendingPinChangeUser = null; forcePinChangeModal.classList.add('hidden'); enterMainApp(); };
+
+        window.handleOperatorLogin = async (e) => {
+            e.preventDefault();
+            const regNo = loginRegNo.value.trim().toUpperCase();
+            const enteredCode = loginPin.value.trim();
+            const u = state.usersList.find(x => String(x.regNo || '').toUpperCase() === regNo);
+            if (!u || u.status !== 'Active') return showLoginError('Invalid credentials.');
+
+            if (u.oneTimeCode && !u.oneTimeCodeUsed && Date.now() <= Number(u.oneTimeCodeExpiresAt || 0) && String(u.oneTimeCode).trim() === enteredCode) {
+                const docId = u.id || docKeyForReg(u.regNo);
+                await updateDoc(doc(db, 'authorized_users', docId), { oneTimeCode: null, oneTimeCodeUsed: true, mustChangePin: true });
+                state.pendingPinChangeUser = { ...u, id: docId, role: 'OPERATOR', mustChangePin: true };
+                forcePinChangeModal.classList.remove('hidden');
+                return;
+            }
+            if (String(u.pin || '').trim() !== enteredCode) return showLoginError('Invalid credentials.');
+            state.currentUser = { ...u, role: 'OPERATOR' };
+            if (u.mustChangePin) {
+                state.pendingPinChangeUser = { ...u, role: 'OPERATOR' };
+                forcePinChangeModal.classList.remove('hidden');
+                return;
+            }
+            enterMainApp();
+        };
+
+        window.submitNewUserPin = async (e) => {
+            e.preventDefault();
+            const p1 = newCustomPin1.value.trim();
+            if (p1.length < 4 || p1 !== newCustomPin2.value.trim()) return showToast('PIN mismatch.');
+            const target = state.pendingPinChangeUser || state.currentUser;
+            const docId = target.id || docKeyForReg(target.regNo);
+            await updateDoc(doc(db, 'authorized_users', docId), { pin: p1, mustChangePin: false, oneTimeCode: null, oneTimeCodeUsed: true });
+            state.currentUser = { ...target, pin: p1, mustChangePin: false };
+            state.pendingPinChangeUser = null;
+            forcePinChangeModal.classList.add('hidden');
+            enterMainApp();
+        };
+
         function showLoginError(m) { loginErrorText.textContent = m; loginErrorBox.classList.remove('hidden'); }
+
+        function hasLecturePermission() {
+            return state.currentUser?.role === 'ADMIN' || Boolean(state.currentUser?.lectureAccess);
+        }
+
+        function updateLectureAccessBadge() {
+            lectureLockBadge.classList.toggle('hidden', hasLecturePermission());
+        }
+
         function enterMainApp() {
-            const u = state.currentUser; loginScreen.classList.add('hidden'); mainAppShell.classList.remove('hidden');
+            const u = state.currentUser;
+            loginScreen.classList.add('hidden');
+            mainAppShell.classList.remove('hidden');
             loggedUserDisplay.textContent = `${u.regNo} • ${u.rank} ${u.name} (${u.unit})`;
-            const isAdmin = u.role === 'ADMIN'; roleBadgeHeader.textContent = u.role;
-            adminNavBtn.classList.toggle('hidden', !isAdmin); officeConfigBtn.classList.toggle('hidden', !isAdmin); officeSetLinkPromptBtn.classList.toggle('hidden', !isAdmin);
-            guestChatActions.classList.add('hidden'); operatorChatActions.classList.toggle('hidden', isAdmin);
-            directChatForm.classList.remove('hidden'); adminChatTargetRow.classList.toggle('hidden', !isAdmin); adminChatFilterBox.classList.toggle('hidden', !isAdmin); deleteAllChatBtn.classList.remove('hidden');
-            updateAppIconBadge(0); renderTempVehicles(); renderOfficeVehicles(); renderChatMessages(); updateSummaryCounters(); startOfficeAutoRefresh(); lucide.createIcons();
-        }
-        window.handleLogout = () => { stopOfficeAutoRefresh(); state.currentUser = null; state.verifiedChangeEmailAuth = null; clearChatAttachment(); clearReplyContext(); mainAppShell.classList.add('hidden'); loginScreen.classList.remove('hidden'); guestChatActions.classList.remove('hidden'); operatorChatActions.classList.add('hidden'); directChatForm.classList.add('hidden'); adminChatFilterBox.classList.add('hidden'); deleteAllChatBtn.classList.add('hidden'); renderChatMessages(); };
-
-        async function deliverOneTimeCodeToGmail(targetUser, code, purpose, ttlMinutes = 10, actionName = 'send_one_time_code_gmail') {
-            const endpoint = (state.gatewayWebhookUrl || '').trim() || APPS_SCRIPT_OTP_URL;
-            dispatchTargetInfo.textContent = `${targetUser.regNo} • ${ttlMinutes} min`; dispatchPinDisplay.textContent = code;
-            if (!isValidGmail(targetUser.email)) { dispatchStatusNote.className = 'font-bold text-red-400'; dispatchStatusNote.textContent = 'Invalid Gmail.'; pinDispatchModal.classList.remove('hidden'); return; }
-            const payload = JSON.stringify({ action: actionName, mode: 'no-reply', oneTimeUse: true, expiresInMinutes: ttlMinutes, regNo: targetUser.regNo, email: targetUser.email.trim().toLowerCase(), phone: targetUser.phone || '', code, purpose });
-            try { const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: payload }); const json = JSON.parse(await res.text()); dispatchStatusNote.className = json.ok ? 'font-bold text-emerald-400' : 'font-bold text-amber-400'; dispatchStatusNote.textContent = json.message || 'Dispatched.'; }
-            catch (_) { await fetch(endpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: payload }).catch(() => {}); dispatchStatusNote.className = 'font-bold text-amber-400'; dispatchStatusNote.textContent = `Dispatched (${ttlMinutes} min • 1 use).`; }
-            pinDispatchModal.classList.remove('hidden');
+            const isAdmin = u.role === 'ADMIN';
+            roleBadgeHeader.textContent = u.role;
+            adminNavBtn.classList.toggle('hidden', !isAdmin);
+            directChatForm.classList.remove('hidden');
+            updateLectureAccessBadge();
+            switchMainModule('vehicles');
+            if (state.lectureSheetUrl) fetchLectureSheet(false);
+            lucide.createIcons();
         }
 
-        // CHAT + ADMIN SWIPE-TO-REPLY
-        window.openChatModal = () => { state.chatModalOpen = true; const isLoggedIn = Boolean(state.currentUser); const isAdmin = state.currentUser?.role === 'ADMIN'; guestChatActions.classList.toggle('hidden', isLoggedIn); operatorChatActions.classList.toggle('hidden', !isLoggedIn || isAdmin); directChatForm.classList.toggle('hidden', !isLoggedIn); adminChatTargetRow.classList.toggle('hidden', !isAdmin); adminChatFilterBox.classList.toggle('hidden', !isAdmin); deleteAllChatBtn.classList.toggle('hidden', !isLoggedIn); markVisibleChatsSeen(); updateAppIconBadge(0); renderChatMessages(); chatModal.classList.remove('hidden'); lucide.createIcons(); };
-        window.closeChatModal = () => { state.chatModalOpen = false; markVisibleChatsSeen(); chatModal.classList.add('hidden'); };
-        window.setReplyFromMessage = (msgId) => { if (state.currentUser?.role !== 'ADMIN') return; const m = state.chatMessages.find(x => x.id === msgId); if (!m) return; const senderReg = String(m.senderRegNo || '').trim().toUpperCase(); state.replyContext = { id: m.id, senderRegNo: senderReg, preview: String(m.body || m.title || '').slice(0, 60) }; if (senderReg && senderReg !== 'ADMIN') adminChatTargetRegNo.value = senderReg; replyContextText.textContent = `↩ Reply to ${senderReg || 'Operator'}: ${state.replyContext.preview}`; replyContextBanner.classList.remove('hidden'); replyContextBanner.classList.add('flex'); directChatInput.focus(); showToast(`Replying to ${senderReg}`); };
-        window.clearReplyContext = () => { state.replyContext = null; replyContextBanner.classList.add('hidden'); replyContextBanner.classList.remove('flex'); };
-        function bindAdminSwipeReply() {
-            if (state.currentUser?.role !== 'ADMIN') return;
-            chatMessagesContainer.querySelectorAll('.swipe-reply-card').forEach(card => {
-                const msgId = card.dataset.msgId; let startX = 0, startY = 0, tracking = false, triggered = false;
-                const onStart = (x, y) => { startX = x; startY = y; tracking = true; triggered = false; card.classList.add('swiping'); };
-                const onMove = (x, y) => { if (!tracking) return; const dx = x - startX, dy = y - startY; if (Math.abs(dy) > Math.abs(dx) && Math.abs(dx) < 12) return; if (dx > 0) { const clamped = Math.min(dx, 92); card.style.transform = `translateX(${clamped}px)`; card.style.borderColor = clamped >= 56 ? '#38bdf8' : ''; if (clamped >= 56) triggered = true; } };
-                const onEnd = () => { if (!tracking) return; tracking = false; card.classList.remove('swiping'); card.style.transform = ''; card.style.borderColor = ''; if (triggered) setReplyFromMessage(msgId); };
-                card.addEventListener('touchstart', (e) => { const t = e.touches[0]; if (t) onStart(t.clientX, t.clientY); }, { passive: true });
-                card.addEventListener('touchmove', (e) => { const t = e.touches[0]; if (t) onMove(t.clientX, t.clientY); }, { passive: true });
-                card.addEventListener('touchend', onEnd);
-                card.addEventListener('mousedown', (e) => { if (e.button !== 0 || e.target.closest('button,a')) return; onStart(e.clientX, e.clientY); const move = (ev) => onMove(ev.clientX, ev.clientY); const up = () => { document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); onEnd(); }; document.addEventListener('mousemove', move); document.addEventListener('mouseup', up); });
+        window.handleLogout = () => {
+            state.currentUser = null;
+            mainAppShell.classList.add('hidden');
+            loginScreen.classList.remove('hidden');
+        };
+
+        // ==================== TOP 2 MODULE SWITCHER (වාහන විස්තර / දේශණ විස්තරය) ====================
+        window.switchMainModule = (mod) => {
+            if (mod === 'lectures' && !hasLecturePermission()) {
+                return showToast('දේශණ විස්තරය පරීක්ෂා කිරීමට Admin අවසරය (Lecture Access) අවශ්‍යයි.');
+            }
+            state.activeModule = mod;
+            const isVeh = mod === 'vehicles';
+
+            mainModuleBtnVehicles.className = isVeh
+                ? 'py-2.5 px-3 rounded-xl font-extrabold flex items-center justify-center gap-2 bg-emerald-600 text-white shadow-lg border border-emerald-400/50'
+                : 'py-2.5 px-3 rounded-xl font-extrabold flex items-center justify-center gap-2 bg-slate-900 text-slate-300 border border-slate-700';
+
+            mainModuleBtnLectures.className = !isVeh
+                ? 'py-2.5 px-3 rounded-xl font-extrabold flex items-center justify-center gap-2 bg-purple-600 text-white shadow-lg border border-purple-400/50'
+                : 'py-2.5 px-3 rounded-xl font-extrabold flex items-center justify-center gap-2 bg-slate-900 text-slate-300 border border-slate-700';
+
+            vehiclesModuleContainer.classList.toggle('hidden', !isVeh);
+            vehicleSubTabsBar.classList.toggle('hidden', !isVeh);
+            lecturesModuleContainer.classList.toggle('hidden', isVeh);
+
+            if (!isVeh && state.lectureSheetUrl) {
+                fetchLectureSheet(false);
+            }
+            lucide.createIcons();
+        };
+
+        // ==================== LECTURES MODULE (SYNC, UNIQUE MASTER DB, AUTO-FILL, 2-WAY SHEET SAVE) ====================
+        let sheetFetchedSessions = [];
+        let cloudFetchedSessions = [];
+
+        function parseGoogleSheetUrl(url) {
+            const m = (url || '').match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+            if (!m) return null;
+            const g = url.match(/[#?&]gid=([0-9]+)/);
+            return { sheetId: m[1], gid: g ? g[1] : '' };
+        }
+
+        function parseCsvLines(csvText) {
+            const rows = [];
+            let row = [], cur = '', inQuotes = false;
+            for (let i = 0; i < csvText.length; i++) {
+                const ch = csvText[i], next = csvText[i + 1];
+                if (ch === '"' && inQuotes && next === '"') { cur += '"'; i++; continue; }
+                if (ch === '"') { inQuotes = !inQuotes; continue; }
+                if (ch === ',' && !inQuotes) { row.push(cur.trim()); cur = ''; continue; }
+                if ((ch === '\n' || ch === '\r') && !inQuotes) {
+                    if (ch === '\r' && next === '\n') i++;
+                    row.push(cur.trim());
+                    if (row.some(Boolean)) rows.push(row);
+                    row = []; cur = ''; continue;
+                }
+                cur += ch;
+            }
+            if (cur.length || row.length) { row.push(cur.trim()); if (row.some(Boolean)) rows.push(row); }
+            return rows;
+        }
+
+        // Sync every unique Svc No into Firestore Master Directory (No duplicates!)
+        async function syncUniquePersonnelToMaster(rows) {
+            let newSavedCount = 0;
+            for (const r of rows) {
+                const svcKey = normalizeSvcKey(r.svcNo);
+                if (!svcKey || svcKey.length < 3) continue;
+                const existing = state.masterPersonnelMap.get(svcKey);
+                const record = {
+                    svcNo: svcKey,
+                    rank: (r.rank || existing?.rank || '').trim(),
+                    name: (r.name || existing?.name || '').trim(),
+                    unit: (r.unit || existing?.unit || '').trim(),
+                    workingPlace: (r.workingPlace || existing?.workingPlace || '').trim(),
+                    sfhq: (r.sfhq || existing?.sfhq || '').trim(),
+                    div: (r.div || existing?.div || '').trim(),
+                    bde: (r.bde || existing?.bde || '-').trim(),
+                    updatedAtMs: Date.now()
+                };
+
+                if (!existing) {
+                    state.masterPersonnelMap.set(svcKey, record);
+                    newSavedCount++;
+                    await setDoc(doc(db, 'lecture_personnel_master', docKeyForReg(svcKey)), record, { merge: true }).catch(() => {});
+                } else {
+                    // Update if any new info changed
+                    const changed = ['rank', 'name', 'unit', 'workingPlace', 'sfhq', 'div', 'bde'].some(k => record[k] && record[k] !== existing[k]);
+                    if (changed) {
+                        state.masterPersonnelMap.set(svcKey, record);
+                        await setDoc(doc(db, 'lecture_personnel_master', docKeyForReg(svcKey)), record, { merge: true }).catch(() => {});
+                    }
+                }
+            }
+            masterPersonnelCount.textContent = state.masterPersonnelMap.size;
+            return newSavedCount;
+        }
+
+        function parseLectureSheetBlocks(rawRows) {
+            const blocks = [];
+            let cur = null;
+
+            const pushCur = () => {
+                if (cur && (cur.rows.length > 0 || cur.topic)) blocks.push(cur);
+            };
+
+            rawRows.forEach((r, idx) => {
+                const cells = r.map(x => String(x || '').trim());
+                if (!cells.some(Boolean)) return;
+                const line = cells.join(' ');
+
+                // Extract hidden [ID:...] if created by app
+                const idMatch = line.match(/\[ID:([^\]]+)\]/);
+
+                if (/^දේශණය|මාතෘකාව|topic/i.test(cells[0]) || /දේශණය\s*-:/i.test(line)) {
+                    pushCur();
+                    const cleanTopic = line.replace(/\[ID:[^\]]+\]/g, '').replace(/^.*?(-:|:)\s*/, '').trim();
+                    cur = {
+                        id: idMatch ? idMatch[1] : `sheet_blk_${idx}`,
+                        source: 'sheet',
+                        topic: cleanTopic || 'දේශණය',
+                        lecturer: '-',
+                        venue: '-',
+                        date: '-',
+                        time: '-',
+                        rows: []
+                    };
+                    return;
+                }
+
+                if (!cur) {
+                    // Check if row has an Svc No even before header
+                    const hasSvc = cells.some(c => /^S\/[A-Z0-9\s-]+$/i.test(c));
+                    if (hasSvc) {
+                        cur = { id: `sheet_blk_${idx}`, source: 'sheet', topic: 'දේශණ නාමලේඛණය', lecturer: '-', venue: '-', date: '-', time: '-', rows: [] };
+                    } else {
+                        return;
+                    }
+                }
+
+                if (/දේශකයා/i.test(cells[0]) || /දේශකයා\s*-:/i.test(line)) {
+                    cur.lecturer = line.replace(/^.*?(-:|:)\s*/, '').trim() || '-';
+                } else if (/ස්ථානය/i.test(cells[0]) || /ස්ථානය\s*-:/i.test(line)) {
+                    cur.venue = line.replace(/^.*?(-:|:)\s*/, '').trim() || '-';
+                } else if (/දිනය/i.test(cells[0]) || /දිනය\s*-:/i.test(line)) {
+                    cur.date = line.replace(/^.*?(-:|:)\s*/, '').trim() || '-';
+                } else if (/වේලාව/i.test(cells[0]) || /වේලාව\s*-:/i.test(line)) {
+                    cur.time = line.replace(/^.*?(-:|:)\s*/, '').trim() || '-';
+                } else if (/^S\/N$/i.test(cells[0]) && /Svc/i.test(cells[1] || '')) {
+                    // Table Header row: S/N | Svc no | Rank | Name | Unit | Working plase | SFHQ | DIV | BDE
+                } else {
+                    // Data row (Col 0 = S/N, Col 1 = Svc no, Col 2 = Rank, Col 3 = Name, Col 4 = Unit, Col 5 = Working place, Col 6 = SFHQ, Col 7 = DIV, Col 8 = BDE)
+                    const svcVal = cells[1] || '';
+                    if (svcVal && /[A-Z0-9]{2,}/i.test(svcVal) && !/^svc/i.test(svcVal)) {
+                        cur.rows.push({
+                            sn: cells[0] || String(cur.rows.length + 1),
+                            svcNo: normalizeSvcKey(svcVal),
+                            rank: cells[2] || '',
+                            name: cells[3] || '',
+                            unit: cells[4] || '',
+                            workingPlace: cells[5] || '',
+                            sfhq: cells[6] || '',
+                            div: cells[7] || '',
+                            bde: cells[8] || '-'
+                        });
+                    }
+                }
             });
-        }
-        window.handleChatFileSelect = (e) => { const file = e.target.files?.[0]; if (!file) return; if (file.size > 700 * 1024) { showToast('Max 700KB.'); e.target.value = ''; return; } const reader = new FileReader(); reader.onload = () => { state.chatAttachment = { name: file.name, type: file.type || 'application/octet-stream', dataUrl: reader.result }; chatAttachmentName.textContent = file.name; chatAttachmentPreview.classList.remove('hidden'); }; reader.readAsDataURL(file); };
-        window.clearChatAttachment = () => { state.chatAttachment = null; if (chatFileInput) chatFileInput.value = ''; chatAttachmentPreview.classList.add('hidden'); };
-        window.sendDirectChatMessage = async (e) => { e.preventDefault(); if (!state.currentUser) return; const text = directChatInput.value.trim(); if (!text && !state.chatAttachment) return; const isAdmin = state.currentUser.role === 'ADMIN'; const targetReg = isAdmin ? (state.replyContext?.senderRegNo || adminChatTargetRegNo.value.trim().toUpperCase() || 'ALL') : 'ADMIN'; const ref = await addDoc(collection(db, 'admin_operator_chat'), { type: 'DIRECT_CHAT', status: 'ACTIVE', senderRegNo: state.currentUser.regNo, targetRegNo: targetReg, title: isAdmin ? `ADMIN → ${targetReg}` : `${state.currentUser.regNo} → ADMIN`, body: text || `Shared: ${state.chatAttachment.name}`, replyToId: isAdmin && state.replyContext ? state.replyContext.id : null, replyToPreview: isAdmin && state.replyContext ? state.replyContext.preview : null, attachment: state.chatAttachment || null, createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now() }); state.seenChatIds.add(ref.id); saveSeenChatIds(); directChatInput.value = ''; clearChatAttachment(); clearReplyContext(); };
-        window.deleteChatMessage = async (msgId) => { await deleteDoc(doc(db, 'admin_operator_chat', msgId)); showToast('Deleted.'); };
-        window.deleteAllVisibleChats = () => { const list = getVisibleChatMessages(); if (!list.length) return showToast('No chats.'); openConfirmModal('Delete All Chats', `Delete ${list.length}?`, async (ok) => { if (!ok) return; await Promise.all(list.map(m => deleteDoc(doc(db, 'admin_operator_chat', m.id)))); showToast('Deleted.'); }); };
-        window.sendResetPinRequest = async () => { const regNo = (state.currentUser?.regNo || guestReqRegNo.value || '').trim().toUpperCase(); if (!regNo) return showToast('Enter Reg No.'); const ref = await addDoc(collection(db, 'admin_operator_chat'), { type: 'RESET_PIN', status: 'PENDING', senderRegNo: regNo, targetRegNo: 'ADMIN', title: 'RESET MY PIN', body: `Reg No: ${regNo}`, createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now() }); state.seenChatIds.add(ref.id); saveSeenChatIds(); showToast('Sent.'); };
-        window.adminProcessChatResetPin = async (msgId, targetRegNo) => { const target = state.usersList.find(u => String(u.regNo || '').toUpperCase() === String(targetRegNo || '').toUpperCase()); if (!target || !isValidGmail(target.email)) return showToast('Gmail missing.'); const code = generateRandomCode(); await updateDoc(doc(db, 'authorized_users', target.id || docKeyForReg(targetRegNo)), { oneTimeCode: code, oneTimeCodeUsed: false, oneTimeCodeExpiresAt: Date.now() + ONE_TIME_CODE_TTL_MS, mustChangePin: true }); await updateDoc(doc(db, 'admin_operator_chat', msgId), { status: 'COMPLETED', adminReply: '10-min OTP sent.' }); await deliverOneTimeCodeToGmail(target, code, 'PIN Reset OTP', 10, 'send_one_time_code_gmail'); };
-        window.openChangeEmailAuthModal = () => { chgAuthRegNo.value = state.currentUser?.regNo || guestReqRegNo.value.trim().toUpperCase() || ''; chgAuthPin.value = ''; changeEmailAuthModal.classList.remove('hidden'); };
-        window.closeChangeEmailAuthModal = () => changeEmailAuthModal.classList.add('hidden');
-        window.verifyChangeEmailGate = (e) => { e.preventDefault(); const rec = state.usersList.find(u => String(u.regNo || '').toUpperCase() === chgAuthRegNo.value.trim().toUpperCase() && u.status === 'Active'); if (!rec || String(rec.pin || '').trim() !== chgAuthPin.value.trim()) return showToast('Invalid credentials.'); state.verifiedChangeEmailAuth = rec; closeChangeEmailAuthModal(); changeEmailForm.reset(); chgRegNo.value = rec.regNo; chgRank.value = RANKS.includes(rec.rank) ? rec.rank : RANKS[0]; chgName.value = rec.name || ''; chgUnit.value = rec.unit || ''; chgPhone.value = rec.phone || ''; changeEmailModal.classList.remove('hidden'); };
-        window.closeChangeEmailModal = () => changeEmailModal.classList.add('hidden');
-        window.submitChangeEmailRequest = async (e) => { e.preventDefault(); const authRec = state.verifiedChangeEmailAuth; if (!authRec) return; const newEmail = chgNewEmail.value.trim().toLowerCase(); if (!isValidGmail(newEmail)) return showToast('Valid Gmail required.'); const payload = { regNo: authRec.regNo, oldEmail: chgOldEmail.value.trim().toLowerCase(), newEmail, rank: chgRank.value, name: chgName.value.trim(), unit: chgUnit.value.trim(), phone: chgPhone.value.trim() }; const ref = await addDoc(collection(db, 'admin_operator_chat'), { type: 'CHANGE_EMAIL', status: 'PENDING', senderRegNo: authRec.regNo, targetRegNo: 'ADMIN', newEmail, changeEmailData: payload, title: `CHANGE GMAIL (${authRec.regNo})`, body: `${payload.oldEmail} → ${newEmail}`, createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now() }); state.seenChatIds.add(ref.id); saveSeenChatIds(); state.verifiedChangeEmailAuth = null; closeChangeEmailModal(); };
-        window.adminProcessChangeEmail = async (msgId) => { const m = state.chatMessages.find(x => x.id === msgId); const d = m?.changeEmailData; if (!d) return; const target = state.usersList.find(u => String(u.regNo || '').toUpperCase() === d.regNo.toUpperCase()); if (!target) return; const code = generateRandomCode(); await updateDoc(doc(db, 'authorized_users', target.id || docKeyForReg(d.regNo)), { pendingNewEmail: d.newEmail.toLowerCase(), pendingEmailCode: code, pendingEmailCodeUsed: false, pendingEmailCodeExpiresAt: Date.now() + EMAIL_CHANGE_OTP_TTL_MS, mustChangePin: true }); await updateDoc(doc(db, 'admin_operator_chat', msgId), { status: 'COMPLETED', adminReply: '2-min OTP sent.' }); await deliverOneTimeCodeToGmail({ regNo: d.regNo, email: d.newEmail, phone: d.phone }, code, 'Change Gmail OTP', 2, 'send_email_change_otp'); };
-        window.openExitOperatorModal = () => { exitOpPinInput.value = ''; exitOpModal.classList.remove('hidden'); };
-        window.closeExitOperatorModal = () => exitOpModal.classList.add('hidden');
-        window.submitExitOperatorRequest = async (e) => { e.preventDefault(); if (exitOpPinInput.value.trim() !== String(state.currentUser.pin)) return showToast('Invalid PIN.'); const u = state.currentUser; const ref = await addDoc(collection(db, 'admin_operator_chat'), { type: 'EXIT_OPERATOR', status: 'PENDING', senderRegNo: u.regNo, targetRegNo: 'ADMIN', title: 'EXIT MY OPERATOR', body: `${u.regNo} exit requested.`, createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now() }); state.seenChatIds.add(ref.id); saveSeenChatIds(); closeExitOperatorModal(); };
-        window.adminProcessChatExitOperator = (msgId, targetRegNo) => openConfirmModal('Confirm EXIT', `${targetRegNo}?`, async (ok) => { if (!ok) return; const t = state.usersList.find(u => u.regNo === targetRegNo); await deleteDoc(doc(db, 'authorized_users', t?.id || docKeyForReg(targetRegNo))); await updateDoc(doc(db, 'admin_operator_chat', msgId), { status: 'COMPLETED', adminReply: 'Removed.' }); });
-        window.openNewOperatorRequestModal = () => { newOpReqForm.reset(); newOpRequestModal.classList.remove('hidden'); };
-        window.closeNewOperatorRequestModal = () => newOpRequestModal.classList.add('hidden');
-        window.submitNewOperatorRequest = async (e) => { e.preventDefault(); const email = reqOpEmail.value.trim().toLowerCase(); if (!isValidGmail(email)) return showToast('Valid Gmail required.'); const regNo = reqOpRegNo.value.trim().toUpperCase(); if (state.usersList.some(u => (u.email || '').toLowerCase() === email && (u.regNo || '').toUpperCase() !== regNo)) return showToast('Gmail already used.'); const d = { regNo, rank: reqOpRank.value, name: reqOpName.value.trim(), unit: reqOpUnit.value.trim(), email, phone: reqOpPhone.value.trim() }; const ref = await addDoc(collection(db, 'admin_operator_chat'), { type: 'NEW_OPERATOR', status: 'PENDING', senderRegNo: d.regNo, targetRegNo: 'ADMIN', newOpData: d, title: `NEW OPERATOR (${d.regNo})`, body: `${d.regNo} | ${d.rank} ${d.name} | ${d.email}`, createdAtStr: formatLiveDateTime(new Date()), createdAtMs: Date.now() }); state.seenChatIds.add(ref.id); saveSeenChatIds(); closeNewOperatorRequestModal(); };
-        window.openAdminReviewNewOp = (msgId) => { const m = state.chatMessages.find(x => x.id === msgId); if (!m?.newOpData) return; state.reviewingChatMsgId = msgId; const d = m.newOpData; reviewNewOpDetailsBox.innerHTML = `<div><b>Reg:</b> ${escapeHtml(d.regNo)}</div><div><b>Name:</b> ${escapeHtml(d.rank)} ${escapeHtml(d.name)}</div><div><b>Unit:</b> ${escapeHtml(d.unit)}</div><div><b>Gmail:</b> ${escapeHtml(d.email)}</div><div><b>Phone:</b> ${escapeHtml(d.phone)}</div>`; adminReviewNewOpModal.classList.remove('hidden'); };
-        window.closeAdminReviewNewOpModal = () => adminReviewNewOpModal.classList.add('hidden');
-        window.approveNewOperatorRequest = async () => { const m = state.chatMessages.find(x => x.id === state.reviewingChatMsgId); const d = m?.newOpData; if (!d) return; const code = generateRandomCode(); const payload = { ...d, pin: code, oneTimeCode: code, oneTimeCodeSentAtMs: Date.now(), oneTimeCodeUsed: false, oneTimeCodeExpiresAt: Date.now() + ONE_TIME_CODE_TTL_MS, role: 'OPERATOR', status: 'Active', mustChangePin: true }; await setDoc(doc(db, 'authorized_users', docKeyForReg(d.regNo)), payload); await updateDoc(doc(db, 'admin_operator_chat', m.id), { status: 'COMPLETED', adminReply: '10-min OTP sent.' }); closeAdminReviewNewOpModal(); await deliverOneTimeCodeToGmail(payload, code, 'New Operator Access', 10, 'send_one_time_code_gmail'); };
-        window.rejectNewOperatorRequest = async () => { const m = state.chatMessages.find(x => x.id === state.reviewingChatMsgId); await updateDoc(doc(db, 'admin_operator_chat', m.id), { status: 'REJECTED', adminReply: correctionReasonInput.value.trim() || 'Rejected.' }); closeAdminReviewNewOpModal(); };
-        function renderChatMessages() {
-            renderChatBadgesOnly(); if (!state.currentUser) { chatMessagesContainer.innerHTML = '<div class="text-center text-slate-400 py-4">Select an action below.</div>'; return; }
-            const isAdmin = state.currentUser.role === 'ADMIN'; const list = getVisibleChatMessages();
-            chatMessagesContainer.innerHTML = list.map(m => {
-                const isNew = !state.seenChatIds.has(m.id); const att = m.attachment;
-                const attHtml = att?.dataUrl ? (String(att.type || '').startsWith('image/') ? `<a href="${att.dataUrl}" download="${escapeHtml(att.name || 'image')}" class="block mt-1"><img src="${att.dataUrl}" class="max-h-40 rounded-lg border border-slate-700"></a>` : `<a href="${att.dataUrl}" download="${escapeHtml(att.name || 'file')}" class="inline-flex items-center gap-1 mt-1 px-2 py-1 rounded bg-slate-800 text-blue-300 underline">📎 ${escapeHtml(att.name || 'File')}</a>`) : '';
-                const replyRefHtml = m.replyToPreview ? `<div class="text-sky-300 bg-sky-950/60 border-l-2 border-sky-400 px-2 py-0.5 rounded truncate">↩ ${escapeHtml(m.replyToPreview)}</div>` : '';
-                const cardHtml = `<div class="swipe-reply-card border ${isNew ? 'border-red-500/70' : 'border-slate-800'} bg-slate-950 rounded-xl p-2.5 space-y-1" data-msg-id="${m.id}"><div class="flex justify-between items-center gap-2"><span class="font-extrabold text-amber-400 truncate">${escapeHtml(m.title)}</span><div class="flex items-center gap-1.5 shrink-0"><span class="text-slate-500">${escapeHtml(m.createdAtStr || '')}</span><button type="button" onclick="deleteChatMessage('${m.id}')" class="px-1.5 py-0.5 rounded bg-red-950 text-red-300 font-bold">Del</button></div></div>${replyRefHtml}<p>${escapeHtml(m.body)}</p>${attHtml}${m.adminReply ? `<div class="text-emerald-300 font-bold">Admin: ${escapeHtml(m.adminReply)}</div>` : ''}${isAdmin && m.status === 'PENDING' && m.type === 'RESET_PIN' ? `<button onclick="adminProcessChatResetPin('${m.id}','${escapeHtml(m.senderRegNo)}')" class="mt-1 w-full py-1.5 bg-amber-500 text-slate-950 font-extrabold rounded-lg">Send 10-Min Code</button>` : ''}${isAdmin && m.status === 'PENDING' && m.type === 'CHANGE_EMAIL' ? `<button onclick="adminProcessChangeEmail('${m.id}')" class="mt-1 w-full py-1.5 bg-blue-600 text-white font-extrabold rounded-lg">Change Email (2-Min Code)</button>` : ''}${isAdmin && m.status === 'PENDING' && m.type === 'EXIT_OPERATOR' ? `<button onclick="adminProcessChatExitOperator('${m.id}','${escapeHtml(m.senderRegNo)}')" class="mt-1 w-full py-1.5 bg-red-600 text-white font-extrabold rounded-lg">Confirm EXIT</button>` : ''}${isAdmin && m.status === 'PENDING' && m.type === 'NEW_OPERATOR' ? `<button onclick="openAdminReviewNewOp('${m.id}')" class="mt-1 w-full py-1.5 bg-emerald-600 text-white font-extrabold rounded-lg">Review</button>` : ''}</div>`;
-                return isAdmin ? `<div class="swipe-reply-wrap"><div class="swipe-reply-bg">↩ Slide to Reply</div>${cardHtml}</div>` : cardHtml;
-            }).join('') || '<div class="text-center text-slate-500 py-6">No chats</div>';
-            bindAdminSwipeReply();
+            pushCur();
+            return blocks.reverse();
         }
 
-        // TABS
-        window.switchTab = (tab) => {
-            state.activeTab = tab;
+        window.fetchLectureSheet = async (showMsg = false) => {
+            const parsed = parseGoogleSheetUrl(state.lectureSheetUrl);
+            if (!parsed) {
+                lectureSyncStatusText.textContent = 'Admin Panel හරහා Google Sheet Link එක එක් කරන්න.';
+                mergeAndRenderLectures(cloudFetchedSessions);
+                return;
+            }
+            lectureRefreshIcon?.classList.add('spin-slow');
+            try {
+                let rows = [];
+                try {
+                    const res = await fetch(`https://docs.google.com/spreadsheets/d/${parsed.sheetId}/gviz/tq?tqx=out:json${parsed.gid ? `&gid=${parsed.gid}` : ''}&_t=${Date.now()}`);
+                    const txt = await res.text();
+                    const json = JSON.parse(txt.substring(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
+                    rows = (json.table?.rows || []).map(r => (r.c || []).map(c => c ? String(c.f ?? c.v ?? '').trim() : ''));
+                } catch (_) {}
+
+                if (!rows.length) {
+                    const csvRes = await fetch(`https://docs.google.com/spreadsheets/d/${parsed.sheetId}/export?format=csv${parsed.gid ? `&gid=${parsed.gid}` : ''}&_t=${Date.now()}`);
+                    if (csvRes.ok) rows = parseCsvLines(await csvRes.text());
+                }
+
+                sheetFetchedSessions = parseLectureSheetBlocks(rows);
+                const allPersonnelRows = sheetFetchedSessions.flatMap(s => s.rows);
+                const newAdded = await syncUniquePersonnelToMaster(allPersonnelRows);
+
+                lectureSyncStatusText.textContent = `Synced: ${sheetFetchedSessions.length} Sessions | Master DB: ${state.masterPersonnelMap.size}${newAdded > 0 ? ` (+${newAdded} New)` : ''}`;
+                mergeAndRenderLectures(cloudFetchedSessions);
+                if (showMsg) showToast(`Synced! (${newAdded} new numbers saved)`);
+            } catch (e) {
+                lectureSyncStatusText.textContent = 'Sheet sync error — Share: Anyone with link';
+                if (showMsg) showToast('Sheet sync failed.');
+            } finally {
+                lectureRefreshIcon?.classList.remove('spin-slow');
+            }
+        };
+
+        function mergeAndRenderLectures(cloudList) {
+            cloudFetchedSessions = cloudList || [];
+            const map = new Map();
+            sheetFetchedSessions.forEach(s => map.set(s.id, s));
+            cloudFetchedSessions.forEach(s => map.set(s.id, s));
+            state.lectureSessions = [...map.values()];
+            renderLectureSessions();
+        }
+
+        window.renderLectureSessions = () => {
+            const q = (lectureSearchInput?.value || '').trim().toLowerCase();
+            const list = state.lectureSessions.filter(s => {
+                if (!q) return true;
+                const metaMatch = [s.topic, s.lecturer, s.venue, s.date, s.time].some(x => String(x || '').toLowerCase().includes(q));
+                const rowMatch = (s.rows || []).some(r => [r.svcNo, r.rank, r.name, r.unit, r.workingPlace, r.sfhq, r.div, r.bde].some(x => String(x || '').toLowerCase().includes(q)));
+                return metaMatch || rowMatch;
+            });
+
+            lectureEmptyState.classList.toggle('hidden', list.length > 0);
+            lectureSessionsContainer.innerHTML = list.map(s => `
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2.5 shadow-lg">
+                    <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-2">
+                        <div class="space-y-0.5">
+                            <div class="font-extrabold text-purple-300 text-sm">දේශණය -: ${escapeHtml(s.topic)}</div>
+                            <div class="text-slate-200"><b>දේශකයා -:</b> ${escapeHtml(s.lecturer)} &nbsp;|&nbsp; <b>ස්ථානය -:</b> ${escapeHtml(s.venue)}</div>
+                            <div class="text-emerald-400 font-bold">දිනය -: ${escapeHtml(s.date)} &nbsp;|&nbsp; වේලාව -: ${escapeHtml(s.time)} &nbsp;|&nbsp; පිරිස: ${(s.rows || []).length}</div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="openLectureEditorModal('${escapeHtml(s.id)}')" class="px-2.5 py-1.5 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-lg font-bold">Edit</button>
+                            <button onclick="deleteLectureSession('${escapeHtml(s.id)}')" class="px-2.5 py-1.5 bg-red-950 text-red-300 border border-red-800/60 rounded-lg font-bold">Delete</button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-slate-800">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-950 text-slate-300 font-bold">
+                                <tr>
+                                    <th class="p-1.5 border-b border-slate-800">S/N</th>
+                                    <th class="p-1.5 border-b border-slate-800">Svc no</th>
+                                    <th class="p-1.5 border-b border-slate-800">Rank</th>
+                                    <th class="p-1.5 border-b border-slate-800">Name</th>
+                                    <th class="p-1.5 border-b border-slate-800">Unit</th>
+                                    <th class="p-1.5 border-b border-slate-800">Working Place</th>
+                                    <th class="p-1.5 border-b border-slate-800">SFHQ</th>
+                                    <th class="p-1.5 border-b border-slate-800">DIV</th>
+                                    <th class="p-1.5 border-b border-slate-800">BDE</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800/80">
+                                ${(s.rows || []).map((r, i) => `
+                                    <tr class="hover:bg-slate-800/40">
+                                        <td class="p-1.5 text-slate-400">${i + 1}</td>
+                                        <td class="p-1.5 font-mono font-bold text-emerald-300">${escapeHtml(r.svcNo)}</td>
+                                        <td class="p-1.5 font-bold">${escapeHtml(r.rank)}</td>
+                                        <td class="p-1.5 font-bold text-white">${escapeHtml(r.name)}</td>
+                                        <td class="p-1.5">${escapeHtml(r.unit)}</td>
+                                        <td class="p-1.5">${escapeHtml(r.workingPlace)}</td>
+                                        <td class="p-1.5">${escapeHtml(r.sfhq)}</td>
+                                        <td class="p-1.5">${escapeHtml(r.div)}</td>
+                                        <td class="p-1.5">${escapeHtml(r.bde || '-')}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        // Auto-fill fields when typing an existing Svc No
+        window.handleSvcNoAutoFill = (rawVal) => {
+            const key = normalizeSvcKey(rawVal);
+            const found = state.masterPersonnelMap.get(key);
+            if (found) {
+                attRank.value = found.rank || '';
+                attName.value = found.name || '';
+                attUnit.value = found.unit || '';
+                attWorkingPlace.value = found.workingPlace || '';
+                attSfhq.value = found.sfhq || '';
+                attDiv.value = found.div || '';
+                attBde.value = found.bde || '-';
+                svcAutoMatchBadge.classList.remove('hidden');
+            } else {
+                svcAutoMatchBadge.classList.add('hidden');
+            }
+        };
+
+        window.openLectureEditorModal = (sessionId = '') => {
+            editingLectureSessionId.value = sessionId;
+            svcAutoMatchBadge.classList.add('hidden');
+            if (sessionId) {
+                const s = state.lectureSessions.find(x => x.id === sessionId);
+                if (s) {
+                    lectureEditorHeading.textContent = 'දේශණ විස්තරය සංස්කරණය (Edit)';
+                    lecTopicInput.value = s.topic || '';
+                    lecLecturerInput.value = s.lecturer || '';
+                    lecVenueInput.value = s.venue || '';
+                    lecDateInput.value = s.date || '';
+                    lecTimeInput.value = s.time || '';
+                    state.draftAttendees = JSON.parse(JSON.stringify(s.rows || []));
+                }
+            } else {
+                lectureEditorHeading.textContent = 'අලුත් දේශණ නාමලේඛණයක්';
+                lecTopicInput.value = '';
+                lecLecturerInput.value = '';
+                lecVenueInput.value = '';
+                const d = new Date();
+                lecDateInput.value = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+                lecTimeInput.value = '1030 - 1230';
+                state.draftAttendees = [];
+            }
+            renderLectureDraftTable();
+            lectureEditorModal.classList.remove('hidden');
+        };
+
+        window.closeLectureEditorModal = () => lectureEditorModal.classList.add('hidden');
+
+        window.addAttendeeToDraft = () => {
+            const svcNo = normalizeSvcKey(attSvcNo.value);
+            const rank = attRank.value.trim().toUpperCase();
+            const name = attName.value.trim().toUpperCase();
+            const unit = attUnit.value.trim().toUpperCase();
+            if (!svcNo || !rank || !name || !unit) return showToast('Svc No, Rank, Name, Unit අනිවාර්යයි.');
+
+            const entry = {
+                svcNo,
+                rank,
+                name,
+                unit,
+                workingPlace: attWorkingPlace.value.trim().toUpperCase() || unit,
+                sfhq: attSfhq.value.trim().toUpperCase() || '(W)',
+                div: attDiv.value.trim().toUpperCase() || 'ENGR DIV',
+                bde: attBde.value.trim().toUpperCase() || '-'
+            };
+
+            const existingIdx = state.draftAttendees.findIndex(r => normalizeSvcKey(r.svcNo) === svcNo);
+            if (existingIdx >= 0) {
+                state.draftAttendees[existingIdx] = entry;
+                showToast(`${svcNo} updated.`);
+            } else {
+                state.draftAttendees.push(entry);
+            }
+
+            attSvcNo.value = ''; attRank.value = ''; attName.value = ''; attUnit.value = '';
+            attWorkingPlace.value = ''; attSfhq.value = ''; attDiv.value = ''; attBde.value = '';
+            svcAutoMatchBadge.classList.add('hidden');
+            renderLectureDraftTable();
+        };
+
+        window.removeDraftAttendee = (idx) => {
+            state.draftAttendees.splice(idx, 1);
+            renderLectureDraftTable();
+        };
+
+        function renderLectureDraftTable() {
+            lectureDraftTableBody.innerHTML = state.draftAttendees.map((r, idx) => `
+                <tr>
+                    <td class="p-1.5">${idx + 1}</td>
+                    <td class="p-1.5 font-mono font-bold text-emerald-300">${escapeHtml(r.svcNo)}</td>
+                    <td class="p-1.5">${escapeHtml(r.rank)}</td>
+                    <td class="p-1.5 font-bold">${escapeHtml(r.name)}</td>
+                    <td class="p-1.5">${escapeHtml(r.unit)}</td>
+                    <td class="p-1.5">${escapeHtml(r.workingPlace)}</td>
+                    <td class="p-1.5">${escapeHtml(r.sfhq)}</td>
+                    <td class="p-1.5">${escapeHtml(r.div)}</td>
+                    <td class="p-1.5">${escapeHtml(r.bde || '-')}</td>
+                    <td class="p-1.5"><button type="button" onclick="removeDraftAttendee(${idx})" class="px-2 py-0.5 bg-red-950 text-red-300 rounded font-bold">✕</button></td>
+                </tr>
+            `).join('') || '<tr><td colspan="10" class="p-3 text-center text-slate-500">තවමත් පිරිස් එක් කර නැත</td></tr>';
+        }
+
+        window.saveLectureSessionToCloudAndSheet = async () => {
+            const topic = lecTopicInput.value.trim();
+            const lecturer = lecLecturerInput.value.trim();
+            const venue = lecVenueInput.value.trim();
+            const date = lecDateInput.value.trim();
+            const time = lecTimeInput.value.trim();
+            if (!topic || !lecturer || !venue || !date) return showToast('මාතෘකාව, දේශකයා, ස්ථානය, දිනය ඇතුළත් කරන්න.');
+            if (!state.draftAttendees.length) return showToast('අවම වශයෙන් එක් අයෙකු හෝ Add කරන්න.');
+
+            const existingId = editingLectureSessionId.value;
+            const prevSession = existingId ? state.lectureSessions.find(x => x.id === existingId) : null;
+            const sessionId = existingId || `lec_${Date.now()}`;
+
+            const sessionPayload = {
+                id: sessionId,
+                topic, lecturer, venue, date, time,
+                rows: state.draftAttendees,
+                updatedBy: state.currentUser.regNo,
+                updatedAtMs: Date.now()
+            };
+
+            // 1. Save unique personnel to Master DB (auto-updates existing Svc Nos)
+            await syncUniquePersonnelToMaster(state.draftAttendees);
+
+            // 2. Save to Firebase Cloud
+            await setDoc(doc(db, 'lecture_sessions', sessionId), sessionPayload, { merge: true });
+
+            // 3. Immediately Push to Google Sheet via Apps Script Webhook
+            const parsedSheet = parseGoogleSheetUrl(state.lectureSheetUrl);
+            const webhook = state.gatewayWebhookUrl || APPS_SCRIPT_OTP_URL;
+            if (parsedSheet && webhook) {
+                try {
+                    await fetch(webhook, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({
+                            action: 'sync_lecture_session',
+                            sheetId: parsedSheet.sheetId,
+                            gid: parsedSheet.gid,
+                            sessionId,
+                            oldTopic: prevSession?.topic || topic,
+                            oldDate: prevSession?.date || date,
+                            ...sessionPayload
+                        })
+                    });
+                } catch (_) {}
+            }
+
+            closeLectureEditorModal();
+            showToast('Google Sheet & App වෙත සාර්ථකව Save විය!');
+            setTimeout(() => fetchLectureSheet(false), 1800);
+        };
+
+        window.deleteLectureSession = (sessionId) => {
+            const s = state.lectureSessions.find(x => x.id === sessionId);
+            if (!s) return;
+            openConfirmModal('දේශණය මකන්නද?', `"${s.topic}" Google Sheet එකෙන්ද මැකෙනු ඇත.`, async (ok) => {
+                if (!ok) return;
+                await deleteDoc(doc(db, 'lecture_sessions', sessionId)).catch(() => {});
+                sheetFetchedSessions = sheetFetchedSessions.filter(x => x.id !== sessionId);
+                mergeAndRenderLectures(cloudFetchedSessions.filter(x => x.id !== sessionId));
+
+                const parsedSheet = parseGoogleSheetUrl(state.lectureSheetUrl);
+                const webhook = state.gatewayWebhookUrl || APPS_SCRIPT_OTP_URL;
+                if (parsedSheet && webhook) {
+                    await fetch(webhook, {
+                        method: 'POST', mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({
+                            action: 'delete_lecture_session',
+                            sheetId: parsedSheet.sheetId,
+                            gid: parsedSheet.gid,
+                            sessionId,
+                            oldTopic: s.topic,
+                            oldDate: s.date
+                        })
+                    }).catch(() => {});
+                }
+                showToast('Deleted from App & Google Sheet.');
+            });
+        };
+
+        // ==================== VEHICLES MODULE ====================
+        window.switchVehicleTab = (tab) => {
+            state.activeVehicleTab = tab;
             const map = { temp: ['tabBtnTemp', 'tempVehiclesView'], office: ['tabBtnOffice', 'officeSheetView'], verify: ['tabBtnVerify', 'verifyPdfView'] };
             Object.entries(map).forEach(([k, [btnId, viewId]]) => {
                 const active = k === tab;
-                document.getElementById(btnId).className = active ? 'py-2 px-2 rounded-t-xl font-bold flex items-center justify-center gap-1 border-b-2 border-emerald-500 bg-slate-800 text-emerald-400 truncate' : 'py-2 px-2 rounded-t-xl font-bold flex items-center justify-center gap-1 border-b-2 border-transparent text-slate-400 truncate';
+                document.getElementById(btnId).className = active ? 'py-2 px-2 rounded-t-xl font-bold flex items-center justify-center gap-1 border-b-2 border-emerald-500 bg-slate-800 text-emerald-400' : 'py-2 px-2 rounded-t-xl font-bold flex items-center justify-center gap-1 border-b-2 border-transparent text-slate-400';
                 document.getElementById(viewId).classList.toggle('hidden', !active);
             });
-            if (tab === 'office') officeNewBadge.classList.add('hidden');
             if (tab === 'verify') runVehicleVerification();
         };
-        function updateSummaryCounters() { statPermanentCount.textContent = state.officeVehicles.length; statTempTotalCount.textContent = state.tempVehicles.length; tempTabBadge.textContent = state.tempVehicles.length; }
-        window.openAddTempModal = (editId = null) => { addTempForm.reset(); editingTempDocId.value = ''; tempModalHeading.textContent = 'Temporary Vehicle'; if (editId) { const v = state.tempVehicles.find(x => x.id === editId); if (v) { editingTempDocId.value = v.id; tempModalHeading.textContent = `✎ ${v.vehicleNo}`; tempVehicleNo.value = v.vehicleNo || ''; tempVehicleType.value = v.vehicleType || 'Car'; tempRegNo.value = v.regNo || ''; tempRank.value = RANKS.includes(v.rank) ? v.rank : RANKS[0]; tempName.value = v.name || ''; tempUnit.value = v.unit || ''; tempDutyStation.value = v.dutyStation || ''; tempPhone.value = v.phone || ''; tempApprovingOfficer.value = v.approvingOfficer || ''; } } const u = state.currentUser; lockedUpdatedByInput.value = `${u.regNo} | ${u.rank} ${u.name}`; const tick = () => { lockedTimestampInput.value = formatLiveDateTime(new Date()); }; tick(); clearInterval(state.timestampInterval); state.timestampInterval = setInterval(tick, 1000); addTempModal.classList.remove('hidden'); };
-        window.closeAddTempModal = () => { clearInterval(state.timestampInterval); addTempModal.classList.add('hidden'); };
-        window.submitTempVehicle = async (e) => { e.preventDefault(); const vNo = tempVehicleNo.value.trim().toUpperCase(); const editId = editingTempDocId.value; if (state.tempVehicles.some(v => v.id !== editId && norm(v.vehicleNo) === norm(vNo))) return showToast(`Vehicle ${vNo} is already in Temporary Vehicle.`); if (state.officeVehicles.some(v => norm(v.vehicleNo) === norm(vNo))) return showToast(`Vehicle ${vNo} is already in Approved Vehicle.`); const payload = { vehicleNo: vNo, vehicleType: tempVehicleType.value, regNo: tempRegNo.value.trim().toUpperCase(), rank: tempRank.value, name: tempName.value.trim(), unit: tempUnit.value.trim(), dutyStation: tempDutyStation.value.trim(), phone: tempPhone.value.trim(), approvingOfficer: tempApprovingOfficer.value.trim() }; const now = new Date(); const u = state.currentUser; if (editId) await updateDoc(doc(db, 'temp_vehicles', editId), { ...payload, updatedByRegNo: u.regNo, updatedByFull: `${u.regNo} - ${u.rank} ${u.name}` }); else await addDoc(collection(db, 'temp_vehicles'), { ...payload, entryDateTime: formatLiveDateTime(now), entryDateISO: now.toISOString().split('T')[0], createdAtMs: now.getTime(), updatedByRegNo: u.regNo, updatedByFull: `${u.regNo} - ${u.rank} ${u.name}` }); closeAddTempModal(); showToast('Saved.'); };
-        window.deleteTempVehicle = (docId, vehicleNo) => openConfirmModal('Remove', `${vehicleNo}?`, async (ok) => { if (ok) { await deleteDoc(doc(db, 'temp_vehicles', docId)); showToast('Removed.'); } });
-        window.renderTempVehicles = () => { renderCategoryPills('tempCategoryBreakdown', state.tempVehicles, state.tempCategoryFilter, 'setTempCategoryFilter'); const q = tempSearchInput.value.trim().toLowerCase(); const df = tempDateFilter.value; const list = state.tempVehicles.filter(v => (state.tempCategoryFilter === 'ALL' || normalizeCategory(v.vehicleType) === state.tempCategoryFilter) && (!df || v.entryDateISO === df) && (!q || [v.vehicleNo, v.regNo, v.name, v.unit, v.dutyStation, v.phone, v.vehicleType].some(x => (x || '').toLowerCase().includes(q)))); tempEmptyState.classList.toggle('hidden', list.length > 0); const now = Date.now(); tempVehiclesContainer.innerHTML = list.map(v => { const canEdit = (now - (v.createdAtMs || 0)) <= EDIT_WINDOW_MS; const theme = getTypeTheme(v.vehicleType); return `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-1.5"><span class="font-mono font-extrabold text-white">${escapeHtml(v.vehicleNo)}</span><span class="px-2 py-0.5 rounded border font-bold ${theme.badge}">${escapeHtml(normalizeCategory(v.vehicleType))}</span>${canEdit ? `<button onclick="openAddTempModal('${v.id}')" class="p-1 bg-amber-500/20 text-amber-300 rounded-lg"><i data-lucide="pencil" class="w-3 h-3"></i></button>` : ''}</div><button onclick="deleteTempVehicle('${v.id}','${escapeHtml(v.vehicleNo)}')" class="px-2 py-1 bg-red-950 text-red-300 rounded-lg font-bold">Remove</button></div><div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5"><div class="bg-slate-950 p-2 rounded-xl"><span class="block text-slate-400">Reg No</span><b>${escapeHtml(v.regNo)}</b></div><div class="bg-slate-950 p-2 rounded-xl"><span class="block text-slate-400">Rank</span><b>${escapeHtml(v.rank)}</b></div><div class="bg-slate-950 p-2 rounded-xl"><span class="block text-slate-400">Name</span><b>${escapeHtml(v.name)}</b></div><div class="bg-slate-950 p-2 rounded-xl"><span class="block text-slate-400">Unit</span><b>${escapeHtml(v.unit)}</b></div><div class="bg-slate-950 p-2 rounded-xl"><span class="block text-slate-400">Duty Station</span><b>${escapeHtml(v.dutyStation || '-')}</b></div><div class="bg-slate-950 p-2 rounded-xl"><span class="block text-slate-400">Phone</span>${renderPhoneCallHtml(v.phone)}</div></div><div class="text-slate-400 font-mono flex justify-between"><span>Officer: ${escapeHtml(v.approvingOfficer)}</span><span>${escapeHtml(v.entryDateTime)}</span></div></div>`; }).join(''); lucide.createIcons(); };
-        function parseGoogleSheetUrl(url) { const m = (url || '').match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/); if (!m) return null; const g = url.match(/[#?&]gid=([0-9]+)/); return { sheetId: m[1], gid: g ? g[1] : '' }; }
-        const isMeaningfulCell = (val) => { const s = String(val || '').trim(); return s !== '' && s !== '-' && s.toLowerCase() !== 'null' && s.toLowerCase() !== 'undefined'; };
-        window.fetchOfficeSheet = async (isManual = false) => { const parsed = parseGoogleSheetUrl(state.officeSheetUrl); if (!parsed) return renderOfficeVehicles(); officeRefreshIcon?.classList.add('spin-slow'); officeErrorBox.classList.add('hidden'); try { const res = await fetch(`https://docs.google.com/spreadsheets/d/${parsed.sheetId}/gviz/tq?tqx=out:json${parsed.gid ? `&gid=${parsed.gid}` : ''}&_t=${Date.now()}`); const text = await res.text(); const data = JSON.parse(text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1)); const rawCols = (data.table?.cols || []).map((c, i) => ({ label: String(c?.label || '').trim(), fallback: `Column ${i + 1}` })); const hasRealColLabels = rawCols.some(c => Boolean(c.label)); let rawRows = (data.table?.rows || []).map(r => (r.c || []).map(c => c ? String(c.f ?? c.v ?? '').trim() : '')); let headers = rawCols.map(c => c.label || c.fallback); if (!hasRealColLabels && rawRows.length > 1) { headers = rawRows[0].map((v, i) => v || `Column ${i + 1}`); rawRows = rawRows.slice(1); } let maxCol = headers.length; while (maxCol > 1 && !rawRows.some(r => isMeaningfulCell(r[maxCol - 1])) && (!isMeaningfulCell(headers[maxCol - 1]) || /^Column \d+$/.test(headers[maxCol - 1]))) maxCol--; headers = headers.slice(0, maxCol); const validRows = rawRows.map(r => r.slice(0, maxCol)).filter(r => r.filter(isMeaningfulCell).length >= 2 && String(r[0] || '').trim().toLowerCase() !== (headers[0] || '').toLowerCase()); state.officeHeaders = headers; if (state.isFirstOfficeLoad) { validRows.forEach(r => state.officeKnownHashes.add(r.join('|'))); state.isFirstOfficeLoad = false; } let newCount = 0; state.officeVehicles = validRows.map((row, idx) => { const hash = row.join('|'); const isNew = !state.officeKnownHashes.has(hash); if (isNew) { newCount++; state.officeKnownHashes.add(hash); } const fields = headers.map((label, i) => ({ label, value: row[i] || '-' })); const pick = (kws) => fields.find(f => kws.some(k => f.label.toLowerCase().includes(k)) && isMeaningfulCell(f.value))?.value || ''; const detectedPhone = pick(['phone', 'tel', 'mobile', 'contact', 'දුරකථන', 'ෆෝන්']) || fields.find(f => extractPhoneHref(f.value))?.value || '-'; return { rowNum: idx + 1, isNew, fields, vehicleNo: (pick(['vehicle', 'වාහන', 'no', 'අංක']) || row[0] || `#${idx + 1}`).toUpperCase(), vehicleType: normalizeCategory(pick(['type', 'වර්ග', 'model']) || 'Other'), regNo: pick(['reg', 'රෙජි']) || '-', rank: pick(['rank', 'නිල']) || '-', name: pick(['name', 'නම']) || '-', unit: pick(['unit', 'ඒකක']) || '-', dutyStation: pick(['station', 'ස්ථාන', 'duty']) || '-', phone: detectedPhone }; }).reverse(); officeLastUpdatedText.textContent = `${new Date().toLocaleTimeString()} (${state.officeVehicles.length})`; if (newCount > 0) { playNotificationChime(); officeNewBadge.classList.remove('hidden'); showAlertBanner(`+${newCount} Approved`, ''); if (document.hidden) updateAppIconBadge(newCount); } else if (isManual) showToast('Updated.'); renderOfficeVehicles(); updateSummaryCounters(); } catch (e) { officeErrorDesc.textContent = e.message; officeErrorBox.classList.remove('hidden'); } finally { officeRefreshIcon?.classList.remove('spin-slow'); } };
-        window.renderOfficeVehicles = () => { renderCategoryPills('officeCategoryBreakdown', state.officeVehicles, state.officeCategoryFilter, 'setOfficeCategoryFilter'); const q = officeSearchInput.value.trim().toLowerCase(); officeNoLinkBox.classList.toggle('hidden', Boolean(state.officeSheetUrl)); const list = state.officeVehicles.filter(v => (state.officeCategoryFilter === 'ALL' || normalizeCategory(v.vehicleType) === state.officeCategoryFilter) && (!q || v.fields.some(f => f.value.toLowerCase().includes(q)))); officeVehiclesContainer.innerHTML = list.map(v => { const theme = getTypeTheme(v.vehicleType); return `<div class="bg-slate-900 border ${v.isNew ? 'new-vehicle-card border-emerald-500' : 'border-slate-800'} rounded-2xl p-3 space-y-2"><div class="flex items-center gap-1.5"><span class="text-slate-400">#${v.rowNum}</span><span class="font-mono font-extrabold text-white">${escapeHtml(v.vehicleNo)}</span><span class="px-2 py-0.5 rounded border font-bold ${theme.badge}">${escapeHtml(normalizeCategory(v.vehicleType))}</span></div><div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">${v.fields.map(f => { const isPhoneField = /phone|tel|mobile|contact|දුරකථන|ෆෝන්/i.test(f.label) || Boolean(extractPhoneHref(f.value)); return `<div class="bg-slate-950 p-2 rounded-xl"><span class="block text-slate-400">${escapeHtml(f.label)}</span>${isPhoneField ? renderPhoneCallHtml(f.value) : `<b class="text-slate-100">${escapeHtml(f.value)}</b>`}</div>`; }).join('')}</div></div>`; }).join(''); lucide.createIcons(); };
-        function startOfficeAutoRefresh() { stopOfficeAutoRefresh(); state.officeTimer = setInterval(() => { if (state.officeSheetUrl) fetchOfficeSheet(false); }, 10000); }
-        function stopOfficeAutoRefresh() { if (state.officeTimer) clearInterval(state.officeTimer); }
-        function getAddedVehicleSet() { return new Set(verifyNumbersInput.value.split(/[\n,]+/).map(s => norm(s)).filter(Boolean)); }
-        window.handleVehicleSuggest = (val) => { const q = norm(val); if (!q) return suggestDropdown.classList.add('hidden'); const added = getAddedVehicleSet(); const seen = new Set(); const matches = []; state.officeVehicles.forEach(v => { const k = norm(v.vehicleNo); if (!added.has(k) && !seen.has(k) && k.includes(q)) { seen.add(k); matches.push({ plate: v.vehicleNo, type: v.vehicleType, src: 'Approved' }); } }); state.tempVehicles.forEach(v => { const k = norm(v.vehicleNo); if (!added.has(k) && !seen.has(k) && k.includes(q)) { seen.add(k); matches.push({ plate: v.vehicleNo, type: v.vehicleType, src: 'Temporary' }); } }); suggestDropdown.innerHTML = matches.slice(0, 10).map(m => `<button type="button" onclick="selectSuggestedVehicle('${escapeHtml(m.plate)}')" class="w-full px-3 py-2 text-left hover:bg-slate-800 flex justify-between"><span><b class="font-mono text-white">${escapeHtml(m.plate)}</b> (${escapeHtml(m.type)})</span><span class="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 font-bold">${m.src}</span></button>`).join('') || '<div class="px-3 py-2 text-slate-400">No match</div>'; suggestDropdown.classList.remove('hidden'); };
-        window.selectSuggestedVehicle = (plate) => { const arr = verifyNumbersInput.value.split(/[\n,]+/).map(s => s.trim().toUpperCase()).filter(Boolean); if (!arr.some(x => norm(x) === norm(plate))) arr.push(plate); verifyNumbersInput.value = arr.join('\n'); suggestDropdown.classList.add('hidden'); runVehicleVerification(); if (quickSuggestInput.value.trim()) handleVehicleSuggest(quickSuggestInput.value); };
-        window.clearVerifyInput = () => { verifyNumbersInput.value = ''; quickSuggestInput.value = ''; suggestDropdown.classList.add('hidden'); runVehicleVerification(); };
-        window.runVehicleVerification = () => { const tokens = [...new Set(verifyNumbersInput.value.split(/[\n,]+/).map(s => s.trim().toUpperCase()).filter(Boolean))]; const entered = new Set(tokens.map(norm)); const officeMatched = state.officeVehicles.filter(v => entered.has(norm(v.vehicleNo))); const tempMatched = state.tempVehicles.filter(v => entered.has(norm(v.vehicleNo))); const missingTempInLot = tokens.length ? state.tempVehicles.filter(v => !entered.has(norm(v.vehicleNo))) : []; const notFoundList = tokens.filter(t => !state.officeVehicles.some(v => norm(v.vehicleNo) === norm(t)) && !state.tempVehicles.some(v => norm(v.vehicleNo) === norm(t))); state.lastVerifyData = { officeMatched, tempMatched, missingTempInLot, notFoundList }; verifyMatchSummary.textContent = `Approved: ${officeMatched.length} | Temp: ${tempMatched.length} | Missing: ${missingTempInLot.length} | Unknown: ${notFoundList.length}`; verifyResultsPreview.innerHTML = `${officeMatched.length ? `<div class="bg-slate-900 border border-blue-800/60 rounded-2xl p-3 space-y-1.5"><h3 class="font-bold text-blue-400">Approved Vehicle (${officeMatched.length})</h3>${officeMatched.map(v => `<div class="bg-slate-950 p-2 rounded-xl flex justify-between items-center gap-2"><b class="font-mono">${escapeHtml(v.vehicleNo)}</b><span class="text-right inline-flex items-center gap-1.5 flex-wrap justify-end">${escapeHtml(v.vehicleType)} | ${escapeHtml(v.regNo)} | ${escapeHtml(v.rank)} | ${escapeHtml(v.name)} | ${renderPhoneCallHtml(v.phone)}</span></div>`).join('')}</div>` : ''}${tempMatched.length ? `<div class="bg-slate-900 border border-emerald-800/60 rounded-2xl p-3 space-y-1.5"><h3 class="font-bold text-emerald-400">Temporary Vehicle (${tempMatched.length})</h3>${tempMatched.map(v => `<div class="bg-slate-950 p-2 rounded-xl flex justify-between items-center gap-2"><b class="font-mono">${escapeHtml(v.vehicleNo)}</b><span class="text-right inline-flex items-center gap-1.5 flex-wrap justify-end">${escapeHtml(v.vehicleType)} | ${escapeHtml(v.regNo)} | ${escapeHtml(v.rank)} | ${escapeHtml(v.name)} | ${renderPhoneCallHtml(v.phone)}</span></div>`).join('')}</div>` : ''}${tokens.length ? `<div class="bg-amber-950/40 border border-amber-600/60 rounded-2xl p-3 space-y-2"><h3 class="font-bold text-amber-300">There are no such vehicles at the stop. (${missingTempInLot.length})</h3>${missingTempInLot.length ? `<div class="flex justify-end"><button onclick="removeAllMissingTempVehicles()" class="px-2 py-1 bg-red-600 text-white rounded-lg font-bold">Remove All</button></div>${missingTempInLot.map(v => `<div class="bg-slate-950 p-2 rounded-xl flex justify-between"><b class="font-mono">${escapeHtml(v.vehicleNo)}</b><button onclick="deleteTempVehicle('${v.id}','${escapeHtml(v.vehicleNo)}')" class="px-2 py-1 bg-red-900 rounded-lg font-bold">Remove</button></div>`).join('')}` : ''}</div>` : ''}${notFoundList.length ? `<div class="bg-red-950/50 border border-red-700 rounded-2xl p-3"><h3 class="font-bold text-red-300">Not Found (${notFoundList.length})</h3><div class="flex flex-wrap gap-1.5 mt-1">${notFoundList.map(n => `<span class="px-2 py-1 bg-red-900 rounded-lg font-mono font-bold">${escapeHtml(n)}</span>`).join('')}</div></div>` : ''}`; lucide.createIcons(); };
-        window.removeAllMissingTempVehicles = () => { const list = state.lastVerifyData.missingTempInLot || []; openConfirmModal('Remove All', `${list.length}?`, async (ok) => { if (ok) { await Promise.all(list.map(v => deleteDoc(doc(db, 'temp_vehicles', v.id)))); runVehicleVerification(); } }); };
-        window.downloadGroupedPdf = () => { renderColorfulGroupedPdf('වාහන විස්තර වාර්තාව (Grouped)', state.lastVerifyData.officeMatched, state.lastVerifyData.tempMatched, state.lastVerifyData.notFoundList); setTimeout(() => window.print(), 200); };
-        window.downloadApprovedVehiclePdf = () => { renderColorfulGroupedPdf('APPROVED වාහන වාර්තාව', state.officeVehicles, [], []); setTimeout(() => window.print(), 200); };
-        window.downloadAllTemporaryVehicles = () => { renderColorfulGroupedPdf('TEMPORARY වාහන වාර්තාව', [], state.tempVehicles, []); setTimeout(() => window.print(), 200); };
-        function renderColorfulGroupedPdf(title, approvedList, tempList, unknownList) { const combined = [...approvedList, ...tempList]; const totalCount = combined.length; const countsByType = new Map(); combined.forEach(v => { const c = normalizeCategory(v.vehicleType); countsByType.set(c, (countsByType.get(c) || 0) + 1); }); const typeSummaryChips = [...countsByType.entries()].sort((a, b) => b[1] - a[1]).map(([cat, cnt]) => { const th = getTypeTheme(cat); return `<span class="pdf-chip" style="border-color:${th.hex};background:${th.bgHex};color:#0f172a;">${escapeHtml(cat)}: <b>${cnt}</b></span>`; }).join(''); const headers = state.officeHeaders.length ? state.officeHeaders : ['Vehicle No', 'Type', 'Reg No', 'Rank', 'Name', 'Unit', 'Duty Station', 'Phone']; const approvedGroupedHtml = approvedList.length ? `<div class="pdf-section"><div class="pdf-section-title" style="border-left-color:#1d4ed8;background:#dbeafe;color:#1e3a8a;">APPROVED VEHICLES — Total: ${approvedList.length}</div>${groupVehiclesByCategory(approvedList).map(([cat, items]) => { const th = getTypeTheme(cat); return `<div style="margin:6px 0 10px 0;"><div style="padding:4px 8px;background:${th.bgHex};border-left:4px solid ${th.hex};font-weight:800;color:#0f172a;">${escapeHtml(cat)} (${items.length})</div><table><thead><tr><th>#</th>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${items.map((v, i) => { const fm = Object.fromEntries((v.fields || []).map(f => [f.label, f.value])); return `<tr><td>${i + 1}</td>${headers.map(h => `<td>${escapeHtml(fm[h] || '-')}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>`; }).join('')}</div>` : ''; const tempGroupedHtml = tempList.length ? `<div class="pdf-section"><div class="pdf-section-title" style="border-left-color:#059669;background:#d1fae5;color:#065f46;">TEMPORARY VEHICLES — Total: ${tempList.length}</div>${groupVehiclesByCategory(tempList).map(([cat, items]) => { const th = getTypeTheme(cat); return `<div style="margin:6px 0 10px 0;"><div style="padding:4px 8px;background:${th.bgHex};border-left:4px solid ${th.hex};font-weight:800;color:#0f172a;">${escapeHtml(cat)} (${items.length})</div><table><thead><tr><th>#</th><th>Vehicle No</th><th>Type</th><th>Reg No</th><th>Rank</th><th>Name</th><th>Unit</th><th>Duty Station</th><th>Phone</th><th>Officer</th></tr></thead><tbody>${items.map((v, i) => `<tr><td>${i + 1}</td><td><b>${escapeHtml(v.vehicleNo)}</b></td><td>${escapeHtml(cat)}</td><td>${escapeHtml(v.regNo)}</td><td>${escapeHtml(v.rank)}</td><td>${escapeHtml(v.name)}</td><td>${escapeHtml(v.unit)}</td><td>${escapeHtml(v.dutyStation || '-')}</td><td>${escapeHtml(v.phone)}</td><td>${escapeHtml(v.approvingOfficer)}</td></tr>`).join('')}</tbody></table></div>`; }).join('')}</div>` : ''; const unknownHtml = unknownList.length ? `<div class="pdf-section"><div class="pdf-section-title" style="border-left-color:#dc2626;background:#fee2e2;color:#7f1d1d;">NOT FOUND (${unknownList.length})</div><table><thead><tr><th>#</th><th>Vehicle No</th></tr></thead><tbody>${unknownList.map((n, i) => `<tr><td>${i + 1}</td><td><b>${escapeHtml(n)}</b></td></tr>`).join('')}</tbody></table></div>` : ''; printReportRoot.innerHTML = `<div class="pdf-banner"><div style="font-size:13pt;font-weight:800;">${escapeHtml(title)}</div><div style="font-size:8pt;opacity:0.9;">Generated: ${escapeHtml(formatLiveDateTime(new Date()))} &nbsp;|&nbsp; Total Vehicles: <b>${totalCount}</b></div></div><div class="pdf-summary-grid"><span class="pdf-chip" style="background:#0f172a;color:#fff;border-color:#0f172a;">TOTAL: <b>${totalCount}</b></span>${typeSummaryChips}</div>${approvedGroupedHtml}${tempGroupedHtml}${unknownHtml}`; }
-        window.openAdminModal = (sub = 'users') => { switchAdminSubTab(sub); renderAdminUsersList(); renderAdminHintsEditor(); adminSheetUrlInput.value = state.officeSheetUrl; adminGatewayUrlInput.value = state.gatewayWebhookUrl; adminModal.classList.remove('hidden'); };
-        window.closeAdminModal = () => { resetAdminUserForm(); adminModal.classList.add('hidden'); };
-        window.switchAdminSubTab = (tab) => { ['users', 'sheet', 'hints'].forEach(k => document.getElementById(`admin${k[0].toUpperCase()+k.slice(1)}Section`).classList.toggle('hidden', k !== tab)); };
-        window.editAdminOperator = (regNo) => { const u = state.usersList.find(x => x.regNo === regNo); if (!u) return; state.editingOperatorRegNo = u.regNo; userFormHeading.textContent = `✎ ${u.regNo}`; cancelEditUserBtn.classList.remove('hidden'); usrRegNo.value = u.regNo; usrRank.value = RANKS.includes(u.rank) ? u.rank : RANKS[0]; usrName.value = u.name; usrUnit.value = u.unit; usrEmail.value = u.email || ''; usrPhone.value = u.phone || ''; usrStatus.value = u.status; usrCodePreview.value = u.oneTimeCode || (u.oneTimeCodeUsed ? 'USED' : 'PIN SET'); };
-        window.resetAdminUserForm = () => { state.editingOperatorRegNo = null; adminUserForm.reset(); userFormHeading.textContent = '+ Operator (Auto Gmail Code)'; cancelEditUserBtn.classList.add('hidden'); };
-        window.saveAuthorizedUser = async (e) => { e.preventDefault(); const email = usrEmail.value.trim().toLowerCase(); if (!isValidGmail(email)) return showToast('Valid @gmail.com required.'); const regNo = usrRegNo.value.trim().toUpperCase(); if (state.usersList.some(u => (u.email || '').toLowerCase() === email && (u.regNo || '').toUpperCase() !== regNo)) return showToast('Duplicate Gmail.'); const isEdit = Boolean(state.editingOperatorRegNo); const existing = state.usersList.find(u => (u.regNo || '').toUpperCase() === regNo); const code = isEdit && existing?.oneTimeCode ? existing.oneTimeCode : generateRandomCode(); const payload = { regNo, rank: usrRank.value, name: usrName.value.trim(), unit: usrUnit.value.trim(), email, phone: usrPhone.value.trim(), role: 'OPERATOR', status: usrStatus.value, ...(isEdit ? {} : { pin: code, oneTimeCode: code, oneTimeCodeSentAtMs: Date.now(), oneTimeCodeUsed: false, oneTimeCodeExpiresAt: Date.now() + ONE_TIME_CODE_TTL_MS, mustChangePin: true, pendingNewEmail: null, pendingEmailCode: null, pendingEmailCodeUsed: true, pendingEmailCodeExpiresAt: 0 }) }; await setDoc(doc(db, 'authorized_users', docKeyForReg(regNo)), payload, { merge: true }); usrCodePreview.value = code; if (!isEdit) await deliverOneTimeCodeToGmail({ regNo, email, phone: payload.phone }, code, 'Operator Access Code', 10, 'send_one_time_code_gmail'); resetAdminUserForm(); };
-        window.resendOperatorCode = async (regNo) => { const u = state.usersList.find(x => (x.regNo || '').toUpperCase() === regNo.toUpperCase()); if (!u || !isValidGmail(u.email)) return showToast('Gmail missing.'); const code = generateRandomCode(); await updateDoc(doc(db, 'authorized_users', u.id || docKeyForReg(u.regNo)), { pin: code, oneTimeCode: code, oneTimeCodeSentAtMs: Date.now(), oneTimeCodeUsed: false, oneTimeCodeExpiresAt: Date.now() + ONE_TIME_CODE_TTL_MS, mustChangePin: true }); await deliverOneTimeCodeToGmail(u, code, 'New 10-Min Access Code', 10, 'send_one_time_code_gmail'); };
-        window.deleteAdminOperator = (docId, regNo) => openConfirmModal('Remove', `${regNo}?`, async (ok) => { if (ok) { await deleteDoc(doc(db, 'authorized_users', docId)); showToast('Removed.'); } });
-        function renderAdminUsersList() { const now = Date.now(); adminUsersList.innerHTML = state.usersList.map(u => { const code = u.oneTimeCode || ''; const expired = !code || u.oneTimeCodeUsed || (u.oneTimeCodeExpiresAt && now > Number(u.oneTimeCodeExpiresAt)); return `<div class="bg-slate-950 border border-slate-800 p-2 rounded-xl space-y-1"><div class="flex justify-between items-center gap-2"><div class="min-w-0"><b>${escapeHtml(u.regNo)}</b> • ${escapeHtml(u.rank)} ${escapeHtml(u.name)} <span class="text-amber-300">(${escapeHtml(u.email || '-')})</span></div><div class="flex gap-1 shrink-0"><button onclick="editAdminOperator('${escapeHtml(u.regNo)}')" class="px-2 py-1 bg-blue-900 text-blue-200 rounded-lg font-bold">Edit</button><button onclick="deleteAdminOperator('${escapeHtml(u.id || docKeyForReg(u.regNo))}','${escapeHtml(u.regNo)}')" class="px-2 py-1 bg-red-950 text-red-300 rounded-lg font-bold">Del</button></div></div><div class="flex justify-between items-center gap-2 text-slate-400"><span>Code: <b class="font-mono ${expired ? 'text-red-400' : 'text-emerald-400'}">${escapeHtml(code || 'USED/SET')}</b></span><button onclick="resendOperatorCode('${escapeHtml(u.regNo)}')" class="px-2 py-0.5 bg-amber-500 text-slate-950 rounded font-extrabold">Resend Code</button></div></div>`; }).join(''); }
-        window.saveGlobalSheetUrl = async () => { await setDoc(doc(db, 'app_settings', 'global'), { officeSheetUrl: adminSheetUrlInput.value.trim(), gatewayWebhookUrl: adminGatewayUrlInput.value.trim() }, { merge: true }); showToast('Saved.'); };
-        window.showFieldHint = (k) => { hintPopupTitle.textContent = k; hintPopupBody.textContent = state.fieldHints[k] || DEFAULT_HINTS[k] || ''; hintPopupModal.classList.remove('hidden'); };
-        function renderAdminHintsEditor() { adminHintsFormContainer.innerHTML = Object.keys(DEFAULT_HINTS).map(k => `<div class="bg-slate-950 p-2 rounded-lg"><label class="block text-slate-400">${k}</label><input id="hintEdit_${k}" value="${escapeHtml(state.fieldHints[k]||'')}" class="w-full px-2 py-1 bg-slate-900 rounded text-white"></div>`).join(''); }
-        window.saveCustomHints = async () => { const h = {}; Object.keys(DEFAULT_HINTS).forEach(k => h[k] = document.getElementById(`hintEdit_${k}`).value.trim()); await setDoc(doc(db, 'app_settings', 'global'), { fieldHints: h }, { merge: true }); showToast('Saved.'); };
-        function formatLiveDateTime(d) { const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; }
-        window.toggleSound = () => { state.soundEnabled = !state.soundEnabled; };
-        function playNotificationChime() { if (!state.soundEnabled) return; try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const o = ctx.createOscillator(); const g = ctx.createGain(); o.frequency.value = 740; g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25); o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.25); } catch (_) {} }
-        function showAlertBanner(t, s) { liveAlertTitle.textContent = t; liveAlertSub.textContent = s; liveAlertBanner.classList.remove('hidden'); }
-        window.dismissAlertBanner = () => liveAlertBanner.classList.add('hidden');
+
+        function updateSummaryCounters() {
+            statPermanentCount.textContent = state.officeVehicles.length;
+            statTempTotalCount.textContent = state.tempVehicles.length;
+            tempTabBadge.textContent = state.tempVehicles.length;
+        }
+
+        window.openAddTempModal = (editId = null) => {
+            addTempForm.reset();
+            editingTempDocId.value = '';
+            if (editId) {
+                const v = state.tempVehicles.find(x => x.id === editId);
+                if (v) {
+                    editingTempDocId.value = v.id;
+                    tempVehicleNo.value = v.vehicleNo || '';
+                    tempVehicleType.value = v.vehicleType || 'Car';
+                    tempRegNo.value = v.regNo || '';
+                    tempRank.value = RANKS.includes(v.rank) ? v.rank : RANKS[0];
+                    tempName.value = v.name || '';
+                    tempUnit.value = v.unit || '';
+                    tempDutyStation.value = v.dutyStation || '';
+                    tempPhone.value = v.phone || '';
+                    tempApprovingOfficer.value = v.approvingOfficer || '';
+                }
+            }
+            addTempModal.classList.remove('hidden');
+        };
+        window.closeAddTempModal = () => addTempModal.classList.add('hidden');
+
+        window.submitTempVehicle = async (e) => {
+            e.preventDefault();
+            const vNo = tempVehicleNo.value.trim().toUpperCase();
+            const editId = editingTempDocId.value;
+            const payload = {
+                vehicleNo: vNo, vehicleType: tempVehicleType.value, regNo: tempRegNo.value.trim().toUpperCase(),
+                rank: tempRank.value, name: tempName.value.trim(), unit: tempUnit.value.trim(),
+                dutyStation: tempDutyStation.value.trim(), phone: tempPhone.value.trim(),
+                approvingOfficer: tempApprovingOfficer.value.trim()
+            };
+            const now = new Date();
+            if (editId) await updateDoc(doc(db, 'temp_vehicles', editId), payload);
+            else await addDoc(collection(db, 'temp_vehicles'), { ...payload, entryDateISO: now.toISOString().split('T')[0], createdAtMs: now.getTime() });
+            closeAddTempModal();
+            showToast('Saved.');
+        };
+
+        window.deleteTempVehicle = (docId, vehicleNo) => openConfirmModal('Remove', `${vehicleNo}?`, async (ok) => {
+            if (ok) { await deleteDoc(doc(db, 'temp_vehicles', docId)); showToast('Removed.'); }
+        });
+
+        window.renderTempVehicles = () => {
+            const q = tempSearchInput.value.trim().toLowerCase();
+            const df = tempDateFilter.value;
+            const list = state.tempVehicles.filter(v => (!df || v.entryDateISO === df) && (!q || [v.vehicleNo, v.regNo, v.name, v.unit, v.phone].some(x => (x || '').toLowerCase().includes(q))));
+            tempEmptyState.classList.toggle('hidden', list.length > 0);
+            tempVehiclesContainer.innerHTML = list.map(v => `
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-1.5">
+                    <div class="flex justify-between items-center">
+                        <div><b class="font-mono text-white">${escapeHtml(v.vehicleNo)}</b> <span class="text-emerald-400 font-bold">(${escapeHtml(v.vehicleType)})</span></div>
+                        <div class="flex gap-1">
+                            <button onclick="openAddTempModal('${v.id}')" class="px-2 py-1 bg-amber-500/20 text-amber-300 rounded-lg font-bold">Edit</button>
+                            <button onclick="deleteTempVehicle('${v.id}','${escapeHtml(v.vehicleNo)}')" class="px-2 py-1 bg-red-950 text-red-300 rounded-lg font-bold">Del</button>
+                        </div>
+                    </div>
+                    <div class="text-slate-300">${escapeHtml(v.regNo)} | ${escapeHtml(v.rank)} ${escapeHtml(v.name)} | ${escapeHtml(v.unit)} | ${escapeHtml(v.phone)}</div>
+                </div>
+            `).join('');
+        };
+
+        window.fetchOfficeSheet = async (isManual = false) => {
+            const parsed = parseGoogleSheetUrl(state.officeSheetUrl);
+            if (!parsed) return;
+            officeRefreshIcon?.classList.add('spin-slow');
+            try {
+                const res = await fetch(`https://docs.google.com/spreadsheets/d/${parsed.sheetId}/gviz/tq?tqx=out:json${parsed.gid ? `&gid=${parsed.gid}` : ''}&_t=${Date.now()}`);
+                const text = await res.text();
+                const data = JSON.parse(text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1));
+                const rawRows = (data.table?.rows || []).map(r => (r.c || []).map(c => c ? String(c.f ?? c.v ?? '').trim() : ''));
+                state.officeVehicles = rawRows.filter(r => r[0] && r[1]).map((r, i) => ({
+                    rowNum: i + 1, vehicleNo: r[0].toUpperCase(), vehicleType: r[1] || 'Other',
+                    regNo: r[2] || '-', rank: r[3] || '-', name: r[4] || '-', unit: r[5] || '-', phone: r[7] || '-'
+                }));
+                officeLastUpdatedText.textContent = `${new Date().toLocaleTimeString()} (${state.officeVehicles.length})`;
+                renderOfficeVehicles();
+                updateSummaryCounters();
+                if (isManual) showToast('Updated.');
+            } finally {
+                officeRefreshIcon?.classList.remove('spin-slow');
+            }
+        };
+
+        window.renderOfficeVehicles = () => {
+            const q = officeSearchInput.value.trim().toLowerCase();
+            const list = state.officeVehicles.filter(v => !q || [v.vehicleNo, v.regNo, v.name, v.unit].some(x => x.toLowerCase().includes(q)));
+            officeVehiclesContainer.innerHTML = list.map(v => `
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
+                    <b class="font-mono text-white">${escapeHtml(v.vehicleNo)}</b> (${escapeHtml(v.vehicleType)}) — ${escapeHtml(v.regNo)} ${escapeHtml(v.rank)} ${escapeHtml(v.name)} (${escapeHtml(v.unit)})
+                </div>
+            `).join('');
+        };
+
+        window.clearVerifyInput = () => { verifyNumbersInput.value = ''; runVehicleVerification(); };
+        window.runVehicleVerification = () => {
+            const tokens = [...new Set(verifyNumbersInput.value.split(/[\n,]+/).map(s => s.trim().toUpperCase()).filter(Boolean))];
+            const entered = new Set(tokens.map(norm));
+            const officeMatched = state.officeVehicles.filter(v => entered.has(norm(v.vehicleNo)));
+            const tempMatched = state.tempVehicles.filter(v => entered.has(norm(v.vehicleNo)));
+            const missingTempInLot = tokens.length ? state.tempVehicles.filter(v => !entered.has(norm(v.vehicleNo))) : [];
+            const notFoundList = tokens.filter(t => !state.officeVehicles.some(v => norm(v.vehicleNo) === norm(t)) && !state.tempVehicles.some(v => norm(v.vehicleNo) === norm(t)));
+            state.lastVerifyData = { officeMatched, tempMatched, missingTempInLot, notFoundList };
+            verifyMatchSummary.textContent = `Approved: ${officeMatched.length} | Temp: ${tempMatched.length} | Missing: ${missingTempInLot.length}`;
+            verifyResultsPreview.innerHTML = `
+                ${officeMatched.length ? `<div class="bg-slate-900 border border-blue-700 p-2.5 rounded-xl"><b class="text-blue-400">Approved (${officeMatched.length}):</b> ${officeMatched.map(v => v.vehicleNo).join(', ')}</div>` : ''}
+                ${tempMatched.length ? `<div class="bg-slate-900 border border-emerald-700 p-2.5 rounded-xl"><b class="text-emerald-400">Temp (${tempMatched.length}):</b> ${tempMatched.map(v => v.vehicleNo).join(', ')}</div>` : ''}
+                ${notFoundList.length ? `<div class="bg-red-950 border border-red-700 p-2.5 rounded-xl"><b class="text-red-300">Unknown (${notFoundList.length}):</b> ${notFoundList.join(', ')}</div>` : ''}
+            `;
+        };
+
+        window.downloadGroupedPdf = () => {
+            printReportRoot.innerHTML = `<div class="pdf-banner"><b>වාහන වාර්තාව</b></div><p>Approved: ${state.lastVerifyData.officeMatched.map(v => v.vehicleNo).join(', ')}</p><p>Temp: ${state.lastVerifyData.tempMatched.map(v => v.vehicleNo).join(', ')}</p>`;
+            setTimeout(() => window.print(), 200);
+        };
+        window.downloadApprovedVehiclePdf = () => { printReportRoot.innerHTML = `<div class="pdf-banner"><b>Approved Vehicles (${state.officeVehicles.length})</b></div>`; setTimeout(() => window.print(), 200); };
+        window.downloadAllTemporaryVehicles = () => { printReportRoot.innerHTML = `<div class="pdf-banner"><b>Temporary Vehicles (${state.tempVehicles.length})</b></div>`; setTimeout(() => window.print(), 200); };
+
+        // ==================== ADMIN PANEL (ONLY ADMIN ADDS LINKS & GRANTS LECTURE ACCESS) ====================
+        window.openAdminModal = () => {
+            renderAdminUsersList();
+            adminSheetUrlInput.value = state.officeSheetUrl;
+            adminLectureSheetUrlInput.value = state.lectureSheetUrl;
+            adminGatewayUrlInput.value = state.gatewayWebhookUrl;
+            adminModal.classList.remove('hidden');
+        };
+        window.closeAdminModal = () => adminModal.classList.add('hidden');
+        window.switchAdminSubTab = (tab) => {
+            adminUsersSection.classList.toggle('hidden', tab !== 'users');
+            adminSheetSection.classList.toggle('hidden', tab !== 'sheet');
+            adminSubTabUsers.className = tab === 'users' ? 'py-1.5 rounded-lg font-bold bg-amber-500 text-slate-950' : 'py-1.5 rounded-lg font-bold text-slate-400';
+            adminSubTabSheet.className = tab === 'sheet' ? 'py-1.5 rounded-lg font-bold bg-amber-500 text-slate-950' : 'py-1.5 rounded-lg font-bold text-slate-400';
+        };
+
+        window.saveAuthorizedUser = async (e) => {
+            e.preventDefault();
+            const email = usrEmail.value.trim().toLowerCase();
+            if (!isValidGmail(email)) return showToast('Valid @gmail.com required.');
+            const regNo = usrRegNo.value.trim().toUpperCase();
+            const existing = state.usersList.find(u => (u.regNo || '').toUpperCase() === regNo);
+            const code = existing?.pin || generateRandomCode();
+            const payload = {
+                regNo, rank: usrRank.value, name: usrName.value.trim(), unit: usrUnit.value.trim(),
+                email, phone: usrPhone.value.trim(), role: 'OPERATOR', status: usrStatus.value,
+                lectureAccess: usrLectureAccess.checked,
+                ...(existing ? {} : { pin: code, oneTimeCode: code, oneTimeCodeUsed: false, oneTimeCodeExpiresAt: Date.now() + ONE_TIME_CODE_TTL_MS, mustChangePin: true })
+            };
+            await setDoc(doc(db, 'authorized_users', docKeyForReg(regNo)), payload, { merge: true });
+            if (!existing) {
+                await fetch(state.gatewayWebhookUrl || APPS_SCRIPT_OTP_URL, {
+                    method: 'POST', mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'send_one_time_code_gmail', regNo, email, code, purpose: 'Operator Access Code', expiresInMinutes: 10 })
+                });
+            }
+            adminUserForm.reset();
+            showToast('Operator saved.');
+        };
+
+        window.toggleUserLectureAccess = async (docId, currentVal) => {
+            await updateDoc(doc(db, 'authorized_users', docId), { lectureAccess: !currentVal });
+            showToast('Lecture Access updated.');
+        };
+
+        window.deleteAdminOperator = (docId, regNo) => openConfirmModal('Remove', `${regNo}?`, async (ok) => {
+            if (ok) { await deleteDoc(doc(db, 'authorized_users', docId)); showToast('Removed.'); }
+        });
+
+        function renderAdminUsersList() {
+            adminUsersList.innerHTML = state.usersList.map(u => {
+                const docId = u.id || docKeyForReg(u.regNo);
+                return `
+                    <div class="bg-slate-950 border border-slate-800 p-2 rounded-xl flex justify-between items-center gap-2">
+                        <div class="min-w-0">
+                            <b>${escapeHtml(u.regNo)}</b> • ${escapeHtml(u.rank)} ${escapeHtml(u.name)}
+                            <span class="ml-1 px-1.5 py-0.5 rounded text-[9px] font-bold ${u.lectureAccess ? 'bg-purple-950 text-purple-300 border border-purple-700' : 'bg-slate-800 text-slate-400'}">
+                                ${u.lectureAccess ? 'Lectures: Allowed' : 'Lectures: Locked'}
+                            </span>
+                        </div>
+                        <div class="flex gap-1 shrink-0">
+                            <button onclick="toggleUserLectureAccess('${escapeHtml(docId)}', ${Boolean(u.lectureAccess)})" class="px-2 py-1 bg-purple-900/60 text-purple-200 rounded-lg font-bold">
+                                ${u.lectureAccess ? 'Revoke' : 'Grant Access'}
+                            </button>
+                            <button onclick="deleteAdminOperator('${escapeHtml(docId)}','${escapeHtml(u.regNo)}')" class="px-2 py-1 bg-red-950 text-red-300 rounded-lg font-bold">Del</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.saveGlobalSheetUrl = async () => {
+            if (state.currentUser?.role !== 'ADMIN') return showToast('Admin only!');
+            await setDoc(doc(db, 'app_settings', 'global'), {
+                officeSheetUrl: adminSheetUrlInput.value.trim(),
+                lectureSheetUrl: adminLectureSheetUrlInput.value.trim(),
+                gatewayWebhookUrl: adminGatewayUrlInput.value.trim()
+            }, { merge: true });
+            showToast('Google Sheet Links Saved!');
+            fetchLectureSheet(true);
+            fetchOfficeSheet(false);
+        };
+
+        // ==================== CHAT & HELPERS ====================
+        window.openChatModal = () => { chatModal.classList.remove('hidden'); renderChatMessages(); };
+        window.closeChatModal = () => chatModal.classList.add('hidden');
+        window.sendDirectChatMessage = async (e) => {
+            e.preventDefault();
+            if (!state.currentUser || !directChatInput.value.trim()) return;
+            await addDoc(collection(db, 'admin_operator_chat'), {
+                senderRegNo: state.currentUser.regNo, body: directChatInput.value.trim(), createdAtMs: Date.now()
+            });
+            directChatInput.value = '';
+        };
+        function renderChatMessages() {
+            chatMessagesContainer.innerHTML = state.chatMessages.map(m => `<div class="bg-slate-950 border border-slate-800 p-2 rounded-xl"><b class="text-amber-400">${escapeHtml(m.senderRegNo)}:</b> ${escapeHtml(m.body)}</div>`).join('');
+        }
+
         function openConfirmModal(t, m, cb) { confirmTitle.textContent = t; confirmMessage.textContent = m; state.confirmCallback = cb; confirmModal.classList.remove('hidden'); }
         window.closeConfirmModal = (ok) => { confirmModal.classList.add('hidden'); if (state.confirmCallback) state.confirmCallback(ok); };
         function showToast(m) { toastText.textContent = m; toastBox.classList.remove('hidden'); clearTimeout(window._tt); window._tt = setTimeout(() => toastBox.classList.add('hidden'), 3000); }
         function escapeHtml(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;'); }
 
-        window.addEventListener('DOMContentLoaded', () => { setupPWA(); lucide.createIcons(); initFirebase(); });
+        window.addEventListener('DOMContentLoaded', () => { lucide.createIcons(); initFirebase(); });
     </script>
 </body>
 </html>
