@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 
     <script>
         tailwind.config = {
@@ -245,8 +245,7 @@
                     </div>
 
                     <div class="grid grid-cols-12 gap-1.5">
-                        <input type="text" id="lectureSearchInput" oninput="renderLectureSessions()" placeholder="මාතෘකාව, දේශකයා, දිනය, Svc No, නම..." class="col-span-5 px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
-                        <input type="date" id="lectureDateFilter" onchange="renderLectureSessions()" title="දිනය අනුව සොයන්න" class="col-span-4 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
+                        <input type="text" id="lectureSearchInput" oninput="renderLectureSessions()" placeholder="මාතෘකාව, දේශකයා, දිනය, Svc No, නම..." class="col-span-9 px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
                         <div class="col-span-3 bg-slate-950 border border-slate-800 rounded-xl px-2 flex items-center justify-center font-bold text-emerald-400">
                             DB: <span id="masterPersonnelCount" class="ml-1">0</span>
                         </div>
@@ -273,7 +272,7 @@
                 <div class="sm:col-span-2"><label class="text-slate-300 font-bold block mb-0.5">දේශණය *</label><input type="text" id="lecTopicInput" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"></div>
                 <div><label class="text-slate-300 font-bold block mb-0.5">දේශකයා *</label><input type="text" id="lecLecturerInput" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"></div>
                 <div><label class="text-slate-300 font-bold block mb-0.5">ස්ථානය *</label><input type="text" id="lecVenueInput" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"></div>
-                <div><label class="text-slate-300 font-bold block mb-0.5">දිනය *</label><input type="text" id="lecDateInput" placeholder="2026/01/28" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"></div>
+                <div><label class="text-slate-300 font-bold block mb-0.5">දිනය *</label><input type="text" id="lecDateInput" placeholder="2026.12.11" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"></div>
                 <div><label class="text-slate-300 font-bold block mb-0.5">වේලාව *</label><input type="text" id="lecTimeInput" placeholder="1030 - 1230" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"></div>
             </div>
             <div class="bg-slate-800/70 border border-slate-700 p-3 rounded-xl space-y-2">
@@ -421,7 +420,7 @@
 
         const OTP_DEPLOY_URL = "https://script.google.com/macros/s/AKfycbyuspasIHbJ-rohDfOM6AtFLd1HXbd3O3cbE74tmXF8MHHzSIdQABttLRwu49iNpyAV5A/exec";
         const LECTURE_DEPLOY_URL = "";
-        const LEC_CACHE_KEY = "lec_sessions_cache_v1";
+        const LEC_CACHE_KEY = "lec_sessions_cache_v2";
 
         const ADMIN_EMAIL = "amilalasantha940703@gmail.com";
         const RANKS = ["සා/සෙ", "ලා/කෝ", "කෝප්‍රල්", "සැරයන්", "මා/සැ", "බනි 2", "බනි 1"];
@@ -474,6 +473,7 @@
             return /^[A-Z]{1,6}\/[A-Z0-9/]+$/.test(s);
         };
 
+        // Any font (FM / Sinhala / ASCII) -> clean readable text
         function fmToUnicode(str) {
             if (!str) return '';
             let s = String(str).trim();
@@ -494,10 +494,6 @@
             return s;
         }
 
-        function normalizeDateKey(d) {
-            return String(d || '').replace(/[^0-9]/g, '');
-        }
-
         async function sendOtpEmail(payload) {
             await fetch(OTP_DEPLOY_URL, {
                 method: 'POST', mode: 'no-cors',
@@ -512,7 +508,6 @@
             return url;
         }
 
-        // Returns true ONLY when Google Sheet POST actually succeeds (no-cors opaque response = sent)
         async function pushAllSessionsToGoogleSheet(sessionsList) {
             const deployUrl = getActiveLectureDeployUrl();
             if (!deployUrl || !state.lectureSheetUrl) return false;
@@ -744,6 +739,44 @@
             return rows;
         }
 
+        // JSONP loader for Google Visualization API (bypasses CORS / Failed to fetch)
+        function fetchGvizRows(sheetId, gid = '') {
+            return new Promise((resolve, reject) => {
+                const cbName = '__gvizCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+                const script = document.createElement('script');
+                const timeout = setTimeout(() => {
+                    cleanup();
+                    reject(new Error('gviz timeout'));
+                }, 12000);
+
+                function cleanup() {
+                    clearTimeout(timeout);
+                    delete window[cbName];
+                    script.remove();
+                }
+
+                window[cbName] = (resp) => {
+                    cleanup();
+                    if (!resp || resp.status === 'error' || !resp.table) {
+                        reject(new Error('Sheet private or invalid tab'));
+                        return;
+                    }
+                    const rows = (resp.table.rows || []).map(r =>
+                        (r.c || []).map(cell => (cell && (cell.f ?? cell.v) != null ? String(cell.f ?? cell.v).trim() : ''))
+                    );
+                    resolve(rows);
+                };
+
+                const gidParam = gid ? `&gid=${encodeURIComponent(gid)}` : '';
+                script.src = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=responseHandler:${cbName}${gidParam}&_t=${Date.now()}`;
+                script.onerror = () => {
+                    cleanup();
+                    reject(new Error('gviz script error'));
+                };
+                document.body.appendChild(script);
+            });
+        }
+
         async function syncUniquePersonnelToMaster(rows) {
             for (const r of rows) {
                 const svcKey = normalizeSvcKey(r.svcNo);
@@ -807,19 +840,18 @@
                 } else if (/^s\/n$/i.test(firstCell) || /svc\s*no/i.test(c[1] || '')) {
                     // skip header
                 } else {
-                    const candidateSvc = isValidSvcNo(c[1]) ? c[1] : (isValidSvcNo(c[0]) ? c[0] : '');
-                    if (candidateSvc) {
-                        const shift = isValidSvcNo(c[0]) ? -1 : 0;
+                    const svcIdx = c.findIndex(val => isValidSvcNo(val));
+                    if (svcIdx >= 0) {
                         cur.rows.push({
-                            sn: shift === 0 ? (c[0] || String(cur.rows.length + 1)) : String(cur.rows.length + 1),
-                            svcNo: normalizeSvcKey(candidateSvc),
-                            rank: (c[2 + shift] || '').toUpperCase(),
-                            name: (c[3 + shift] || '').toUpperCase(),
-                            unit: (c[4 + shift] || '').toUpperCase(),
-                            workingPlace: (c[5 + shift] || '').toUpperCase(),
-                            sfhq: (c[6 + shift] || '').toUpperCase(),
-                            div: (c[7 + shift] || '').toUpperCase(),
-                            bde: (c[8 + shift] || '-').toUpperCase()
+                            sn: svcIdx > 0 ? (c[svcIdx - 1] || String(cur.rows.length + 1)) : String(cur.rows.length + 1),
+                            svcNo: normalizeSvcKey(c[svcIdx]),
+                            rank: (c[svcIdx + 1] || '').toUpperCase(),
+                            name: fmToUnicode(c[svcIdx + 2] || '').toUpperCase(),
+                            unit: (c[svcIdx + 3] || '').toUpperCase(),
+                            workingPlace: fmToUnicode(c[svcIdx + 4] || '').toUpperCase(),
+                            sfhq: (c[svcIdx + 5] || '').toUpperCase(),
+                            div: (c[svcIdx + 6] || '').toUpperCase(),
+                            bde: (c[svcIdx + 7] || '-').toUpperCase()
                         });
                     }
                 }
@@ -841,7 +873,7 @@
 
             try {
                 let parsedSessions = null;
-                let rawRowsForFallback = [];
+                let rawRows = [];
 
                 const deployUrl = getActiveLectureDeployUrl();
                 if (deployUrl) {
@@ -857,32 +889,43 @@
                 if (!parsedSessions) {
                     const parsed = parseGoogleSheetUrl(state.lectureSheetUrl);
                     if (!parsed) throw new Error('වැරදි Google Sheet Link එකකි.');
-                    const csvRes = await fetch(`https://docs.google.com/spreadsheets/d/${parsed.sheetId}/export?format=csv${parsed.gid ? `&gid=${parsed.gid}` : ''}&_t=${Date.now()}`);
-                    if (!csvRes.ok) throw new Error('Sheet එකට පිවිසිය නොහැක.');
-                    const text = await csvRes.text();
-                    if (text.trim().startsWith('<!DOCTYPE html')) throw new Error('Sheet එක Public නැත.');
-                    rawRowsForFallback = parseCsvLines(text);
-                    parsedSessions = parseLectureSheetBlocks(rawRowsForFallback);
+
+                    // 1) Try GViz JSONP (avoids CORS / Failed to fetch)
+                    try {
+                        rawRows = await fetchGvizRows(parsed.sheetId, parsed.gid);
+                    } catch (_) {
+                        // 2) Fallback to CSV export
+                        const csvRes = await fetch(`https://docs.google.com/spreadsheets/d/${parsed.sheetId}/export?format=csv${parsed.gid ? `&gid=${parsed.gid}` : ''}&_t=${Date.now()}`);
+                        if (!csvRes.ok) throw new Error(`HTTP ${csvRes.status}`);
+                        const text = await csvRes.text();
+                        if (/<!doctype html|<html/i.test(text)) throw new Error('Sheet Public නැත');
+                        rawRows = parseCsvLines(text);
+                    }
+
+                    parsedSessions = parseLectureSheetBlocks(rawRows);
                 }
 
-                if ((!parsedSessions || !parsedSessions.length) && rawRowsForFallback.length > 0) {
+                if ((!parsedSessions || !parsedSessions.length) && rawRows.length > 0) {
                     const fallbackRows = [];
-                    rawRowsForFallback.forEach((r) => {
+                    rawRows.forEach((r) => {
                         const cells = r.map(x => String(x || '').trim());
-                        const svc = isValidSvcNo(cells[1]) ? cells[1] : (isValidSvcNo(cells[2]) ? cells[2] : '');
-                        if (svc) {
-                            const shift = isValidSvcNo(cells[2]) ? 1 : 0;
+                        const svcIdx = cells.findIndex(c => isValidSvcNo(c));
+                        if (svcIdx >= 0) {
                             fallbackRows.push({
-                                sn: String(fallbackRows.length + 1), svcNo: normalizeSvcKey(svc),
-                                rank: (cells[2 + shift] || '').toUpperCase(), name: (cells[3 + shift] || '').toUpperCase(),
-                                unit: (cells[4 + shift] || '').toUpperCase(), workingPlace: (cells[5 + shift] || '').toUpperCase(),
-                                sfhq: (cells[6 + shift] || '').toUpperCase(), div: (cells[7 + shift] || '').toUpperCase(),
-                                bde: (cells[8 + shift] || '-').toUpperCase()
+                                sn: String(fallbackRows.length + 1),
+                                svcNo: normalizeSvcKey(cells[svcIdx]),
+                                rank: (cells[svcIdx + 1] || '').toUpperCase(),
+                                name: fmToUnicode(cells[svcIdx + 2] || '').toUpperCase(),
+                                unit: (cells[svcIdx + 3] || '').toUpperCase(),
+                                workingPlace: fmToUnicode(cells[svcIdx + 4] || '').toUpperCase(),
+                                sfhq: (cells[svcIdx + 5] || '').toUpperCase(),
+                                div: (cells[svcIdx + 6] || '').toUpperCase(),
+                                bde: (cells[svcIdx + 7] || '-').toUpperCase()
                             });
                         }
                     });
                     if (fallbackRows.length) {
-                        parsedSessions = [{ id: 'sheet_fallback_1', source: 'sheet', topic: '2026 Lecturers', lecturer: '-', venue: '-', date: '-', time: '-', rows: fallbackRows }];
+                        parsedSessions = [{ id: 'sheet_raw_1', source: 'sheet', topic: 'Google Sheet Lectures', lecturer: '-', venue: '-', date: '-', time: '-', rows: fallbackRows }];
                     }
                 }
 
@@ -921,34 +964,30 @@
             }
         };
 
+        // Keep BOTH Google Sheet lectures AND App/Cloud lectures visible
         function mergeAndRenderLectures(cloudList) {
             if (Array.isArray(cloudList)) cloudFetchedSessions = cloudList;
             if (!sheetFetchedSessions.length) {
                 const cached = loadLectureCache();
                 if (cached.length) sheetFetchedSessions = cached;
             }
-            const map = new Map();
-            sheetFetchedSessions.forEach(s => {
-                const sig = `${(s.topic || '').trim().toLowerCase()}|${normalizeDateKey(s.date)}|${(s.time || '').trim()}`;
-                map.set(sig || s.id, s);
+            const combined = [...sheetFetchedSessions, ...cloudFetchedSessions];
+            const seen = new Set();
+            const unique = [];
+            combined.forEach(s => {
+                const key = s.id || `${s.topic}|${s.date}|${s.time}`;
+                if (!seen.has(key)) { seen.add(key); unique.push(s); }
             });
-            cloudFetchedSessions.forEach(s => {
-                const sig = `${(s.topic || '').trim().toLowerCase()}|${normalizeDateKey(s.date)}|${(s.time || '').trim()}`;
-                map.set(sig || s.id, s);
-            });
-            state.lectureSessions = [...map.values()];
+            state.lectureSessions = unique;
             renderLectureSessions();
         }
 
         window.renderLectureSessions = () => {
             const q = (lectureSearchInput?.value || '').trim().toLowerCase();
-            const df = normalizeDateKey(lectureDateFilter?.value || '');
             const list = state.lectureSessions.filter(s => {
-                const matchDate = !df || normalizeDateKey(s.date).includes(df);
-                const matchQuery = !q ||
-                    [s.topic, s.lecturer, s.venue, s.date, s.time].some(x => String(x || '').toLowerCase().includes(q)) ||
+                if (!q) return true;
+                return [s.topic, s.lecturer, s.venue, s.date, s.time].some(x => String(x || '').toLowerCase().includes(q)) ||
                     (s.rows || []).some(r => [r.svcNo, r.name, r.unit, r.rank, r.workingPlace, r.sfhq, r.div, r.bde].some(x => String(x || '').toLowerCase().includes(q)));
-                return matchDate && matchQuery;
             });
 
             lectureEmptyState.classList.toggle('hidden', list.length > 0);
@@ -956,9 +995,9 @@
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2.5">
                     <div class="flex justify-between items-start gap-2">
                         <div class="space-y-0.5">
-                            <div class="font-extrabold text-purple-300">දේශණය -: ${escapeHtml(s.topic)}</div>
-                            <div class="text-slate-300">දේශකයා -: ${escapeHtml(s.lecturer)} | ස්ථානය -: ${escapeHtml(s.venue)}</div>
-                            <div class="text-slate-400">දිනය -: ${escapeHtml(s.date)} | වේලාව -: ${escapeHtml(s.time)} • <b class="text-emerald-400">සහභාගී: ${(s.rows || []).length}</b></div>
+                            <div class="font-extrabold text-purple-300">දේශණය -: ${escapeHtml(fmToUnicode(s.topic))}</div>
+                            <div class="text-slate-300">දේශකයා -: ${escapeHtml(fmToUnicode(s.lecturer))} | ස්ථානය -: ${escapeHtml(fmToUnicode(s.venue))}</div>
+                            <div class="text-slate-400">දිනය -: ${escapeHtml(fmToUnicode(s.date))} | වේලාව -: ${escapeHtml(fmToUnicode(s.time))} • <b class="text-emerald-400">සහභාගී: ${(s.rows || []).length}</b></div>
                         </div>
                         <div class="flex gap-1 shrink-0">
                             <button onclick="openLectureEditorModal('${escapeHtml(s.id)}')" class="px-2.5 py-1 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-lg font-bold">Edit</button>
@@ -981,9 +1020,9 @@
                                         <td class="p-1.5 text-slate-400">${i + 1}</td>
                                         <td class="p-1.5 font-mono font-bold text-emerald-300">${escapeHtml(r.svcNo)}</td>
                                         <td class="p-1.5">${escapeHtml(r.rank)}</td>
-                                        <td class="p-1.5 font-semibold">${escapeHtml(r.name)}</td>
+                                        <td class="p-1.5 font-semibold">${escapeHtml(fmToUnicode(r.name))}</td>
                                         <td class="p-1.5">${escapeHtml(r.unit)}</td>
-                                        <td class="p-1.5">${escapeHtml(r.workingPlace)}</td>
+                                        <td class="p-1.5">${escapeHtml(fmToUnicode(r.workingPlace))}</td>
                                         <td class="p-1.5">${escapeHtml(r.sfhq)}</td>
                                         <td class="p-1.5">${escapeHtml(r.div)}</td>
                                         <td class="p-1.5">${escapeHtml(r.bde || '-')}</td>
@@ -1099,8 +1138,6 @@
             if (idx >= 0) state.lectureSessions[idx] = sessionPayload;
             else state.lectureSessions.unshift(sessionPayload);
 
-            sheetFetchedSessions = [...state.lectureSessions];
-            saveLectureCache(sheetFetchedSessions);
             renderLectureSessions();
 
             const sheetSentOk = await pushAllSessionsToGoogleSheet(state.lectureSessions);
@@ -1108,65 +1145,114 @@
             sentGoogleSheetBtn.textContent = 'Sent Google Sheet';
             closeLectureEditorModal();
 
-            if (sheetSentOk) {
-                showToast('done');
-            } else {
-                showToast('Cloud update විය (Sheet URL check කරන්න).');
-            }
+            if (sheetSentOk) showToast('done');
+            else showToast('Cloud update විය (Sheet URL check කරන්න).');
         };
 
         window.deleteLectureSession = (id) => {
-            openConfirmModal('දේශණය ඉවත් කරන්නද?', 'මෙම දේශණය App එකෙන් සහ Google Sheet එකෙන් ඉවත් වේ.', async (ok) => {
+            openConfirmModal('දේශණය ඉවත් කරන්නද?', 'මෙම දේශණය ඉවත් වේ.', async (ok) => {
                 if (!ok) return;
-                if (!id.startsWith('sheet_blk_') && !id.startsWith('sheet_lec_')) {
+                if (!id.startsWith('sheet_blk_') && !id.startsWith('sheet_raw_')) {
                     await deleteDoc(doc(db, 'lecture_sessions', id)).catch(() => {});
                 }
                 state.lectureSessions = state.lectureSessions.filter(s => s.id !== id);
                 sheetFetchedSessions = sheetFetchedSessions.filter(s => s.id !== id);
+                cloudFetchedSessions = cloudFetchedSessions.filter(s => s.id !== id);
                 saveLectureCache(sheetFetchedSessions);
                 renderLectureSessions();
                 const sheetSentOk = await pushAllSessionsToGoogleSheet(state.lectureSessions);
-                showToast(sheetSentOk ? 'done' : 'Removed from app.');
+                showToast(sheetSentOk ? 'done' : 'Removed.');
             });
         };
 
-        // Excel Download: Column A empty, starts at Column B (B:J), 1 blank row between blocks, auto-fit cells
+        // Excel Download: Column A blank, B1:C1..B5:C5 merged, compact S/N, full borders
         window.downloadLecturesExcel = () => {
             if (!state.lectureSessions.length) return showToast('Download කිරීමට දේශණ දත්ත නොමැත.');
             if (typeof XLSX === 'undefined') return showToast('Excel library loading...');
 
-            const aoa = [];
-            const ordered = state.lectureSessions.slice().reverse();
+            const ws = {};
+            const merges = [];
+            let rowIdx = 0;
 
-            ordered.forEach((s, idx) => {
-                if (idx > 0) aoa.push([]); // 1 blank row between blocks (no extra spaces)
-                aoa.push(['', `දේශණය -: ${s.topic || ''}`]);
-                aoa.push(['', `දේශකයා -: ${s.lecturer || '-'}`]);
-                aoa.push(['', `ස්ථානය -: ${s.venue || '-'}`]);
-                aoa.push(['', `දිනය -: ${s.date || '-'}`]);
-                aoa.push(['', `වේලාව -: ${s.time || '-'}`]);
-                aoa.push(['', 'S/N', 'Svc No', 'Rank', 'Name', 'Unit', 'Working Place', 'SFHQ', 'DIV', 'BDE']);
-                (s.rows || []).forEach((r, i) => {
-                    aoa.push(['', i + 1, r.svcNo || '', r.rank || '', r.name || '', r.unit || '', r.workingPlace || '', r.sfhq || '', r.div || '', r.bde || '-']);
-                });
-            });
+            const thinBorder = {
+                top: { style: 'thin', color: { rgb: '000000' } },
+                bottom: { style: 'thin', color: { rgb: '000000' } },
+                left: { style: 'thin', color: { rgb: '000000' } },
+                right: { style: 'thin', color: { rgb: '000000' } }
+            };
 
-            const ws = XLSX.utils.aoa_to_sheet(aoa);
-            const colWidths = [4, 8, 16, 12, 28, 16, 20, 18, 14, 12];
-            aoa.forEach(row => {
-                row.forEach((cell, cIdx) => {
-                    if (cIdx > 0 && cell != null) {
-                        const len = String(cell).length;
-                        const cap = (row.length === 2 && cIdx === 1) ? Math.min(len, 22) : len;
-                        if (cap + 4 > (colWidths[cIdx] || 8)) colWidths[cIdx] = cap + 4;
+            const setCell = (r, c, v, opts = {}) => {
+                const addr = XLSX.utils.encode_cell({ r, c });
+                ws[addr] = {
+                    v: v ?? '',
+                    t: typeof v === 'number' ? 'n' : 's',
+                    s: {
+                        font: { name: 'Noto Sans Sinhala', sz: 10, bold: Boolean(opts.bold) },
+                        alignment: { vertical: 'center', horizontal: opts.align || 'left', wrapText: true },
+                        border: opts.border ? thinBorder : undefined,
+                        fill: opts.fill ? { fgColor: { rgb: opts.fill } } : undefined
                     }
+                };
+            };
+
+            state.lectureSessions.forEach((s, bIdx) => {
+                if (bIdx > 0) rowIdx += 1; // 1 blank row between blocks
+
+                const meta = [
+                    `දේශණය -: ${fmToUnicode(s.topic || '')}`,
+                    `දේශකයා -: ${fmToUnicode(s.lecturer || '-')}`,
+                    `ස්ථානය -: ${fmToUnicode(s.venue || '-')}`,
+                    `දිනය -: ${fmToUnicode(s.date || '-')}`,
+                    `වේලාව -: ${fmToUnicode(s.time || '-')}`
+                ];
+
+                meta.forEach((txt, i) => {
+                    const r = rowIdx + i;
+                    setCell(r, 1, txt, { bold: i === 0 });
+                    setCell(r, 2, '', {});
+                    merges.push({ s: { r, c: 1 }, e: { r, c: 2 } });
+                });
+                rowIdx += meta.length;
+
+                const headers = ['S/N', 'Svc no', 'Rank', 'Name', 'Unit', 'Working Place', 'SFHQ', 'DIV', 'BDE'];
+                headers.forEach((h, i) => {
+                    setCell(rowIdx, 1 + i, h, { bold: true, border: true, fill: 'E2E8F0', align: i === 0 ? 'center' : 'left' });
+                });
+                rowIdx += 1;
+
+                (s.rows || []).forEach((r, i) => {
+                    const vals = [
+                        i + 1,
+                        r.svcNo || '',
+                        r.rank || '',
+                        fmToUnicode(r.name || ''),
+                        r.unit || '',
+                        fmToUnicode(r.workingPlace || ''),
+                        r.sfhq || '',
+                        r.div || '',
+                        r.bde || '-'
+                    ];
+                    vals.forEach((val, cOffset) => {
+                        setCell(rowIdx, 1 + cOffset, val, { border: true, align: cOffset === 0 ? 'center' : 'left' });
+                    });
+                    rowIdx += 1;
                 });
             });
-            ws['!cols'] = colWidths.map(wch => ({ wch }));
-            ws['!rows'] = aoa.map(row => {
-                const maxLen = row.reduce((m, c, i) => i > 0 ? Math.max(m, String(c || '').length) : m, 0);
-                return { hpt: maxLen > 45 ? 30 : 20 };
-            });
+
+            ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: Math.max(0, rowIdx - 1), c: 9 } });
+            ws['!merges'] = merges;
+            ws['!cols'] = [
+                { wch: 3 },  // A (empty)
+                { wch: 6 },  // B (S/N compact)
+                { wch: 16 }, // C (Svc no)
+                { wch: 10 }, // D (Rank)
+                { wch: 28 }, // E (Name)
+                { wch: 14 }, // F (Unit)
+                { wch: 18 }, // G (Working Place)
+                { wch: 16 }, // H (SFHQ)
+                { wch: 12 }, // I (DIV)
+                { wch: 10 }  // J (BDE)
+            ];
 
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'LECTURES');
