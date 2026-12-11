@@ -180,38 +180,32 @@
                 </div>
             </div>
 
+            <!-- 2-Column Summary Strip (Approved & Temporary Vehicles Only) -->
             <div class="bg-slate-950 border-t border-slate-800/80">
-                <div class="max-w-4xl mx-auto px-2.5 py-1.5 grid grid-cols-3 gap-1.5">
-                    <button type="button" onclick="downloadApprovedVehiclePdf()" class="bg-slate-900 hover:bg-slate-800 border border-blue-800/60 px-2 py-1 rounded-xl flex items-center justify-between text-left">
-                        <span class="text-blue-300 font-bold truncate">Approved</span>
+                <div class="max-w-4xl mx-auto px-2.5 py-1.5 grid grid-cols-2 gap-2">
+                    <button type="button" onclick="downloadApprovedVehiclePdf()" class="bg-slate-900 hover:bg-slate-800 border border-blue-800/60 px-3 py-1.5 rounded-xl flex items-center justify-between text-left">
+                        <span class="text-blue-300 font-bold truncate">Approved Vehicles</span>
                         <span id="statPermanentCount" class="font-extrabold text-blue-400">0</span>
                     </button>
-                    <button type="button" onclick="downloadAllTemporaryVehicles()" class="bg-slate-900 hover:bg-slate-800 border border-emerald-800/60 px-2 py-1 rounded-xl flex items-center justify-between text-left">
-                        <span class="text-emerald-300 font-bold truncate">Temporary</span>
+                    <button type="button" onclick="downloadAllTemporaryVehicles()" class="bg-slate-900 hover:bg-slate-800 border border-emerald-800/60 px-3 py-1.5 rounded-xl flex items-center justify-between text-left">
+                        <span class="text-emerald-300 font-bold truncate">Temporary Vehicles</span>
                         <span id="statTempTotalCount" class="font-extrabold text-emerald-400">0</span>
-                    </button>
-                    <button type="button" onclick="switchTab('lectures')" class="bg-slate-900 hover:bg-slate-800 border border-violet-800/60 px-2 py-1 rounded-xl flex items-center justify-between text-left">
-                        <span class="text-violet-300 font-bold truncate">Lectures</span>
-                        <span id="statLectureCount" class="font-extrabold text-violet-400">0</span>
                     </button>
                 </div>
             </div>
 
-            <div class="max-w-4xl mx-auto px-2.5 pt-1.5 grid grid-cols-4 gap-1 bg-slate-900">
-                <button id="tabBtnTemp" onclick="switchTab('temp')" class="py-2 px-1.5 rounded-t-xl font-bold flex items-center justify-center gap-1 border-b-2 border-emerald-500 bg-slate-800 text-emerald-400 truncate">
-                    <span>Temp</span>
+            <!-- 3-Column Navigation Tabs -->
+            <div class="max-w-4xl mx-auto px-2.5 pt-1.5 grid grid-cols-3 gap-1.5 bg-slate-900">
+                <button id="tabBtnTemp" onclick="switchTab('temp')" class="py-2 px-2 rounded-t-xl font-bold flex items-center justify-center gap-1 border-b-2 border-emerald-500 bg-slate-800 text-emerald-400 truncate">
+                    <span>Temporary</span>
                     <span id="tempTabBadge" class="px-1.5 rounded-full bg-emerald-600 text-white font-extrabold">0</span>
                 </button>
-                <button id="tabBtnOffice" onclick="switchTab('office')" class="py-2 px-1.5 rounded-t-xl font-bold flex items-center justify-center gap-1 border-b-2 border-transparent text-slate-400 truncate">
+                <button id="tabBtnOffice" onclick="switchTab('office')" class="py-2 px-2 rounded-t-xl font-bold flex items-center justify-center gap-1 border-b-2 border-transparent text-slate-400 truncate">
                     <span>Approved</span>
                     <span id="officeNewBadge" class="hidden px-1 rounded-full bg-blue-600 text-white font-extrabold animate-pulse">NEW</span>
                 </button>
-                <button id="tabBtnVerify" onclick="switchTab('verify')" class="py-2 px-1.5 rounded-t-xl font-bold flex items-center justify-center gap-1 border-b-2 border-transparent text-slate-400 truncate">
-                    <span>Check</span>
-                </button>
-                <button id="tabBtnLectures" onclick="switchTab('lectures')" class="py-2 px-1.5 rounded-t-xl font-bold flex items-center justify-center gap-1 border-b-2 border-transparent text-slate-400 truncate">
-                    <span>දේශන</span>
-                    <span id="lectureTabBadge" class="px-1.5 rounded-full bg-violet-600 text-white font-extrabold">0</span>
+                <button id="tabBtnVerify" onclick="switchTab('verify')" class="py-2 px-2 rounded-t-xl font-bold flex items-center justify-center gap-1 border-b-2 border-transparent text-slate-400 truncate">
+                    <span>Check & PDF</span>
                 </button>
             </div>
         </header>
@@ -450,10 +444,8 @@
                 <div id="adminUsersList" class="space-y-1.5 max-h-60 overflow-y-auto"></div>
             </div>
             <div id="adminSheetSection" class="hidden space-y-2">
-                <label class="block text-slate-300 font-bold">1. Approved Vehicles Google Sheet URL</label>
+                <label class="block text-slate-300 font-bold">Approved Vehicles Google Sheet URL</label>
                 <input type="url" id="adminSheetUrlInput" placeholder="https://docs.google.com/spreadsheets/d/..." class="w-full px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white">
-                <label class="block text-slate-300 font-bold pt-1">2. Lectures Attendance Google Sheet URL (2nd Sheet)</label>
-                <input type="url" id="adminLectureSheetUrlInput" placeholder="https://docs.google.com/spreadsheets/d/..." class="w-full px-2.5 py-2 bg-slate-900 border border-violet-600/60 rounded-lg text-white">
                 <label class="block text-slate-300 font-bold pt-1">Apps Script Webhook URL</label>
                 <input type="url" id="adminGatewayUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white">
                 <button onclick="saveGlobalSheetUrl()" class="w-full py-2 bg-blue-600 text-white font-bold rounded-lg">Save Settings</button>
@@ -510,9 +502,8 @@
         const state = {
             currentUser: null, pendingPinChangeUser: null, verifiedChangeEmailAuth: null, editingOperatorRegNo: null, chatAttachment: null, replyContext: null,
             adminEmailVerified: false, generatedAdminOtp: null, otpExpiresAt: 0,
-            usersList: [], tempVehicles: [], officeSheetUrl: '', lectureSheetUrl: '', gatewayWebhookUrl: '', officeVehicles: [], officeHeaders: [],
+            usersList: [], tempVehicles: [], officeSheetUrl: '', gatewayWebhookUrl: '', officeVehicles: [], officeHeaders: [],
             officeKnownHashes: new Set(), isFirstOfficeLoad: true,
-            lectureCount: 0,
             tempCategoryFilter: 'ALL', officeCategoryFilter: 'ALL',
             chatMessages: [], chatModalOpen: false, seenChatIds: new Set(), fieldHints: { ...DEFAULT_HINTS },
             reviewingChatMsgId: null, activeTab: 'temp', soundEnabled: true, timestampInterval: null, officeTimer: null,
@@ -604,14 +595,9 @@
                 if (!initialTemp && list.length > state.tempVehicles.length && state.currentUser && document.hidden) updateAppIconBadge(list.length - state.tempVehicles.length);
                 initialTemp = false; state.tempVehicles = list; renderTempVehicles(); updateSummaryCounters(); if (state.activeTab === 'verify') runVehicleVerification();
             });
-            onSnapshot(collection(db, 'lecture_sessions'), (snap) => {
-                state.lectureCount = snap.size;
-                updateSummaryCounters();
-            });
             onSnapshot(doc(db, 'app_settings', 'global'), (snap) => {
                 if (!snap.exists()) return; const d = snap.data(); if (d.fieldHints) state.fieldHints = { ...DEFAULT_HINTS, ...d.fieldHints };
                 state.gatewayWebhookUrl = (d.gatewayWebhookUrl || '').trim(); adminGatewayUrlInput.value = state.gatewayWebhookUrl;
-                state.lectureSheetUrl = (d.lectureSheetUrl || '').trim(); adminLectureSheetUrlInput.value = state.lectureSheetUrl;
                 const newUrl = (d.officeSheetUrl || '').trim();
                 if (newUrl !== state.officeSheetUrl) { state.officeSheetUrl = newUrl; state.officeKnownHashes = new Set(); state.isFirstOfficeLoad = true; adminSheetUrlInput.value = newUrl; if (newUrl) fetchOfficeSheet(false); }
             });
@@ -720,23 +706,19 @@
             bindAdminSwipeReply();
         }
 
-        // TABS (දේශන tab -> වෙනම lectures.html screen එකට)
+        // TABS
         window.switchTab = (tab) => {
-            if (tab === 'lectures') {
-                window.location.href = './lectures.html';
-                return;
-            }
             state.activeTab = tab;
             const map = { temp: ['tabBtnTemp', 'tempVehiclesView'], office: ['tabBtnOffice', 'officeSheetView'], verify: ['tabBtnVerify', 'verifyPdfView'] };
             Object.entries(map).forEach(([k, [btnId, viewId]]) => {
                 const active = k === tab;
-                document.getElementById(btnId).className = active ? 'py-2 px-1.5 rounded-t-xl font-bold flex items-center justify-center gap-1 border-b-2 border-emerald-500 bg-slate-800 text-emerald-400 truncate' : 'py-2 px-1.5 rounded-t-xl font-bold flex items-center justify-center gap-1 border-b-2 border-transparent text-slate-400 truncate';
+                document.getElementById(btnId).className = active ? 'py-2 px-2 rounded-t-xl font-bold flex items-center justify-center gap-1 border-b-2 border-emerald-500 bg-slate-800 text-emerald-400 truncate' : 'py-2 px-2 rounded-t-xl font-bold flex items-center justify-center gap-1 border-b-2 border-transparent text-slate-400 truncate';
                 document.getElementById(viewId).classList.toggle('hidden', !active);
             });
             if (tab === 'office') officeNewBadge.classList.add('hidden');
             if (tab === 'verify') runVehicleVerification();
         };
-        function updateSummaryCounters() { statPermanentCount.textContent = state.officeVehicles.length; statTempTotalCount.textContent = state.tempVehicles.length; tempTabBadge.textContent = state.tempVehicles.length; statLectureCount.textContent = state.lectureCount; lectureTabBadge.textContent = state.lectureCount; }
+        function updateSummaryCounters() { statPermanentCount.textContent = state.officeVehicles.length; statTempTotalCount.textContent = state.tempVehicles.length; tempTabBadge.textContent = state.tempVehicles.length; }
         window.openAddTempModal = (editId = null) => { addTempForm.reset(); editingTempDocId.value = ''; tempModalHeading.textContent = 'Temporary Vehicle'; if (editId) { const v = state.tempVehicles.find(x => x.id === editId); if (v) { editingTempDocId.value = v.id; tempModalHeading.textContent = `✎ ${v.vehicleNo}`; tempVehicleNo.value = v.vehicleNo || ''; tempVehicleType.value = v.vehicleType || 'Car'; tempRegNo.value = v.regNo || ''; tempRank.value = RANKS.includes(v.rank) ? v.rank : RANKS[0]; tempName.value = v.name || ''; tempUnit.value = v.unit || ''; tempDutyStation.value = v.dutyStation || ''; tempPhone.value = v.phone || ''; tempApprovingOfficer.value = v.approvingOfficer || ''; } } const u = state.currentUser; lockedUpdatedByInput.value = `${u.regNo} | ${u.rank} ${u.name}`; const tick = () => { lockedTimestampInput.value = formatLiveDateTime(new Date()); }; tick(); clearInterval(state.timestampInterval); state.timestampInterval = setInterval(tick, 1000); addTempModal.classList.remove('hidden'); };
         window.closeAddTempModal = () => { clearInterval(state.timestampInterval); addTempModal.classList.add('hidden'); };
         window.submitTempVehicle = async (e) => { e.preventDefault(); const vNo = tempVehicleNo.value.trim().toUpperCase(); const editId = editingTempDocId.value; if (state.tempVehicles.some(v => v.id !== editId && norm(v.vehicleNo) === norm(vNo))) return showToast(`Vehicle ${vNo} is already in Temporary Vehicle.`); if (state.officeVehicles.some(v => norm(v.vehicleNo) === norm(vNo))) return showToast(`Vehicle ${vNo} is already in Approved Vehicle.`); const payload = { vehicleNo: vNo, vehicleType: tempVehicleType.value, regNo: tempRegNo.value.trim().toUpperCase(), rank: tempRank.value, name: tempName.value.trim(), unit: tempUnit.value.trim(), dutyStation: tempDutyStation.value.trim(), phone: tempPhone.value.trim(), approvingOfficer: tempApprovingOfficer.value.trim() }; const now = new Date(); const u = state.currentUser; if (editId) await updateDoc(doc(db, 'temp_vehicles', editId), { ...payload, updatedByRegNo: u.regNo, updatedByFull: `${u.regNo} - ${u.rank} ${u.name}` }); else await addDoc(collection(db, 'temp_vehicles'), { ...payload, entryDateTime: formatLiveDateTime(now), entryDateISO: now.toISOString().split('T')[0], createdAtMs: now.getTime(), updatedByRegNo: u.regNo, updatedByFull: `${u.regNo} - ${u.rank} ${u.name}` }); closeAddTempModal(); showToast('Saved.'); };
@@ -758,7 +740,7 @@
         window.downloadApprovedVehiclePdf = () => { renderColorfulGroupedPdf('APPROVED වාහන වාර්තාව', state.officeVehicles, [], []); setTimeout(() => window.print(), 200); };
         window.downloadAllTemporaryVehicles = () => { renderColorfulGroupedPdf('TEMPORARY වාහන වාර්තාව', [], state.tempVehicles, []); setTimeout(() => window.print(), 200); };
         function renderColorfulGroupedPdf(title, approvedList, tempList, unknownList) { const combined = [...approvedList, ...tempList]; const totalCount = combined.length; const countsByType = new Map(); combined.forEach(v => { const c = normalizeCategory(v.vehicleType); countsByType.set(c, (countsByType.get(c) || 0) + 1); }); const typeSummaryChips = [...countsByType.entries()].sort((a, b) => b[1] - a[1]).map(([cat, cnt]) => { const th = getTypeTheme(cat); return `<span class="pdf-chip" style="border-color:${th.hex};background:${th.bgHex};color:#0f172a;">${escapeHtml(cat)}: <b>${cnt}</b></span>`; }).join(''); const headers = state.officeHeaders.length ? state.officeHeaders : ['Vehicle No', 'Type', 'Reg No', 'Rank', 'Name', 'Unit', 'Duty Station', 'Phone']; const approvedGroupedHtml = approvedList.length ? `<div class="pdf-section"><div class="pdf-section-title" style="border-left-color:#1d4ed8;background:#dbeafe;color:#1e3a8a;">APPROVED VEHICLES — Total: ${approvedList.length}</div>${groupVehiclesByCategory(approvedList).map(([cat, items]) => { const th = getTypeTheme(cat); return `<div style="margin:6px 0 10px 0;"><div style="padding:4px 8px;background:${th.bgHex};border-left:4px solid ${th.hex};font-weight:800;color:#0f172a;">${escapeHtml(cat)} (${items.length})</div><table><thead><tr><th>#</th>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${items.map((v, i) => { const fm = Object.fromEntries((v.fields || []).map(f => [f.label, f.value])); return `<tr><td>${i + 1}</td>${headers.map(h => `<td>${escapeHtml(fm[h] || '-')}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>`; }).join('')}</div>` : ''; const tempGroupedHtml = tempList.length ? `<div class="pdf-section"><div class="pdf-section-title" style="border-left-color:#059669;background:#d1fae5;color:#065f46;">TEMPORARY VEHICLES — Total: ${tempList.length}</div>${groupVehiclesByCategory(tempList).map(([cat, items]) => { const th = getTypeTheme(cat); return `<div style="margin:6px 0 10px 0;"><div style="padding:4px 8px;background:${th.bgHex};border-left:4px solid ${th.hex};font-weight:800;color:#0f172a;">${escapeHtml(cat)} (${items.length})</div><table><thead><tr><th>#</th><th>Vehicle No</th><th>Type</th><th>Reg No</th><th>Rank</th><th>Name</th><th>Unit</th><th>Duty Station</th><th>Phone</th><th>Officer</th></tr></thead><tbody>${items.map((v, i) => `<tr><td>${i + 1}</td><td><b>${escapeHtml(v.vehicleNo)}</b></td><td>${escapeHtml(cat)}</td><td>${escapeHtml(v.regNo)}</td><td>${escapeHtml(v.rank)}</td><td>${escapeHtml(v.name)}</td><td>${escapeHtml(v.unit)}</td><td>${escapeHtml(v.dutyStation || '-')}</td><td>${escapeHtml(v.phone)}</td><td>${escapeHtml(v.approvingOfficer)}</td></tr>`).join('')}</tbody></table></div>`; }).join('')}</div>` : ''; const unknownHtml = unknownList.length ? `<div class="pdf-section"><div class="pdf-section-title" style="border-left-color:#dc2626;background:#fee2e2;color:#7f1d1d;">NOT FOUND (${unknownList.length})</div><table><thead><tr><th>#</th><th>Vehicle No</th></tr></thead><tbody>${unknownList.map((n, i) => `<tr><td>${i + 1}</td><td><b>${escapeHtml(n)}</b></td></tr>`).join('')}</tbody></table></div>` : ''; printReportRoot.innerHTML = `<div class="pdf-banner"><div style="font-size:13pt;font-weight:800;">${escapeHtml(title)}</div><div style="font-size:8pt;opacity:0.9;">Generated: ${escapeHtml(formatLiveDateTime(new Date()))} &nbsp;|&nbsp; Total Vehicles: <b>${totalCount}</b></div></div><div class="pdf-summary-grid"><span class="pdf-chip" style="background:#0f172a;color:#fff;border-color:#0f172a;">TOTAL: <b>${totalCount}</b></span>${typeSummaryChips}</div>${approvedGroupedHtml}${tempGroupedHtml}${unknownHtml}`; }
-        window.openAdminModal = (sub = 'users') => { switchAdminSubTab(sub); renderAdminUsersList(); renderAdminHintsEditor(); adminSheetUrlInput.value = state.officeSheetUrl; adminLectureSheetUrlInput.value = state.lectureSheetUrl; adminGatewayUrlInput.value = state.gatewayWebhookUrl; adminModal.classList.remove('hidden'); };
+        window.openAdminModal = (sub = 'users') => { switchAdminSubTab(sub); renderAdminUsersList(); renderAdminHintsEditor(); adminSheetUrlInput.value = state.officeSheetUrl; adminGatewayUrlInput.value = state.gatewayWebhookUrl; adminModal.classList.remove('hidden'); };
         window.closeAdminModal = () => { resetAdminUserForm(); adminModal.classList.add('hidden'); };
         window.switchAdminSubTab = (tab) => { ['users', 'sheet', 'hints'].forEach(k => document.getElementById(`admin${k[0].toUpperCase()+k.slice(1)}Section`).classList.toggle('hidden', k !== tab)); };
         window.editAdminOperator = (regNo) => { const u = state.usersList.find(x => x.regNo === regNo); if (!u) return; state.editingOperatorRegNo = u.regNo; userFormHeading.textContent = `✎ ${u.regNo}`; cancelEditUserBtn.classList.remove('hidden'); usrRegNo.value = u.regNo; usrRank.value = RANKS.includes(u.rank) ? u.rank : RANKS[0]; usrName.value = u.name; usrUnit.value = u.unit; usrEmail.value = u.email || ''; usrPhone.value = u.phone || ''; usrStatus.value = u.status; usrCodePreview.value = u.oneTimeCode || (u.oneTimeCodeUsed ? 'USED' : 'PIN SET'); };
@@ -767,7 +749,7 @@
         window.resendOperatorCode = async (regNo) => { const u = state.usersList.find(x => (x.regNo || '').toUpperCase() === regNo.toUpperCase()); if (!u || !isValidGmail(u.email)) return showToast('Gmail missing.'); const code = generateRandomCode(); await updateDoc(doc(db, 'authorized_users', u.id || docKeyForReg(u.regNo)), { pin: code, oneTimeCode: code, oneTimeCodeSentAtMs: Date.now(), oneTimeCodeUsed: false, oneTimeCodeExpiresAt: Date.now() + ONE_TIME_CODE_TTL_MS, mustChangePin: true }); await deliverOneTimeCodeToGmail(u, code, 'New 10-Min Access Code', 10, 'send_one_time_code_gmail'); };
         window.deleteAdminOperator = (docId, regNo) => openConfirmModal('Remove', `${regNo}?`, async (ok) => { if (ok) { await deleteDoc(doc(db, 'authorized_users', docId)); showToast('Removed.'); } });
         function renderAdminUsersList() { const now = Date.now(); adminUsersList.innerHTML = state.usersList.map(u => { const code = u.oneTimeCode || ''; const expired = !code || u.oneTimeCodeUsed || (u.oneTimeCodeExpiresAt && now > Number(u.oneTimeCodeExpiresAt)); return `<div class="bg-slate-950 border border-slate-800 p-2 rounded-xl space-y-1"><div class="flex justify-between items-center gap-2"><div class="min-w-0"><b>${escapeHtml(u.regNo)}</b> • ${escapeHtml(u.rank)} ${escapeHtml(u.name)} <span class="text-amber-300">(${escapeHtml(u.email || '-')})</span></div><div class="flex gap-1 shrink-0"><button onclick="editAdminOperator('${escapeHtml(u.regNo)}')" class="px-2 py-1 bg-blue-900 text-blue-200 rounded-lg font-bold">Edit</button><button onclick="deleteAdminOperator('${escapeHtml(u.id || docKeyForReg(u.regNo))}','${escapeHtml(u.regNo)}')" class="px-2 py-1 bg-red-950 text-red-300 rounded-lg font-bold">Del</button></div></div><div class="flex justify-between items-center gap-2 text-slate-400"><span>Code: <b class="font-mono ${expired ? 'text-red-400' : 'text-emerald-400'}">${escapeHtml(code || 'USED/SET')}</b></span><button onclick="resendOperatorCode('${escapeHtml(u.regNo)}')" class="px-2 py-0.5 bg-amber-500 text-slate-950 rounded font-extrabold">Resend Code</button></div></div>`; }).join(''); }
-        window.saveGlobalSheetUrl = async () => { await setDoc(doc(db, 'app_settings', 'global'), { officeSheetUrl: adminSheetUrlInput.value.trim(), lectureSheetUrl: adminLectureSheetUrlInput.value.trim(), gatewayWebhookUrl: adminGatewayUrlInput.value.trim() }, { merge: true }); showToast('Saved.'); };
+        window.saveGlobalSheetUrl = async () => { await setDoc(doc(db, 'app_settings', 'global'), { officeSheetUrl: adminSheetUrlInput.value.trim(), gatewayWebhookUrl: adminGatewayUrlInput.value.trim() }, { merge: true }); showToast('Saved.'); };
         window.showFieldHint = (k) => { hintPopupTitle.textContent = k; hintPopupBody.textContent = state.fieldHints[k] || DEFAULT_HINTS[k] || ''; hintPopupModal.classList.remove('hidden'); };
         function renderAdminHintsEditor() { adminHintsFormContainer.innerHTML = Object.keys(DEFAULT_HINTS).map(k => `<div class="bg-slate-950 p-2 rounded-lg"><label class="block text-slate-400">${k}</label><input id="hintEdit_${k}" value="${escapeHtml(state.fieldHints[k]||'')}" class="w-full px-2 py-1 bg-slate-900 rounded text-white"></div>`).join(''); }
         window.saveCustomHints = async () => { const h = {}; Object.keys(DEFAULT_HINTS).forEach(k => h[k] = document.getElementById(`hintEdit_${k}`).value.trim()); await setDoc(doc(db, 'app_settings', 'global'), { fieldHints: h }, { merge: true }); showToast('Saved.'); };
