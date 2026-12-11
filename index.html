@@ -82,7 +82,7 @@
             <div id="adminLoginForm" class="hidden space-y-2.5">
                 <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl space-y-1.5">
                     <label for="adminEmailInput" class="text-slate-400 font-bold">Admin Gmail</label>
-                    <input type="email" id="adminEmailInput" placeholder="amilalasantha940703@gmail.com" class="w-full px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white outline-none">
+                    <input type="email" id="adminEmailInput" autocomplete="off" value="" class="w-full px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white outline-none">
                 </div>
                 <button type="button" onclick="sendAdminEmailOtp()" class="w-full py-2.5 bg-amber-500 text-slate-950 font-extrabold rounded-xl">Send OTP</button>
                 <form id="verifyOtpForm" onsubmit="verifyAdminEmailOtp(event)" class="hidden space-y-2 pt-1 border-t border-slate-800">
@@ -248,7 +248,30 @@
                                 <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                                 <span>+ අලුත් දේශණයක්</span>
                             </button>
+                            <button type="button" onclick="toggleGlobalFindReplacePanel()" class="px-2.5 py-2 bg-amber-500/20 text-amber-300 border border-amber-500/50 rounded-xl font-extrabold flex items-center gap-1" title="Find & Replace All Lectures">
+                                <i data-lucide="replace" class="w-3.5 h-3.5"></i>
+                                <span>Find & Replace</span>
+                            </button>
                         </div>
+                    </div>
+
+                    <!-- GLOBAL FIND & REPLACE PANEL (ALL LECTURES) -->
+                    <div id="globalFindReplacePanel" class="hidden bg-slate-950 border border-amber-500/50 rounded-xl p-3 space-y-2">
+                        <div class="space-y-1.5">
+                            <label class="text-amber-300 font-bold block">Find What (සියලුම දේශණ තුළ සොයන්න)</label>
+                            <input type="text" id="globalFindWhatInput" placeholder="සොයන්න ඕනි වචනය..." class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-white outline-none">
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="flex-1">
+                                <label class="text-emerald-300 font-bold block mb-0.5">Replace With</label>
+                                <input type="text" id="globalReplaceWithInput" placeholder="ආදේශ විය යුතු වචනය..." class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-white outline-none">
+                            </div>
+                            <div class="flex items-end gap-1.5 pt-4">
+                                <button type="button" onclick="globalReplaceNextMatch()" class="px-3 py-1.5 bg-amber-500 text-slate-950 font-extrabold rounded-lg">Replace</button>
+                                <button type="button" onclick="globalReplaceAllMatches()" class="px-3 py-1.5 bg-emerald-600 text-white font-extrabold rounded-lg">All</button>
+                            </div>
+                        </div>
+                        <p id="globalFindReplaceStatus" class="text-slate-400 text-[10px]"></p>
                     </div>
 
                     <div class="grid grid-cols-12 gap-1.5">
@@ -467,6 +490,7 @@
         let autoSyncTimer = null;
         let isSyncingLectures = false;
         let findCursor = -1;
+        let globalFindCursor = -1;
 
         const state = {
             currentUser: null, pendingPinChangeUser: null,
@@ -531,7 +555,6 @@
             return s;
         }
 
-        // Normalize 2026.12.30, 2026/07/03, 2026-12-11 -> { key: '20261230', label: '2026.12.30' }
         function parseLectureDate(raw) {
             const s = String(raw || '').trim();
             const m = s.match(/(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})/);
@@ -568,21 +591,23 @@
 
         function getActiveLectureDeployUrl() {
             const url = (state.lectureDeployUrl || LECTURE_DEPLOY_URL || '').trim();
-            if (!url || url.includes('PASTE_YOUR') || url === OTP_DEPLOY_URL) return '';
+            if (!url || url.includes('PASTE_YOUR')) return OTP_DEPLOY_URL;
             return url;
         }
 
-        async function pushAllSessionsToGoogleSheet(sessionsList) {
+        async function pushAllSessionsToGoogleSheet(sessionsList, allowEmpty = false) {
             const deployUrl = getActiveLectureDeployUrl();
             if (!deployUrl || !state.lectureSheetUrl) return false;
+            if (!allowEmpty && (!Array.isArray(sessionsList) || sessionsList.length === 0)) return false;
             try {
+                const ordered = sortSessionsChronologically(sessionsList, false);
                 const res = await fetch(deployUrl, {
                     method: 'POST', mode: 'no-cors',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify({
                         action: 'sync_all',
                         sheetUrl: state.lectureSheetUrl,
-                        sessions: sortSessionsChronologically(sessionsList, false)
+                        sessions: ordered
                     })
                 });
                 return res.type === 'opaque' || res.ok;
@@ -676,6 +701,7 @@
             roleTabAdmin.className = !isOp ? 'py-2 rounded-lg font-extrabold bg-amber-500 text-slate-950' : 'py-2 rounded-lg font-extrabold text-slate-400';
             operatorLoginForm.classList.toggle('hidden', !isOp);
             adminLoginForm.classList.toggle('hidden', isOp);
+            if (!isOp) adminEmailInput.value = '';
         };
 
         window.sendAdminEmailOtp = async () => {
@@ -907,7 +933,7 @@
                 let rawRows = [];
 
                 const deployUrl = getActiveLectureDeployUrl();
-                if (deployUrl) {
+                if (deployUrl && deployUrl !== OTP_DEPLOY_URL) {
                     try {
                         const apiRes = await fetch(`${deployUrl}?action=read_all&sheetUrl=${encodeURIComponent(state.lectureSheetUrl)}&_t=${Date.now()}`);
                         if (apiRes.ok) {
@@ -985,14 +1011,13 @@
                 const cached = loadLectureCache();
                 if (cached.length) sheetFetchedSessions = cached;
             }
-            const combined = [...sheetFetchedSessions, ...cloudFetchedSessions];
+            const combined = [...cloudFetchedSessions, ...sheetFetchedSessions];
             const seen = new Set();
             const unique = [];
             combined.forEach(s => {
                 const key = s.id || `${s.topic}|${parseLectureDate(s.date).key}|${s.time}`;
                 if (!seen.has(key)) { seen.add(key); unique.push(s); }
             });
-            // App displays newest/last lecture at the TOP
             state.lectureSessions = sortSessionsChronologically(unique, true);
             rebuildDateFilterOptions(state.lectureSessions);
             renderLectureSessions();
@@ -1058,6 +1083,114 @@
             `;
             }).join('');
             lucide.createIcons();
+        };
+
+        // GLOBAL FIND & REPLACE (ALL LECTURES)
+        window.toggleGlobalFindReplacePanel = () => {
+            globalFindReplacePanel.classList.toggle('hidden');
+            globalFindCursor = -1;
+            globalFindReplaceStatus.textContent = '';
+            lucide.createIcons();
+        };
+
+        function getGlobalReplaceTargets() {
+            const targets = [];
+            const metaFields = ['topic', 'lecturer', 'venue', 'date', 'time'];
+            const rowFields = ['svcNo', 'rank', 'name', 'unit', 'workingPlace', 'sfhq', 'div', 'bde'];
+            state.lectureSessions.forEach((sess, sIdx) => {
+                metaFields.forEach(mf => targets.push({ type: 'meta', sIdx, mf }));
+                (sess.rows || []).forEach((row, rIdx) => {
+                    rowFields.forEach(rf => targets.push({ type: 'row', sIdx, rIdx, rf }));
+                });
+            });
+            return targets;
+        }
+
+        async function persistUpdatedLectureSessions(modifiedIndexes) {
+            const now = Date.now();
+            for (const sIdx of modifiedIndexes) {
+                const s = state.lectureSessions[sIdx];
+                if (!s) continue;
+                const cleanId = String(s.id || '').startsWith('sheet_blk_') ? `lec_${now}_${sIdx}` : s.id;
+                s.id = cleanId;
+                s.updatedAtMs = now;
+                await setDoc(doc(db, 'lecture_sessions', cleanId), s, { merge: true }).catch(() => {});
+            }
+            saveLectureCache(state.lectureSessions);
+            renderLectureSessions();
+            await pushAllSessionsToGoogleSheet(state.lectureSessions);
+        }
+
+        window.globalReplaceNextMatch = async () => {
+            const findVal = globalFindWhatInput.value;
+            const repVal = globalReplaceWithInput.value;
+            if (!findVal) return showToast('Find What ඇතුළත් කරන්න.');
+            const targets = getGlobalReplaceTargets();
+            const needle = findVal.toLowerCase();
+
+            for (let step = 1; step <= targets.length; step++) {
+                const idx = (globalFindCursor + step) % targets.length;
+                const t = targets[idx];
+                const sess = state.lectureSessions[t.sIdx];
+                if (t.type === 'meta') {
+                    const cur = String(sess[t.mf] || '');
+                    if (cur.toLowerCase().includes(needle)) {
+                        const pos = cur.toLowerCase().indexOf(needle);
+                        sess[t.mf] = cur.slice(0, pos) + repVal + cur.slice(pos + findVal.length);
+                        globalFindCursor = idx;
+                        await persistUpdatedLectureSessions(new Set([t.sIdx]));
+                        globalFindReplaceStatus.textContent = `1 match replaced (${t.mf}).`;
+                        return;
+                    }
+                } else {
+                    const row = sess.rows[t.rIdx];
+                    const cur = String(row[t.rf] || '');
+                    if (cur.toLowerCase().includes(needle)) {
+                        const pos = cur.toLowerCase().indexOf(needle);
+                        row[t.rf] = cur.slice(0, pos) + repVal + cur.slice(pos + findVal.length);
+                        globalFindCursor = idx;
+                        await persistUpdatedLectureSessions(new Set([t.sIdx]));
+                        globalFindReplaceStatus.textContent = `1 match replaced (Row #${t.rIdx + 1}).`;
+                        return;
+                    }
+                }
+            }
+            globalFindReplaceStatus.textContent = 'Match හමු නොවීය.';
+        };
+
+        window.globalReplaceAllMatches = async () => {
+            const findVal = globalFindWhatInput.value;
+            const repVal = globalReplaceWithInput.value;
+            if (!findVal) return showToast('Find What ඇතුළත් කරන්න.');
+            const escaped = findVal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const regex = new RegExp(escaped, 'gi');
+            let count = 0;
+            const modified = new Set();
+            const metaFields = ['topic', 'lecturer', 'venue', 'date', 'time'];
+            const rowFields = ['svcNo', 'rank', 'name', 'unit', 'workingPlace', 'sfhq', 'div', 'bde'];
+
+            state.lectureSessions.forEach((sess, sIdx) => {
+                metaFields.forEach(mf => {
+                    const cur = String(sess[mf] || '');
+                    const m = cur.match(regex);
+                    if (m) { count += m.length; sess[mf] = cur.replace(regex, repVal); modified.add(sIdx); }
+                });
+                (sess.rows || []).forEach(row => {
+                    rowFields.forEach(rf => {
+                        const cur = String(row[rf] || '');
+                        const m = cur.match(regex);
+                        if (m) { count += m.length; row[rf] = cur.replace(regex, repVal); modified.add(sIdx); }
+                    });
+                });
+            });
+
+            if (count > 0) {
+                await persistUpdatedLectureSessions(modified);
+                globalFindReplaceStatus.textContent = `${count} matches replaced & synced to Sheet.`;
+                showToast(`${count} replaced`);
+            } else {
+                globalFindReplaceStatus.textContent = 'Match හමු නොවීය.';
+            }
         };
 
         window.handleSvcNoAutoFill = (rawVal) => {
@@ -1189,7 +1322,7 @@
             lucide.createIcons();
         }
 
-        // FIND & REPLACE
+        // FIND & REPLACE (MODAL)
         window.toggleFindReplacePanel = () => {
             findReplacePanel.classList.toggle('hidden');
             findCursor = -1;
@@ -1293,10 +1426,14 @@
             await syncUniquePersonnelToMaster(state.draftAttendees);
             await setDoc(doc(db, 'lecture_sessions', sessionId), sessionPayload, { merge: true });
 
+            if (oldId && oldId.startsWith('sheet_blk_')) {
+                sheetFetchedSessions = sheetFetchedSessions.filter(s => s.id !== oldId);
+            }
             const idx = state.lectureSessions.findIndex(x => x.id === oldId || x.id === sessionId);
             if (idx >= 0) state.lectureSessions[idx] = sessionPayload;
             else state.lectureSessions.unshift(sessionPayload);
 
+            saveLectureCache(state.lectureSessions);
             mergeAndRenderLectures(state.lectureSessions.filter(s => !String(s.id).startsWith('sheet_blk_')));
 
             const sheetSentOk = await pushAllSessionsToGoogleSheet(state.lectureSessions);
@@ -1315,15 +1452,14 @@
                 state.lectureSessions = state.lectureSessions.filter(s => s.id !== id);
                 sheetFetchedSessions = sheetFetchedSessions.filter(s => s.id !== id);
                 cloudFetchedSessions = cloudFetchedSessions.filter(s => s.id !== id);
-                saveLectureCache(sheetFetchedSessions);
+                saveLectureCache(state.lectureSessions);
                 rebuildDateFilterOptions(state.lectureSessions);
                 renderLectureSessions();
-                const sheetSentOk = await pushAllSessionsToGoogleSheet(state.lectureSessions);
+                const sheetSentOk = await pushAllSessionsToGoogleSheet(state.lectureSessions, true);
                 showToast(sheetSentOk ? 'done' : 'Removed.');
             });
         };
 
-        // Build Excel workbook (A blank, B:J merged meta, auto width/height, full borders)
         function buildLecturesWorkbook(sessionsAsc, sheetName = 'LECTURES') {
             const ws = {};
             const merges = [];
@@ -1551,9 +1687,9 @@
             await setDoc(doc(db, 'app_settings', 'global'), {
                 officeSheetUrl: adminSheetUrlInput.value.trim(),
                 lectureSheetUrl: adminLectureSheetUrlInput.value.trim(),
-                lectureDeployUrl: lecDeploy === OTP_DEPLOY_URL ? '' : lecDeploy
+                lectureDeployUrl: lecDeploy
             }, { merge: true });
-            state.lectureDeployUrl = lecDeploy === OTP_DEPLOY_URL ? '' : lecDeploy;
+            state.lectureDeployUrl = lecDeploy;
             fetchLectureSheet(true);
             fetchOfficeSheet(false);
         };
