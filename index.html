@@ -1,38 +1,787 @@
-<!-- <head> තුළ -->
-<link id="dynamicManifest" rel="manifest">
-<script>
-  (function setupInlinePWA() {
-    const iconSvg = encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#059669"/><path d="M140 120h170l62 62v210a28 28 0 0 1-28 28H140a28 28 0 0 1-28-28V148a28 28 0 0 1 28-28z" fill="#fff"/><path d="M170 250h172M170 305h172M170 360h110" stroke="#0f172a" stroke-width="26" stroke-linecap="round"/></svg>`
-    );
-    const manifest = {
-      name: "විස්ත වාර්තාව",
-      short_name: "විස්ත වාර්තාව",
-      start_url: "./",
-      scope: "./",
-      display: "standalone",
-      background_color: "#020617",
-      theme_color: "#020617",
-      icons: [
-        { src: `data:image/svg+xml,${iconSvg}`, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
-        { src: `data:image/svg+xml,${iconSvg}`, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
-      ]
-    };
-    const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-    document.getElementById("dynamicManifest").href = URL.createObjectURL(blob);
+<!DOCTYPE html>
+<html lang="si" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#020617">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>විස්ත වාර්තාව</title>
 
-    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-      const swCode = `
-        const CACHE = 'vistha-v1';
-        self.addEventListener('install', e => { self.skipWaiting(); });
-        self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
-        self.addEventListener('fetch', e => {
-          if (e.request.method !== 'GET') return;
-          e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+    <!-- Custom Web Icon (Favicon) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M18 16h20l10 10v22a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V20a4 4 0 0 1 4-4z' fill='%23ffffff' fill-opacity='0.95'/%3E%3Cpath d='M38 16v10h10' fill='none' stroke='%2310b981' stroke-width='3'/%3E%3Cpath d='M22 34h20M22 41h14M22 27h10' stroke='%230f172a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+
+    <!-- Dynamic PWA Manifest for Chrome Installability -->
+    <link id="pwaManifestLink" rel="manifest" href="">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { fontFamily: { sans: ['"Noto Sans Sinhala"', 'Inter', 'sans-serif'] } } }
+        }
+    </script>
+    <style>
+        :root {
+            --bg-main: #020617;
+            --bg-card: #0f172a;
+            --bg-sub: #1e293b;
+            --border-col: #1e293b;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+        body.theme-blue {
+            --bg-main: #040d21;
+            --bg-card: #0a1938;
+            --bg-sub: #12264f;
+            --border-col: #1e3a8a;
+            --text-main: #eff6ff;
+            --text-muted: #93c5fd;
+        }
+        body.theme-emerald {
+            --bg-main: #021712;
+            --bg-card: #062820;
+            --bg-sub: #0c3b30;
+            --border-col: #065f46;
+            --text-main: #ecfdf5;
+            --text-muted: #6ee7b7;
+        }
+        body.theme-light {
+            --bg-main: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-sub: #e2e8f0;
+            --border-col: #cbd5e1;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+        }
+
+        html, body, * {
+            font-family: 'Noto Sans Sinhala', 'Inter', sans-serif;
+            font-size: 8pt !important;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background-color: var(--bg-main) !important;
+            color: var(--text-main) !important;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        .app-card {
+            background-color: var(--bg-card) !important;
+            border-color: var(--border-col) !important;
+            box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        .app-input {
+            background-color: var(--bg-sub) !important;
+            border-color: var(--border-col) !important;
+            color: var(--text-main) !important;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.25);
+        }
+
+        /* 3D Button Styling & Full Active Highlight */
+        button, .btn-3d {
+            position: relative;
+            transition: all 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.55), 0 6px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            transform: translateY(0);
+            user-select: none;
+        }
+        button:active, button.btn-clicked-highlight {
+            transform: translateY(2px) scale(0.98) !important;
+            background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%) !important;
+            color: #ffffff !important;
+            border-color: #fde047 !important;
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.6), 0 0 16px rgba(245, 158, 11, 0.85) !important;
+        }
+        .nav-active-3d {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+            color: #ffffff !important;
+            border-color: #6ee7b7 !important;
+            box-shadow: 0 3px 0 #064e3b, 0 0 14px rgba(16, 185, 129, 0.65) !important;
+        }
+
+        .sig-thumb-badge {
+            font-size: 10pt !important;
+        }
+
+        /* Clean PDF venue styling (removes harsh white highlight on ඉංජිසේමු මත්තේගොඩ) */
+        .pdf-venue-clean {
+            background: transparent !important;
+            color: #e2e8f0 !important;
+            padding: 1px 6px;
+            border-radius: 6px;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+        }
+
+        .spin-slow { animation: spin 1.2s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        @media print {
+            @page { size: A4 portrait; margin: 8mm; }
+            html, body, * {
+                background: #fff !important;
+                color: #0f172a !important;
+                font-size: 8pt !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                box-shadow: none !important;
+            }
+            .pdf-venue-clean {
+                background: #f1f5f9 !important;
+                color: #0f172a !important;
+                border: 1px solid #94a3b8 !important;
+            }
+            #loginScreen, #mainAppShell, #bottomNavBar, #addTempModal, #adminModal, #chatModal, #lectureEditorModal, #confirmModal, #toastBox, #forcePinChangeModal, #photoViewerModal { display: none !important; }
+            #printReportRoot { display: block !important; position: static !important; width: 100% !important; color: #0f172a !important; }
+            .pdf-banner { border-radius: 10px; padding: 10px 14px; color: #fff !important; background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #059669 100%) !important; margin-bottom: 10px; }
+            .pdf-block { page-break-inside: avoid; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px; margin-bottom: 12px; }
+            .pdf-sig-page { page-break-after: always; border: 1px solid #94a3b8; border-radius: 8px; padding: 8px; margin-bottom: 10px; text-align: center; }
+            .pdf-sig-page img { max-height: 235mm; width: auto; max-width: 100%; margin: 6px auto 0 auto; object-fit: contain; }
+            .pdf-table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+            .pdf-table th, .pdf-table td { border: 1px solid #475569; padding: 4px 6px; text-align: left; }
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-20">
+
+    <!-- LOGIN SCREEN -->
+    <div id="loginScreen" class="min-h-screen flex flex-col justify-center items-center p-3">
+        <div class="w-full max-w-sm app-card border rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-8 h-8 bg-emerald-600/20 border border-emerald-500/50 text-emerald-400 rounded-xl flex items-center justify-center shrink-0">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="font-extrabold truncate">විස්ත වාර්තාව</h1>
+                        <div id="cloudStatusPill" class="flex items-center gap-1 text-slate-400 truncate">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                            <span>Connecting...</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1">
+                    <button id="pwaInstallBtn" type="button" onclick="triggerPwaInstall()" class="hidden px-2 py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold">Install</button>
+                    <button type="button" onclick="openChatModal()" title="Chat" class="p-2 rounded-xl bg-blue-600/20 text-blue-300 border border-blue-500/40">
+                        <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-950/60 p-1 rounded-xl border border-slate-800">
+                <button type="button" id="roleTabOperator" onclick="switchLoginRole('OPERATOR')" class="py-2 rounded-lg font-extrabold bg-emerald-600 text-white">OPERATOR</button>
+                <button type="button" id="roleTabAdmin" onclick="switchLoginRole('ADMIN')" class="py-2 rounded-lg font-extrabold text-slate-400">ADMIN</button>
+            </div>
+
+            <form id="operatorLoginForm" onsubmit="handleOperatorLogin(event)" class="space-y-2.5">
+                <div>
+                    <label class="font-bold text-slate-300 block mb-1">Registration Number (Reg No)</label>
+                    <input type="text" id="loginRegNo" required autocomplete="off" class="w-full px-3 py-2 font-bold uppercase app-input border rounded-xl outline-none">
+                </div>
+                <div>
+                    <label class="font-bold text-slate-300 block mb-1">PIN / One-Time Code</label>
+                    <input type="password" id="loginPin" required inputmode="numeric" maxlength="6" class="w-full px-3 py-2 tracking-[0.35em] font-bold app-input border rounded-xl outline-none">
+                </div>
+                <button type="submit" class="w-full py-2.5 bg-emerald-600 text-white font-bold rounded-xl">පිවිසෙන්න</button>
+            </form>
+
+            <div id="adminLoginForm" class="hidden space-y-2.5">
+                <div class="bg-slate-950/60 border border-slate-800 p-2.5 rounded-xl space-y-1.5">
+                    <label for="adminEmailInput" class="text-slate-400 font-bold">Admin Gmail</label>
+                    <input type="email" id="adminEmailInput" autocomplete="off" value="" class="w-full px-2.5 py-2 app-input border rounded-lg outline-none">
+                </div>
+                <button type="button" onclick="sendAdminEmailOtp()" class="w-full py-2.5 bg-amber-500 text-slate-950 font-extrabold rounded-xl">Send OTP</button>
+                <form id="verifyOtpForm" onsubmit="verifyAdminEmailOtp(event)" class="hidden space-y-2 pt-1 border-t border-slate-800">
+                    <input type="text" id="adminOtpInput" required inputmode="numeric" maxlength="6" placeholder="••••••" class="w-full px-3 py-2 text-center tracking-[0.4em] font-mono font-extrabold app-input border border-amber-500 rounded-xl outline-none">
+                    <button type="submit" class="w-full py-2.5 bg-emerald-600 text-white font-bold rounded-xl">Verify OTP</button>
+                </form>
+            </div>
+
+            <div id="loginErrorBox" class="hidden bg-red-950/80 border border-red-700 text-red-200 px-2.5 py-2 rounded-xl font-medium">
+                <span id="loginErrorText"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- FORCE PIN CHANGE -->
+    <div id="forcePinChangeModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-3">
+        <div class="app-card border border-amber-500/60 rounded-2xl max-w-xs w-full p-4 space-y-3">
+            <h4 class="font-extrabold text-amber-400">Set New PIN</h4>
+            <form onsubmit="submitNewUserPin(event)" class="space-y-2.5">
+                <input type="password" id="newCustomPin1" required inputmode="numeric" maxlength="6" placeholder="New PIN (4-6 digits)" class="w-full px-3 py-2 app-input border rounded-xl">
+                <input type="password" id="newCustomPin2" required inputmode="numeric" maxlength="6" placeholder="Confirm PIN" class="w-full px-3 py-2 app-input border rounded-xl">
+                <button type="submit" class="w-full py-2.5 bg-amber-500 text-slate-950 font-extrabold rounded-xl">Save PIN</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="mainAppShell" class="hidden">
+        <header class="sticky top-0 z-30 app-card border-b backdrop-blur-md">
+            <div class="max-w-4xl mx-auto px-2.5 py-2 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-7 h-7 rounded-xl bg-gradient-to-br from-emerald-500 to-indigo-600 flex items-center justify-center text-white shrink-0 shadow">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <h1 class="font-extrabold truncate">විස්ත වාර්තාව</h1>
+                            <span id="roleBadgeHeader" class="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-700/60 font-extrabold uppercase">OPERATOR</span>
+                        </div>
+                        <p id="loggedUserDisplay" class="text-slate-400 truncate"></p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <span id="activeSectionChip" class="px-2 py-1 rounded-lg bg-slate-800/80 border border-slate-700 text-amber-300 font-extrabold">HOME</span>
+                    <button id="adminNavBtn" onclick="openAdminModal()" class="hidden px-2.5 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold">Admin</button>
+                    <button onclick="handleLogout()" class="p-2 rounded-xl bg-red-950/70 text-red-300 border border-red-800/50" title="Logout">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-4xl mx-auto px-2.5 pt-3 space-y-3">
+
+            <!-- ========================================== -->
+            <!-- 1. HOME SCREEN                             -->
+            <!-- ========================================== -->
+            <section id="homeScreenView" class="space-y-3">
+                <div class="app-card border rounded-2xl p-3 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h2 class="font-extrabold text-emerald-400">ප්‍රධාන පුවරුව (HOME)</h2>
+                            <p class="text-slate-400">ඔබට අවසර (Access) ඇති වාර්තා සහ බාගත කිරීම්</p>
+                        </div>
+                        <button onclick="navigateTo('access')" class="px-3 py-1.5 bg-indigo-600 text-white font-extrabold rounded-xl flex items-center gap-1 shrink-0">
+                            <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+                            <span>Access තෝරන්න</span>
+                        </button>
+                    </div>
+
+                    <!-- Accurate Lecture Summary Banner -->
+                    <div id="lectureSummaryBanner" class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-800">
+                        <div class="bg-slate-950/60 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between">
+                            <span class="text-slate-400">නිවැරදි දේශන ගණන</span>
+                            <span id="summaryUniqueLecCount" class="font-extrabold text-emerald-400">0</span>
+                        </div>
+                        <div class="bg-slate-950/60 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between">
+                            <span class="text-slate-400">කාලසීමාව (From - To)</span>
+                            <span id="summaryDateRange" class="font-extrabold text-cyan-300">-</span>
+                        </div>
+                        <div class="bg-slate-950/60 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between">
+                            <span class="text-slate-400">මධ්‍යස්ථානය</span>
+                            <span class="pdf-venue-clean font-extrabold">ඉංජිසේමු මත්තේගොඩ</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HOME CARDS (Shown ONLY if approved/permitted) -->
+                <div id="homeCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Card 1: Approved All Vehicle PDF Card -->
+                    <div id="homeApprovedVehicleCard" class="hidden app-card border border-emerald-600/50 rounded-2xl p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <div class="w-8 h-8 rounded-xl bg-emerald-600/20 border border-emerald-500/50 text-emerald-400 flex items-center justify-center">
+                                    <i data-lucide="car" class="w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-extrabold text-emerald-300">Approved All Vehicle PDF</h3>
+                                    <p class="text-slate-400">අනුමත වාහන සියල්ල PDF ලෙස</p>
+                                </div>
+                            </div>
+                            <span id="homeApprovedVehBadge" class="px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-600/50 font-extrabold">0</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <button onclick="downloadApprovedVehiclePdf()" class="py-2 px-3 bg-emerald-600 text-white font-extrabold rounded-xl flex items-center justify-center gap-1.5">
+                                <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+                                <span>Approved PDF</span>
+                            </button>
+                            <button onclick="openAccessModule('vehicles')" class="py-2 px-3 bg-slate-800 text-emerald-300 border border-emerald-600/40 font-extrabold rounded-xl flex items-center justify-center gap-1.5">
+                                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                                <span>වාහන වෙත යන්න</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: All Lecture Download PDF, EXCEL & Signature JPG/PDF Card -->
+                    <div id="homeAllLectureCard" class="hidden app-card border border-purple-600/50 rounded-2xl p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <div class="w-8 h-8 rounded-xl bg-purple-600/20 border border-purple-500/50 text-purple-300 flex items-center justify-center">
+                                    <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-extrabold text-purple-300">All Lecture & Signature Download</h3>
+                                    <p class="text-slate-400">දේශණ PDF / Excel සහ අත්සන් ලේඛණ</p>
+                                </div>
+                            </div>
+                            <span id="homeAllLecBadge" class="px-2 py-0.5 rounded-full bg-purple-950 text-purple-300 border border-purple-600/50 font-extrabold">0</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 pt-1">
+                            <button onclick="downloadLecturesPdf()" class="py-2 px-2 bg-cyan-600 text-white font-extrabold rounded-xl flex items-center justify-center gap-1">
+                                <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                                <span>All Lecture PDF</span>
+                            </button>
+                            <button onclick="downloadLecturesExcel()" class="py-2 px-2 bg-emerald-600 text-white font-extrabold rounded-xl flex items-center justify-center gap-1">
+                                <i data-lucide="sheet" class="w-3.5 h-3.5"></i>
+                                <span>Excel</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Google Sheet / Excel Import & SVC Registry Quick Panel -->
+                <div class="app-card border rounded-2xl p-3 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-extrabold text-amber-300">Google Sheet / Excel Sync (Safe Merge)</h3>
+                            <p class="text-slate-400">App එකේ update කළ දේශන overwrite නොකර අලුත් ඒවා පමණක් එක් කරයි</p>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input type="file" id="excelImportInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelImport(event)">
+                            <button type="button" onclick="document.getElementById('excelImportInput').click()" class="px-3 py-1.5 bg-emerald-600 text-white font-extrabold rounded-xl">Excel Import</button>
+                            <button type="button" onclick="openLectureEditorModal()" class="px-3 py-1.5 bg-indigo-600 text-white font-extrabold rounded-xl">+ Edit / Add Lecture</button>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-800">
+                        <input id="googleSheetCsvUrl" type="url" placeholder="Google Sheet published CSV URL..." class="flex-1 min-w-[200px] px-3 py-1.5 app-input border rounded-xl outline-none">
+                        <button type="button" onclick="syncGoogleSheetLectures()" class="px-3 py-1.5 bg-cyan-600 text-white font-extrabold rounded-xl">Sync Sheet</button>
+                    </div>
+                </div>
+
+                <!-- Deduplicated Lectures List -->
+                <div class="app-card border rounded-2xl p-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-extrabold text-slate-200">දේශන ලැයිස්තුව (Duplicates ඉවත් කර ඇත)</h3>
+                        <span id="svcRegistryCountBadge" class="px-2 py-0.5 rounded-full bg-slate-800 text-amber-300 border border-slate-700 font-extrabold">SVC: 0</span>
+                    </div>
+                    <div id="lecturesListContainer" class="space-y-2"></div>
+                </div>
+            </section>
+
+            <!-- ACCESS / MODULES PLACEHOLDER -->
+            <section id="accessScreenView" class="hidden space-y-3">
+                <div class="app-card border rounded-2xl p-3 flex items-center justify-between">
+                    <h2 class="font-extrabold text-indigo-300">Access Modules</h2>
+                    <button onclick="navigateTo('home')" class="px-3 py-1.5 bg-slate-800 text-slate-200 rounded-xl font-bold">Home</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- LECTURE EDIT / ADD MODAL (with SVC No Auto-Fill) -->
+    <div id="lectureEditorModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-3">
+        <div class="app-card border border-indigo-500/60 rounded-2xl max-w-md w-full p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <h4 id="lectureEditorTitle" class="font-extrabold text-indigo-300">දේශනය සංස්කරණය (Edit Lecture)</h4>
+                <button type="button" onclick="closeLectureEditorModal()" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-300">✕</button>
+            </div>
+            <form onsubmit="saveEditedLecture(event)" class="space-y-2.5">
+                <input type="hidden" id="editLecId">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-slate-400 block mb-1">SVC No (Auto-Fill)</label>
+                        <input type="text" id="editLecSvcNo" oninput="autoFillBySvcNo(this.value)" placeholder="SVC-001" class="w-full px-2.5 py-1.5 app-input border rounded-xl outline-none">
+                    </div>
+                    <div>
+                        <label class="text-slate-400 block mb-1">දිනය (Date)</label>
+                        <input type="date" id="editLecDate" required class="w-full px-2.5 py-1.5 app-input border rounded-xl outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-slate-400 block mb-1">දේශනය (Lecture)</label>
+                    <input type="text" id="editLecTitle" required class="w-full px-2.5 py-1.5 app-input border rounded-xl outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-slate-400 block mb-1">දේශකයා (Lecturer)</label>
+                        <input type="text" id="editLecSpeaker" required class="w-full px-2.5 py-1.5 app-input border rounded-xl outline-none">
+                    </div>
+                    <div>
+                        <label class="text-slate-400 block mb-1">වේලාව (Time)</label>
+                        <input type="text" id="editLecTime" placeholder="08:30 - 10:30" class="w-full px-2.5 py-1.5 app-input border rounded-xl outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-slate-400 block mb-1">ස්ථානය (Venue)</label>
+                    <input type="text" id="editLecVenue" value="ඉංජිසේමු මත්තේගොඩ" class="w-full px-2.5 py-1.5 app-input border rounded-xl outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeLectureEditorModal()" class="px-3 py-2 bg-slate-800 text-slate-300 rounded-xl font-bold">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-emerald-600 text-white rounded-xl font-extrabold">Save & Lock</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- PRINT REPORT ROOT -->
+    <div id="printReportRoot" class="hidden"></div>
+
+    <script>
+        // =========================================================================
+        // 1. PWA MANIFEST & INSTALL PROMPT (Chrome Install Support)
+        // =========================================================================
+        let deferredInstallPrompt = null;
+        (function setupManifest() {
+            const manifest = {
+                name: 'විස්ත වාර්තාව',
+                short_name: 'විස්ත වාර්තාව',
+                start_url: './',
+                scope: './',
+                display: 'standalone',
+                background_color: '#020617',
+                theme_color: '#020617',
+                icons: [{
+                    src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23059669'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='72' font-family='sans-serif'%3E%E0%B7%80%3C/text%3E%3C/svg%3E",
+                    sizes: '192x192',
+                    type: 'image/svg+xml'
+                }]
+            };
+            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+            const link = document.getElementById('pwaManifestLink');
+            if (link) link.href = URL.createObjectURL(blob);
+        })();
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const btn = document.getElementById('pwaInstallBtn');
+            if (btn) btn.classList.remove('hidden');
         });
-      `;
-      const swBlob = new Blob([swCode], { type: "application/javascript" });
-      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
-    }
-  })();
-</script>
+
+        async function triggerPwaInstall() {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            document.getElementById('pwaInstallBtn')?.classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 2. STATE, SVC NO AUTO-FILL REGISTRY & LOCKED EDITS
+        // =========================================================================
+        const STORAGE_KEYS = {
+            lectures: 'vistha_lectures_v1',
+            lockedIds: 'vistha_locked_lecture_ids_v1',
+            svcRegistry: 'vistha_svc_registry_v1',
+            sheetUrl: 'vistha_google_sheet_url_v1'
+        };
+
+        let lecturesState = loadJson(STORAGE_KEYS.lectures, []);
+        let lockedLectureIds = new Set(loadJson(STORAGE_KEYS.lockedIds, []));
+        let svcRegistry = loadJson(STORAGE_KEYS.svcRegistry, {}); // { [svcNo]: { name, speaker, venue } }
+
+        function loadJson(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch {
+                return fallback;
+            }
+        }
+
+        function persistAppState() {
+            localStorage.setItem(STORAGE_KEYS.lectures, JSON.stringify(lecturesState));
+            localStorage.setItem(STORAGE_KEYS.lockedIds, JSON.stringify([...lockedLectureIds]));
+            localStorage.setItem(STORAGE_KEYS.svcRegistry, JSON.stringify(svcRegistry));
+        }
+
+        function normalizeKeyPart(val) {
+            return String(val || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        }
+
+        function getLectureDedupeKey(lec) {
+            return [
+                normalizeKeyPart(lec.date),
+                normalizeKeyPart(lec.title),
+                normalizeKeyPart(lec.speaker),
+                normalizeKeyPart(lec.venue || 'ඉංජිසේමු මත්තේගොඩ')
+            ].join('|');
+        }
+
+        function deduplicateLectures(list) {
+            const seen = new Map();
+            for (const item of (list || [])) {
+                const key = getLectureDedupeKey(item);
+                const existing = seen.get(key);
+                if (!existing) {
+                    seen.set(key, { ...item });
+                } else if (lockedLectureIds.has(item.id) && !lockedLectureIds.has(existing.id)) {
+                    seen.set(key, { ...item });
+                }
+            }
+            return [...seen.values()];
+        }
+
+        function registerSvcEntry(svcNo, details) {
+            const code = String(svcNo || '').trim().toUpperCase();
+            if (!code) return;
+            svcRegistry[code] = {
+                ...(svcRegistry[code] || {}),
+                name: details.name || svcRegistry[code]?.name || '',
+                speaker: details.speaker || svcRegistry[code]?.speaker || '',
+                venue: details.venue || svcRegistry[code]?.venue || 'ඉංජිසේමු මත්තේගොඩ'
+            };
+            persistAppState();
+        }
+
+        function autoFillBySvcNo(rawCode) {
+            const code = String(rawCode || '').trim().toUpperCase();
+            const entry = svcRegistry[code];
+            if (!entry) return;
+            const titleEl = document.getElementById('editLecTitle');
+            const speakerEl = document.getElementById('editLecSpeaker');
+            const venueEl = document.getElementById('editLecVenue');
+            if (titleEl && !titleEl.value && entry.name) titleEl.value = entry.name;
+            if (speakerEl && entry.speaker) speakerEl.value = entry.speaker;
+            if (venueEl && entry.venue) venueEl.value = entry.venue;
+        }
+
+        // =========================================================================
+        // 3. SAFE MERGE FOR NEW EXCEL / GOOGLE SHEET (PRESERVES APP EDITS)
+        // =========================================================================
+        function mergeIncomingLectures(incomingRows) {
+            const existingByKey = new Map();
+            lecturesState.forEach((lec) => {
+                existingByKey.set(getLectureDedupeKey(lec), lec);
+            });
+
+            for (const row of incomingRows) {
+                if (row.svcNo) {
+                    registerSvcEntry(row.svcNo, {
+                        name: row.title,
+                        speaker: row.speaker,
+                        venue: row.venue
+                    });
+                }
+
+                const key = getLectureDedupeKey(row);
+                const current = existingByKey.get(key);
+
+                if (current) {
+                    // Never overwrite records edited/locked in the app unless user explicitly unlocks
+                    if (lockedLectureIds.has(current.id)) continue;
+                    existingByKey.set(key, { ...current, ...row, id: current.id });
+                } else {
+                    const newId = row.id || ('lec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7));
+                    existingByKey.set(key, { ...row, id: newId });
+                }
+            }
+
+            lecturesState = deduplicateLectures([...existingByKey.values()]);
+            persistAppState();
+            renderLecturesSummaryAndList();
+        }
+
+        async function handleExcelImport(event) {
+            const file = event.target.files?.[0];
+            if (!file || typeof XLSX === 'undefined') return;
+            const data = await file.arrayBuffer();
+            const wb = XLSX.read(data, { type: 'array' });
+            const ws = wb.Sheets[wb.SheetNames[0]];
+            const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+
+            const mapped = rows.map((r) => ({
+                svcNo: String(r['SVC No'] || r['svcNo'] || r['SVC'] || '').trim().toUpperCase(),
+                date: String(r['Date'] || r['දිනය'] || '').trim(),
+                time: String(r['Time'] || r['වේලාව'] || '').trim(),
+                title: String(r['Lecture'] || r['දේශනය'] || r['Title'] || '').trim(),
+                speaker: String(r['Lecturer'] || r['දේශකයා'] || r['Speaker'] || '').trim(),
+                venue: String(r['Venue'] || r['ස්ථානය'] || 'ඉංජිසේමු මත්තේගොඩ').trim()
+            })).filter((r) => r.title || r.date);
+
+            mergeIncomingLectures(mapped);
+            event.target.value = '';
+        }
+
+        async function syncGoogleSheetLectures() {
+            const urlInput = document.getElementById('googleSheetCsvUrl');
+            const url = (urlInput?.value || localStorage.getItem(STORAGE_KEYS.sheetUrl) || '').trim();
+            if (!url) return;
+            localStorage.setItem(STORAGE_KEYS.sheetUrl, url);
+
+            const res = await fetch(url);
+            const csvText = await res.text();
+            const lines = csvText.split(/\r?\n/).filter(Boolean);
+            if (lines.length < 2) return;
+
+            const headers = lines[0].split(',').map((h) => h.replace(/^"|"$/g, '').trim());
+            const mapped = lines.slice(1).map((line) => {
+                const cols = line.split(',').map((c) => c.replace(/^"|"$/g, '').trim());
+                const obj = {};
+                headers.forEach((h, i) => { obj[h] = cols[i] || ''; });
+                return {
+                    svcNo: (obj['SVC No'] || obj['svcNo'] || '').toUpperCase(),
+                    date: obj['Date'] || obj['දිනය'] || '',
+                    time: obj['Time'] || obj['වේලාව'] || '',
+                    title: obj['Lecture'] || obj['දේශනය'] || '',
+                    speaker: obj['Lecturer'] || obj['දේශකයා'] || '',
+                    venue: obj['Venue'] || obj['ස්ථානය'] || 'ඉංජිසේමු මත්තේගොඩ'
+                };
+            }).filter((r) => r.title || r.date);
+
+            mergeIncomingLectures(mapped);
+        }
+
+        // =========================================================================
+        // 4. LECTURE EDITOR & RENDERING
+        // =========================================================================
+        function openLectureEditorModal(id = null) {
+            const modal = document.getElementById('lectureEditorModal');
+            const lec = id ? lecturesState.find((x) => x.id === id) : null;
+            document.getElementById('editLecId').value = lec?.id || '';
+            document.getElementById('editLecSvcNo').value = lec?.svcNo || '';
+            document.getElementById('editLecDate').value = lec?.date || '';
+            document.getElementById('editLecTitle').value = lec?.title || '';
+            document.getElementById('editLecSpeaker').value = lec?.speaker || '';
+            document.getElementById('editLecTime').value = lec?.time || '';
+            document.getElementById('editLecVenue').value = lec?.venue || 'ඉංජිසේමු මත්තේගොඩ';
+            modal.classList.remove('hidden');
+        }
+
+        function closeLectureEditorModal() {
+            document.getElementById('lectureEditorModal').classList.add('hidden');
+        }
+
+        function saveEditedLecture(event) {
+            event.preventDefault();
+            const id = document.getElementById('editLecId').value || ('lec_' + Date.now());
+            const record = {
+                id,
+                svcNo: document.getElementById('editLecSvcNo').value.trim().toUpperCase(),
+                date: document.getElementById('editLecDate').value.trim(),
+                title: document.getElementById('editLecTitle').value.trim(),
+                speaker: document.getElementById('editLecSpeaker').value.trim(),
+                time: document.getElementById('editLecTime').value.trim(),
+                venue: document.getElementById('editLecVenue').value.trim() || 'ඉංජිසේමු මත්තේගොඩ'
+            };
+
+            if (record.svcNo) {
+                registerSvcEntry(record.svcNo, {
+                    name: record.title,
+                    speaker: record.speaker,
+                    venue: record.venue
+                });
+            }
+
+            const idx = lecturesState.findIndex((x) => x.id === id);
+            if (idx >= 0) lecturesState[idx] = record;
+            else lecturesState.push(record);
+
+            lockedLectureIds.add(id);
+            lecturesState = deduplicateLectures(lecturesState);
+            persistAppState();
+            renderLecturesSummaryAndList();
+            closeLectureEditorModal();
+        }
+
+        function renderLecturesSummaryAndList() {
+            const uniqueList = deduplicateLectures(lecturesState);
+            const dates = uniqueList.map((l) => l.date).filter(Boolean).sort();
+            const rangeText = dates.length ? `${dates[0]} → ${dates[dates.length - 1]}` : '-';
+
+            const countEl = document.getElementById('summaryUniqueLecCount');
+            const rangeEl = document.getElementById('summaryDateRange');
+            const badgeEl = document.getElementById('homeAllLecBadge');
+            const svcBadgeEl = document.getElementById('svcRegistryCountBadge');
+
+            if (countEl) countEl.textContent = String(uniqueList.length);
+            if (rangeEl) rangeEl.textContent = rangeText;
+            if (badgeEl) badgeEl.textContent = String(uniqueList.length);
+            if (svcBadgeEl) svcBadgeEl.textContent = `SVC: ${Object.keys(svcRegistry).length}`;
+
+            const container = document.getElementById('lecturesListContainer');
+            if (!container) return;
+
+            if (!uniqueList.length) {
+                container.innerHTML = '<p class="text-slate-400">දේශන දත්ත තවම ඇතුළත් කර නැත.</p>';
+                return;
+            }
+
+            container.innerHTML = uniqueList.map((lec, i) => `
+                <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="font-extrabold text-slate-100 truncate">${i + 1}. ${lec.title || '-'}</div>
+                        <div class="text-slate-400 truncate">
+                            ${lec.svcNo ? `[${lec.svcNo}] ` : ''}${lec.speaker || '-'} • ${lec.date || '-'} ${lec.time ? `(${lec.time})` : ''} • <span class="pdf-venue-clean">${lec.venue || 'ඉංජිසේමු මත්තේගොඩ'}</span>
+                        </div>
+                    </div>
+                    <button type="button" onclick="openLectureEditorModal('${lec.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white font-bold shrink-0">Edit</button>
+                </div>
+            `).join('');
+        }
+
+        function downloadLecturesExcel() {
+            if (typeof XLSX === 'undefined') return;
+            const uniqueList = deduplicateLectures(lecturesState);
+            const rows = uniqueList.map((l, i) => ({
+                '#': i + 1,
+                'SVC No': l.svcNo || '',
+                'දිනය': l.date || '',
+                'වේලාව': l.time || '',
+                'දේශනය': l.title || '',
+                'දේශකයා': l.speaker || '',
+                'ස්ථානය': l.venue || 'ඉංජිසේමු මත්තේගොඩ'
+            }));
+            const ws = XLSX.utils.json_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Lectures');
+            XLSX.writeFile(wb, 'Lectures_Report.xlsx');
+        }
+
+        function downloadLecturesPdf() {
+            const uniqueList = deduplicateLectures(lecturesState);
+            const dates = uniqueList.map((l) => l.date).filter(Boolean).sort();
+            const rangeText = dates.length ? `${dates[0]} සිට ${dates[dates.length - 1]} දක්වා` : '-';
+            const root = document.getElementById('printReportRoot');
+            root.innerHTML = `
+                <div class="pdf-banner">
+                    <h2>දේශන වාර්තාව — <span class="pdf-venue-clean">ඉංජිසේමු මත්තේගොඩ</span></h2>
+                    <p>මුළු දේශන ගණන: ${uniqueList.length} | කාලසීමාව: ${rangeText}</p>
+                </div>
+                <table class="pdf-table">
+                    <thead>
+                        <tr><th>#</th><th>SVC No</th><th>දිනය</th><th>වේලාව</th><th>දේශනය</th><th>දේශකයා</th><th>ස්ථානය</th></tr>
+                    </thead>
+                    <tbody>
+                        ${uniqueList.map((l, i) => `
+                            <tr>
+                                <td>${i + 1}</td>
+                                <td>${l.svcNo || '-'}</td>
+                                <td>${l.date || '-'}</td>
+                                <td>${l.time || '-'}</td>
+                                <td>${l.title || '-'}</td>
+                                <td>${l.speaker || '-'}</td>
+                                <td>${l.venue || 'ඉංජිසේමු මත්තේගොඩ'}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            window.print();
+        }
+
+        function navigateTo(section) {
+            document.getElementById('homeScreenView')?.classList.toggle('hidden', section !== 'home');
+            document.getElementById('accessScreenView')?.classList.toggle('hidden', section !== 'access');
+            const chip = document.getElementById('activeSectionChip');
+            if (chip) chip.textContent = section.toUpperCase();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.lucide) lucide.createIcons();
+            const savedUrl = localStorage.getItem(STORAGE_KEYS.sheetUrl);
+            if (savedUrl && document.getElementById('googleSheetCsvUrl')) {
+                document.getElementById('googleSheetCsvUrl').value = savedUrl;
+            }
+            renderLecturesSummaryAndList();
+        });
+    </script>
+</body>
+</html>
