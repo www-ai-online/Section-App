@@ -72,6 +72,45 @@
         .spin-slow { animation: spin 1.2s linear infinite; }
         @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
+        /* A4 LIVE PREVIEW SHEET STYLING */
+        .a4-preview-wrapper {
+            background: #334155;
+            padding: 10px;
+            border-radius: 12px;
+            overflow-x: auto;
+        }
+        .a4-paper-sheet {
+            background: #ffffff !important;
+            color: #000000 !important;
+            width: 100%;
+            min-width: 560px;
+            max-width: 794px;
+            margin: 0 auto;
+            padding: 18px 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            border: 1px solid #94a3b8;
+        }
+        .a4-paper-sheet * {
+            color: #000000 !important;
+        }
+        .a4-preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+        .a4-preview-table th, .a4-preview-table td {
+            border: 1px solid #000000;
+            padding: 3px 2px;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            font-size: 7.5pt !important;
+        }
+        .a4-preview-table th {
+            background-color: #f1f5f9 !important;
+            font-weight: 800;
+            text-align: center;
+        }
+
         #appLoadingOverlay {
             position: fixed; inset: 0; z-index: 120;
             background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
@@ -98,8 +137,8 @@
             .pdf-block { page-break-inside: avoid; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px; margin-bottom: 12px; }
             .pdf-sig-page { page-break-after: always; border: 1px solid #94a3b8; border-radius: 8px; padding: 8px; margin-bottom: 10px; text-align: center; }
             .pdf-sig-page img { max-height: 235mm; width: auto; max-width: 100%; margin: 6px auto 0 auto; object-fit: contain; }
-            .pdf-table { width: 100%; border-collapse: collapse; margin-top: 6px; }
-            .pdf-table th, .pdf-table td { border: 1px solid #475569; padding: 4px 6px; text-align: left; }
+            .pdf-table { width: 100%; border-collapse: collapse; margin-top: 6px; table-layout: fixed; }
+            .pdf-table th, .pdf-table td { border: 1px solid #000000; padding: 4px 3px; word-wrap: break-word; }
         }
     </style>
 </head>
@@ -220,7 +259,7 @@
                             <span class="text-amber-300 font-bold">Saved DB: <span id="stickyMasterCount">0</span></span>
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
-                            <button type="button" onclick="downloadSignatureFormWordA4()" title="A4 Signature Form Word Download" class="px-2 py-0.5 rounded bg-purple-700 text-white font-extrabold flex items-center gap-1">
+                            <button type="button" onclick="downloadSignatureFormWordA4()" title="A4 Signature Form Word Download" class="px-2 py-0.5 rounded bg-fuchsia-700 text-white font-extrabold flex items-center gap-1">
                                 <i data-lucide="file-signature" class="w-3 h-3"></i><span>A4 Doc</span>
                             </button>
                             <button type="button" onclick="toggleStickyLectureBar()" class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-bold">
@@ -312,7 +351,7 @@
                                 <i data-lucide="images" class="w-3.5 h-3.5"></i>
                                 <span>Signature PDF</span>
                             </button>
-                            <button onclick="downloadSignatureFormWordA4()" class="py-2 px-2 bg-purple-600 text-white font-extrabold rounded-xl flex items-center justify-center gap-1">
+                            <button onclick="downloadSignatureFormWordA4()" class="py-2 px-2 bg-fuchsia-600 text-white font-extrabold rounded-xl flex items-center justify-center gap-1">
                                 <i data-lucide="file-signature" class="w-3.5 h-3.5"></i>
                                 <span>A4 Signature Doc</span>
                             </button>
@@ -439,8 +478,8 @@
                             <button onclick="downloadAllSignaturesCombinedPdf()" class="px-2.5 py-2 bg-amber-500 text-slate-950 rounded-xl font-extrabold flex items-center gap-1"><i data-lucide="images" class="w-3.5 h-3.5"></i><span>All Signatures PDF</span></button>
                             <button onclick="openLectureEditorModal()" class="px-3 py-2 bg-purple-600 text-white rounded-xl font-extrabold flex items-center gap-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i><span>New Lecture</span></button>
                             <button type="button" onclick="toggleGlobalFindReplacePanel()" class="px-2.5 py-2 bg-amber-500/20 text-amber-300 border border-amber-500/50 rounded-xl font-extrabold flex items-center gap-1"><i data-lucide="replace" class="w-3.5 h-3.5"></i><span>Find & Replace</span></button>
-                            <!-- SIGNATURE FORM ICON RIGHT BESIDE FIND & REPLACE (INSTANT A4 DOC DOWNLOAD) -->
-                            <button type="button" onclick="downloadSignatureFormWordA4()" title="Signature Form (A4 Word Download)" class="p-2 bg-fuchsia-600 text-white border border-fuchsia-300/60 rounded-xl font-extrabold flex items-center justify-center">
+                            <!-- SIGNATURE ICON: OPENS SETTING -> SIGNATURE BUILDER -->
+                            <button type="button" onclick="openSignatureBuilderInSettings()" title="Signature A4 Form Builder" class="p-2 bg-fuchsia-600 text-white border border-fuchsia-300/60 rounded-xl font-extrabold flex items-center justify-center">
                                 <i data-lucide="file-signature" class="w-4 h-4"></i>
                             </button>
                         </div>
@@ -476,23 +515,6 @@
                         <div class="col-span-4"><label class="text-slate-400 block">දක්වා (To Date)</label><input type="date" id="lectureToDateInput" onchange="syncLectureFilters('pageTo')" class="w-full px-2 py-1 app-input border rounded-lg"></div>
                         <div class="col-span-4 flex items-end gap-1 pt-3"><button type="button" onclick="clearLectureRangeFilters()" class="w-full py-1.5 bg-slate-800 text-slate-300 font-bold rounded-lg">Reset</button></div>
                     </div>
-
-                    <!-- AUTO SIGNATURE CHART GENERATOR (ROWS SELECTOR) -->
-                    <div class="bg-slate-950/60 border border-fuchsia-600/40 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="font-extrabold text-fuchsia-300">Auto Signature Chart (A4):</span>
-                            <label class="text-slate-300">පේලි ගණන:</label>
-                            <input type="number" id="autoChartRowsInput" min="1" max="200" value="28" oninput="updateChartConfigFromInput(this.value)" class="w-16 px-2 py-1 app-input border rounded-lg font-bold text-center">
-                            <button type="button" onclick="setAutoChartRows(28)" class="px-2 py-1 bg-slate-800 text-slate-200 rounded-lg font-bold">28</button>
-                            <button type="button" onclick="setAutoChartRows(56)" class="px-2 py-1 bg-slate-800 text-slate-200 rounded-lg font-bold">56</button>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <button type="button" onclick="downloadSignatureFormWordA4()" class="px-3 py-1.5 bg-fuchsia-600 text-white font-extrabold rounded-lg flex items-center gap-1">
-                                <i data-lucide="file-down" class="w-3.5 h-3.5"></i><span>Auto Chart Word (A4)</span>
-                            </button>
-                            <button type="button" onclick="printSignatureFormPdfA4()" class="px-2.5 py-1.5 bg-slate-800 text-fuchsia-300 border border-fuchsia-500/40 font-bold rounded-lg">PDF</button>
-                        </div>
-                    </div>
                 </div>
 
                 <div id="lectureSessionsContainer" class="space-y-3"></div>
@@ -502,72 +524,140 @@
             <!-- SETTING VIEW -->
             <section id="settingsScreenView" class="hidden space-y-3">
                 <div class="app-card border rounded-2xl p-3 space-y-3">
-                    <h2 class="font-extrabold text-amber-400 flex items-center gap-1.5"><i data-lucide="settings" class="w-4 h-4"></i><span>පද්ධති සැකසුම් (SETTING)</span></h2>
-
-                    <div class="bg-slate-950/50 border border-slate-800 rounded-xl p-3 space-y-2">
-                        <label class="font-extrabold text-purple-300 block">1. ප්‍රධාන මාතෘකාව & Signature Form Header</label>
-                        <input type="text" id="settingLectureTitleInput" placeholder="ප්‍රධාන මාතෘකාව..." class="w-full px-2.5 py-2 app-input border rounded-xl outline-none">
-                        <input type="text" id="settingSigHeaderInput" placeholder="Signature Form Heading (2026.12.09 වන දින...)" class="w-full px-2.5 py-2 app-input border rounded-xl outline-none">
-                        <div class="flex items-center gap-2">
-                            <label class="text-slate-300 font-bold">Auto Chart Rows:</label>
-                            <input type="number" id="settingChartRowsInput" min="1" max="200" value="28" class="w-20 px-2 py-1.5 app-input border rounded-lg font-bold">
-                            <button type="button" onclick="saveAllTitleAndHeaderSettings()" class="ml-auto px-4 py-2 bg-purple-600 text-white font-extrabold rounded-xl">Save Titles</button>
+                    <div class="flex items-center justify-between flex-wrap gap-2 border-b border-slate-800 pb-2">
+                        <h2 class="font-extrabold text-amber-400 flex items-center gap-1.5"><i data-lucide="settings" class="w-4 h-4"></i><span>පද්ධති සැකසුම් (SETTING)</span></h2>
+                        <!-- SETTING SUB-TABS: GENERAL vs SIGNATURE -->
+                        <div class="flex items-center gap-1.5 bg-slate-950/80 p-1 rounded-xl border border-slate-800">
+                            <button type="button" id="settingTabBtnGeneral" onclick="switchSettingTab('general')" class="px-3 py-1.5 rounded-lg font-extrabold bg-amber-500 text-slate-950">General</button>
+                            <button type="button" id="settingTabBtnSignature" onclick="switchSettingTab('signature')" class="px-3 py-1.5 rounded-lg font-extrabold text-slate-300 flex items-center gap-1">
+                                <i data-lucide="file-signature" class="w-3.5 h-3.5"></i><span>Signature (A4 Form)</span>
+                            </button>
                         </div>
                     </div>
 
-                    <div class="bg-slate-950/50 border border-fuchsia-700/40 rounded-xl p-3 space-y-2">
-                        <label class="font-extrabold text-fuchsia-300 block">2. CELL තුළ තියෙන මාතෘකා (Column Headers 1 - 9)</label>
-                        <div class="grid grid-cols-3 gap-1.5">
-                            <input type="text" id="sigCol0" class="px-2 py-1.5 app-input border rounded-lg" placeholder="Col 1">
-                            <input type="text" id="sigCol1" class="px-2 py-1.5 app-input border rounded-lg" placeholder="Col 2">
-                            <input type="text" id="sigCol2" class="px-2 py-1.5 app-input border rounded-lg" placeholder="Col 3">
-                            <input type="text" id="sigCol3" class="px-2 py-1.5 app-input border rounded-lg" placeholder="Col 4">
-                            <input type="text" id="sigCol4" class="px-2 py-1.5 app-input border rounded-lg" placeholder="Col 5">
-                            <input type="text" id="sigCol5" class="px-2 py-1.5 app-input border rounded-lg" placeholder="Col 6">
-                            <input type="text" id="sigCol6" class="px-2 py-1.5 app-input border rounded-lg" placeholder="Col 7">
-                            <input type="text" id="sigCol7" class="px-2 py-1.5 app-input border rounded-lg" placeholder="Col 8">
-                            <input type="text" id="sigCol8" class="px-2 py-1.5 app-input border rounded-lg" placeholder="Col 9">
-                        </div>
-                        <div class="flex gap-2">
-                            <button type="button" onclick="saveSignatureHeadersConfig()" class="px-3.5 py-2 bg-fuchsia-600 text-white font-extrabold rounded-xl">Save Cell Titles</button>
-                            <button type="button" onclick="resetSignatureHeadersConfig()" class="px-3 py-2 bg-slate-800 text-slate-300 font-bold rounded-xl">Reset Default</button>
-                        </div>
-                    </div>
-
-                    <div class="bg-slate-950/50 border border-slate-800 rounded-xl p-3 space-y-2">
-                        <label class="font-extrabold text-emerald-300 block">3. තේමාව වෙනස් කරන්න (Themes)</label>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                            <button type="button" onclick="applyAppTheme('dark')" class="py-2 px-2 bg-slate-900 text-slate-100 border border-slate-700 font-bold rounded-xl">Dark Slate</button>
-                            <button type="button" onclick="applyAppTheme('theme-blue')" class="py-2 px-2 bg-blue-950 text-blue-200 border border-blue-700 font-bold rounded-xl">Royal Blue</button>
-                            <button type="button" onclick="applyAppTheme('theme-emerald')" class="py-2 px-2 bg-emerald-950 text-emerald-200 border border-emerald-700 font-bold rounded-xl">Emerald Dark</button>
-                            <button type="button" onclick="applyAppTheme('theme-light')" class="py-2 px-2 bg-slate-200 text-slate-900 border border-slate-400 font-bold rounded-xl">Light Mode</button>
-                        </div>
-                    </div>
-
-                    <div class="bg-slate-950/50 border border-amber-500/40 rounded-xl p-3 space-y-2">
-                        <label class="font-extrabold text-amber-300 block">4. PIN Reset (Gmail OTP තහවුරු කිරීම අනිවාර්යයි)</label>
-                        <div class="space-y-2">
+                    <!-- TAB 1: GENERAL SETTINGS -->
+                    <div id="settingGeneralPanel" class="space-y-3">
+                        <div class="bg-slate-950/50 border border-slate-800 rounded-xl p-3 space-y-2">
+                            <label class="font-extrabold text-purple-300 block">1. දේශණ වාර්තා ප්‍රධාන මාතෘකාව (PDF / Banner Title)</label>
                             <div class="flex gap-1.5">
-                                <input type="email" id="settingResetGmailInput" placeholder="ඔබගේ Gmail ලිපිනය..." class="flex-1 px-2.5 py-2 app-input border rounded-xl outline-none">
-                                <button type="button" onclick="sendSettingPinResetOtp()" class="px-3 py-2 bg-amber-500 text-slate-950 font-extrabold rounded-xl">Send Code</button>
+                                <input type="text" id="settingLectureTitleInput" placeholder="ප්‍රධාන මාතෘකාව ඇතුළත් කරන්න..." class="flex-1 px-2.5 py-2 app-input border rounded-xl outline-none">
+                                <button type="button" onclick="saveLectureCustomTitle()" class="px-3.5 py-2 bg-purple-600 text-white font-extrabold rounded-xl">Save</button>
                             </div>
-                            <div id="settingOtpVerifyBox" class="hidden flex gap-1.5">
-                                <input type="text" id="settingResetOtpInput" inputmode="numeric" maxlength="6" placeholder="Gmail Code" class="flex-1 px-2.5 py-2 font-mono font-extrabold app-input border border-amber-500 rounded-xl outline-none">
-                                <button type="button" onclick="verifySettingPinResetOtp()" class="px-3 py-2 bg-emerald-600 text-white font-extrabold rounded-xl">Verify</button>
+                        </div>
+
+                        <div class="bg-slate-950/50 border border-slate-800 rounded-xl p-3 space-y-2">
+                            <label class="font-extrabold text-emerald-300 block">2. තේමාව වෙනස් කරන්න (Themes)</label>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                <button type="button" onclick="applyAppTheme('dark')" class="py-2 px-2 bg-slate-900 text-slate-100 border border-slate-700 font-bold rounded-xl">Dark Slate</button>
+                                <button type="button" onclick="applyAppTheme('theme-blue')" class="py-2 px-2 bg-blue-950 text-blue-200 border border-blue-700 font-bold rounded-xl">Royal Blue</button>
+                                <button type="button" onclick="applyAppTheme('theme-emerald')" class="py-2 px-2 bg-emerald-950 text-emerald-200 border border-emerald-700 font-bold rounded-xl">Emerald Dark</button>
+                                <button type="button" onclick="applyAppTheme('theme-light')" class="py-2 px-2 bg-slate-200 text-slate-900 border border-slate-400 font-bold rounded-xl">Light Mode</button>
                             </div>
-                            <div id="settingNewPinBox" class="hidden space-y-2 pt-1 border-t border-slate-800">
-                                <div class="grid grid-cols-2 gap-1.5">
-                                    <input type="password" id="settingNewPin1" inputmode="numeric" maxlength="6" placeholder="New PIN" class="px-2.5 py-2 app-input border rounded-xl outline-none">
-                                    <input type="password" id="settingNewPin2" inputmode="numeric" maxlength="6" placeholder="Confirm PIN" class="px-2.5 py-2 app-input border rounded-xl outline-none">
+                        </div>
+
+                        <div class="bg-slate-950/50 border border-amber-500/40 rounded-xl p-3 space-y-2">
+                            <label class="font-extrabold text-amber-300 block">3. PIN Reset (Gmail OTP තහවුරු කිරීම අනිවාර්යයි)</label>
+                            <div class="space-y-2">
+                                <div class="flex gap-1.5">
+                                    <input type="email" id="settingResetGmailInput" placeholder="ඔබගේ Gmail ලිපිනය..." class="flex-1 px-2.5 py-2 app-input border rounded-xl outline-none">
+                                    <button type="button" onclick="sendSettingPinResetOtp()" class="px-3 py-2 bg-amber-500 text-slate-950 font-extrabold rounded-xl">Send Code</button>
                                 </div>
-                                <button type="button" onclick="completeSettingPinReset()" class="w-full py-2 bg-emerald-600 text-white font-extrabold rounded-xl">Save New PIN</button>
+                                <div id="settingOtpVerifyBox" class="hidden flex gap-1.5">
+                                    <input type="text" id="settingResetOtpInput" inputmode="numeric" maxlength="6" placeholder="Gmail Code" class="flex-1 px-2.5 py-2 font-mono font-extrabold app-input border border-amber-500 rounded-xl outline-none">
+                                    <button type="button" onclick="verifySettingPinResetOtp()" class="px-3 py-2 bg-emerald-600 text-white font-extrabold rounded-xl">Verify</button>
+                                </div>
+                                <div id="settingNewPinBox" class="hidden space-y-2 pt-1 border-t border-slate-800">
+                                    <div class="grid grid-cols-2 gap-1.5">
+                                        <input type="password" id="settingNewPin1" inputmode="numeric" maxlength="6" placeholder="New PIN" class="px-2.5 py-2 app-input border rounded-xl outline-none">
+                                        <input type="password" id="settingNewPin2" inputmode="numeric" maxlength="6" placeholder="Confirm PIN" class="px-2.5 py-2 app-input border rounded-xl outline-none">
+                                    </div>
+                                    <button type="button" onclick="completeSettingPinReset()" class="w-full py-2 bg-emerald-600 text-white font-extrabold rounded-xl">Save New PIN</button>
+                                </div>
                             </div>
+                        </div>
+
+                        <div class="bg-slate-950/50 border border-blue-500/40 rounded-xl p-3 flex items-center justify-between">
+                            <div><div class="font-extrabold text-blue-300">4. පණිවිඩ හුවමාරුව (Chat)</div><div class="text-slate-400">Admin සහ Operators සමඟ සම්බන්ධ වන්න</div></div>
+                            <button type="button" onclick="openChatModal()" class="px-3.5 py-2 bg-blue-600 text-white font-extrabold rounded-xl flex items-center gap-1.5"><i data-lucide="message-square" class="w-3.5 h-3.5"></i><span>Open Chat</span></button>
                         </div>
                     </div>
 
-                    <div class="bg-slate-950/50 border border-blue-500/40 rounded-xl p-3 flex items-center justify-between">
-                        <div><div class="font-extrabold text-blue-300">5. පණිවිඩ හුවමාරුව (Chat)</div><div class="text-slate-400">Admin සහ Operators සමඟ සම්බන්ධ වන්න</div></div>
-                        <button type="button" onclick="openChatModal()" class="px-3.5 py-2 bg-blue-600 text-white font-extrabold rounded-xl flex items-center gap-1.5"><i data-lucide="message-square" class="w-3.5 h-3.5"></i><span>Open Chat</span></button>
+                    <!-- TAB 2: SIGNATURE A4 TABLE BUILDER & LIVE PREVIEW -->
+                    <div id="settingSignaturePanel" class="hidden space-y-3">
+                        <div class="bg-slate-950/60 border border-fuchsia-600/50 rounded-xl p-3 space-y-3">
+                            <div class="flex items-center justify-between flex-wrap gap-2">
+                                <span class="font-extrabold text-fuchsia-300 flex items-center gap-1.5">
+                                    <i data-lucide="file-signature" class="w-4 h-4"></i>
+                                    <span>SIGNATURE A4 CHART BUILDER (සජීවී පෙරදසුන සමඟ)</span>
+                                </span>
+                                <div class="flex gap-1.5">
+                                    <button type="button" onclick="resetSignatureBuilderDefaults()" class="px-2.5 py-1 bg-slate-800 text-slate-300 rounded-lg font-bold">Reset Default</button>
+                                    <button type="button" onclick="saveSignatureBuilderConfig()" class="px-3 py-1 bg-emerald-600 text-white rounded-lg font-extrabold">Save Settings</button>
+                                </div>
+                            </div>
+
+                            <!-- 1. ප්‍රධාන මාතෘකාව & Table මාතෘකාව -->
+                            <div class="grid grid-cols-1 gap-2">
+                                <div>
+                                    <label class="text-amber-300 font-bold block mb-0.5">ප්‍රධාන මාතෘකාව (Main Document Heading)</label>
+                                    <input type="text" id="sigBuilderMainTitle" oninput="updateLiveSignaturePreview()" placeholder="උදා: 2026.12.09 වන දින ඉංජිසේමු විනයාරක්ෂක අංශය වෙතින්..." class="w-full px-2.5 py-2 app-input border rounded-xl outline-none">
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                                    <div class="sm:col-span-6">
+                                        <label class="text-cyan-300 font-bold block mb-0.5">Table මාතෘකාව (Table Sub-Title - අවශ්‍ය නම්)</label>
+                                        <input type="text" id="sigBuilderTableTitle" oninput="updateLiveSignaturePreview()" placeholder="උදා: සහභාගීත්ව අත්සන් ලේඛනය" class="w-full px-2.5 py-2 app-input border rounded-xl outline-none">
+                                    </div>
+                                    <div class="sm:col-span-3">
+                                        <label class="text-emerald-300 font-bold block mb-0.5">අවශ්‍ය පේලි ගණන (Rows)</label>
+                                        <input type="number" id="sigBuilderRowsCount" min="1" max="200" value="28" oninput="updateLiveSignaturePreview()" class="w-full px-2.5 py-2 app-input border rounded-xl font-extrabold text-center outline-none">
+                                    </div>
+                                    <div class="sm:col-span-3">
+                                        <label class="text-purple-300 font-bold block mb-0.5">පේලි උස (Row Height px)</label>
+                                        <input type="number" id="sigBuilderRowHeight" min="14" max="60" value="22" oninput="updateLiveSignaturePreview()" class="w-full px-2.5 py-2 app-input border rounded-xl font-extrabold text-center outline-none">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 2. TABLE COLUMNS & COLUMN WIDTHS (නමට වැඩි ඉඩක් ලබා දීමට) -->
+                            <div class="space-y-2 pt-2 border-t border-slate-800">
+                                <div class="flex items-center justify-between flex-wrap gap-2">
+                                    <div>
+                                        <span class="font-extrabold text-fuchsia-300">Table තීරු මාතෘකා සහ Column අතර පරතරය / පළල (%)</span>
+                                        <span id="sigWidthTotalBadge" class="ml-2 px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-600/50 font-bold">Total: 100%</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <button type="button" onclick="autoNormalizeColumnWidths()" class="px-2.5 py-1 bg-blue-600/30 text-blue-300 border border-blue-500/40 rounded-lg font-bold">Auto Fit 100%</button>
+                                        <button type="button" onclick="addSignatureColumn()" class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg font-extrabold">+ Add Column</button>
+                                    </div>
+                                </div>
+
+                                <div id="sigColumnsEditorList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+                            </div>
+                        </div>
+
+                        <!-- 3. LIVE A4 PREVIEW + DOWNLOAD BUTTONS -->
+                        <div class="bg-slate-950/70 border border-emerald-600/50 rounded-xl p-3 space-y-2.5">
+                            <div class="flex items-center justify-between flex-wrap gap-2">
+                                <span class="font-extrabold text-emerald-300 flex items-center gap-1.5">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                    <span>A4 කොළයේ සජීවී පෙරදසුන (LIVE A4 PREVIEW)</span>
+                                </span>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <button type="button" onclick="downloadSignatureFormWordA4()" class="px-3.5 py-2 bg-fuchsia-600 text-white font-extrabold rounded-xl flex items-center gap-1.5">
+                                        <i data-lucide="file-down" class="w-4 h-4"></i>
+                                        <span>Word (.doc) A4 Download</span>
+                                    </button>
+                                    <button type="button" onclick="printSignatureFormPdfA4()" class="px-3.5 py-2 bg-cyan-600 text-white font-extrabold rounded-xl flex items-center gap-1.5">
+                                        <i data-lucide="printer" class="w-4 h-4"></i>
+                                        <span>PDF / Print A4</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="a4-preview-wrapper">
+                                <div id="liveA4PreviewSheet" class="a4-paper-sheet"></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -610,7 +700,7 @@
                 <h3 id="lectureEditorHeading" class="font-extrabold text-purple-300">New Lecture</h3>
                 <div class="flex items-center gap-1.5">
                     <button type="button" onclick="toggleFindReplacePanel()" class="px-2.5 py-1.5 bg-amber-500/20 text-amber-300 border border-amber-500/50 rounded-lg font-bold flex items-center gap-1"><i data-lucide="replace" class="w-3.5 h-3.5"></i><span>Find & Replace</span></button>
-                    <button type="button" onclick="downloadSignatureFormWordA4()" title="A4 Signature Form Word" class="p-1.5 bg-fuchsia-600 text-white rounded-lg"><i data-lucide="file-signature" class="w-4 h-4"></i></button>
+                    <button type="button" onclick="openSignatureBuilderInSettings()" title="Signature A4 Form Builder" class="p-1.5 bg-fuchsia-600 text-white rounded-lg"><i data-lucide="file-signature" class="w-4 h-4"></i></button>
                     <button onclick="closeLectureEditorModal()" class="p-1.5 bg-slate-800 rounded-lg text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
                 </div>
             </div>
@@ -797,14 +887,28 @@
         const SIG_PHOTOS_KEY = "lec_signature_photos_v1";
         const THEME_STORAGE_KEY = "vistha_app_theme_v1";
         const CUSTOM_TITLE_KEY = "vistha_lecture_pdf_title_v1";
-        const SIG_HEADER_KEY = "vistha_sig_form_header_v1";
-        const SIG_COLS_KEY = "vistha_sig_form_cols_v1";
-        const CHART_ROWS_KEY = "vistha_sig_chart_rows_v1";
+        const SIG_BUILDER_KEY = "vistha_sig_builder_v2";
         const SESSION_STORAGE_KEY = "vistha_auth_session_v1";
         const LOCKED_IDS_KEY = "vistha_locked_lecture_ids_v1";
 
-        const DEFAULT_SIG_COLS = ["අංක", "සේවා අංකය", "නිලය", "නම", "ඒකකය", "රාජකාරි ස්ථානය", "අංක 6", "අංක 7", "අත්සන"];
-        const DEFAULT_SIG_HEADER = "2026.12.09 වන දින ඉංජිසේමු විනයාරක්ෂක අංශය වෙතින් පවත්වන ලද සබල විනය පිළිබඳ දේශණය සඳහා සහභාගී වූ අයවලුන්ගේ නාම ලේඛනය";
+        // DEFAULT SIGNATURE TABLE CONFIG (නමට වැඩි ඉඩක් - 24% වෙන් කර ඇත)
+        const DEFAULT_SIG_CONFIG = {
+            mainTitle: "2026.12.09 වන දින ඉංජිසේමු විනයාරක්ෂක අංශය වෙතින් පවත්වන ලද සබල විනය පිළිබඳ දේශණය සඳහා සහභාගී වූ අයවලුන්ගේ නාම ලේඛනය",
+            tableTitle: "",
+            rowsCount: 28,
+            rowHeight: 22,
+            columns: [
+                { label: "අංක", width: 5, autoSerial: true },
+                { label: "සේවා අංකය", width: 11, autoSerial: false },
+                { label: "නිලය", width: 8, autoSerial: false },
+                { label: "නම", width: 24, autoSerial: false },
+                { label: "ඒකකය", width: 10, autoSerial: false },
+                { label: "රාජකාරි ස්ථානය", width: 13, autoSerial: false },
+                { label: "අංක 6", width: 8, autoSerial: false },
+                { label: "අංක 7", width: 8, autoSerial: false },
+                { label: "අත්සන", width: 13, autoSerial: false }
+            ]
+        };
 
         const ADMIN_EMAIL = "amilalasantha940703@gmail.com";
         const RANKS = ["සා/සෙ", "ලා/කෝ", "කෝප්‍රල්", "සැරයන්", "මා/සැ", "බනි 2", "බනි 1"];
@@ -816,8 +920,24 @@
         let settingResetOtpCode = null, settingResetOtpExpiresAt = 0, settingResetVerifiedEmail = null;
         let lockedLectureIds = new Set(JSON.parse(localStorage.getItem(LOCKED_IDS_KEY) || '[]'));
 
-        function loadSigCols() {
-            try { const arr = JSON.parse(localStorage.getItem(SIG_COLS_KEY) || 'null'); return Array.isArray(arr) && arr.length === 9 ? arr : [...DEFAULT_SIG_COLS]; } catch (_) { return [...DEFAULT_SIG_COLS]; }
+        function loadSigBuilderConfig() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(SIG_BUILDER_KEY) || 'null');
+                if (raw && Array.isArray(raw.columns) && raw.columns.length > 0) {
+                    return {
+                        mainTitle: raw.mainTitle ?? DEFAULT_SIG_CONFIG.mainTitle,
+                        tableTitle: raw.tableTitle ?? "",
+                        rowsCount: Math.max(1, Math.min(200, Number(raw.rowsCount) || 28)),
+                        rowHeight: Math.max(14, Math.min(60, Number(raw.rowHeight) || 22)),
+                        columns: raw.columns.map((c, idx) => ({
+                            label: String(c.label ?? `Col ${idx + 1}`),
+                            width: Math.max(2, Math.min(80, Number(c.width) || 10)),
+                            autoSerial: Boolean(c.autoSerial)
+                        }))
+                    };
+                }
+            } catch (_) {}
+            return JSON.parse(JSON.stringify(DEFAULT_SIG_CONFIG));
         }
 
         const state = {
@@ -828,9 +948,7 @@
             lectureSheetUrl: DEFAULT_LECTURE_SHEET_URL,
             lectureDeployUrl: OTP_DEPLOY_URL,
             customLectureTitle: localStorage.getItem(CUSTOM_TITLE_KEY) || 'දේශණ නාමලේඛණය (දින පිළිවෙලට)',
-            sigFormHeader: localStorage.getItem(SIG_HEADER_KEY) || DEFAULT_SIG_HEADER,
-            sigFormCols: loadSigCols(),
-            sigChartRows: Math.max(1, Math.min(200, Number(localStorage.getItem(CHART_ROWS_KEY) || 28) || 28)),
+            sigBuilder: loadSigBuilderConfig(),
             officeVehicles: [], lectureSessions: [], masterPersonnelMap: new Map(),
             signaturePhotos: loadSignaturePhotos(),
             draftAttendees: [], chatMessages: [],
@@ -927,95 +1045,228 @@
         }
 
         function populateRankSelects() { document.querySelectorAll('.rank-select').forEach(sel => { sel.innerHTML = RANKS.map(r => `<option value="${r}">${r}</option>`).join(''); }); }
-        function syncSettingsInputsFromState() {
-            lectureCustomTitleSpan.textContent = state.customLectureTitle;
-            settingLectureTitleInput.value = state.customLectureTitle;
-            settingSigHeaderInput.value = state.sigFormHeader;
-            autoChartRowsInput.value = state.sigChartRows;
-            settingChartRowsInput.value = state.sigChartRows;
-            state.sigFormCols.forEach((lbl, idx) => { const el = document.getElementById(`sigCol${idx}`); if (el) el.value = lbl; });
+
+        // ============================================================
+        // SETTING -> SIGNATURE BUILDER + LIVE A4 PREVIEW + DOWNLOAD
+        // ============================================================
+        window.switchSettingTab = (tabName) => {
+            const isSig = tabName === 'signature';
+            settingGeneralPanel.classList.toggle('hidden', isSig);
+            settingSignaturePanel.classList.toggle('hidden', !isSig);
+            settingTabBtnGeneral.className = !isSig ? 'px-3 py-1.5 rounded-lg font-extrabold bg-amber-500 text-slate-950' : 'px-3 py-1.5 rounded-lg font-extrabold text-slate-300';
+            settingTabBtnSignature.className = isSig ? 'px-3 py-1.5 rounded-lg font-extrabold bg-fuchsia-600 text-white flex items-center gap-1' : 'px-3 py-1.5 rounded-lg font-extrabold text-slate-300 flex items-center gap-1';
+            if (isSig) {
+                populateSignatureBuilderControls();
+                updateLiveSignaturePreview();
+            }
+            lucide.createIcons();
+        };
+
+        window.openSignatureBuilderInSettings = () => {
+            closeLectureEditorModal();
+            navigateTo('setting');
+            setTimeout(() => switchSettingTab('signature'), 60);
+        };
+
+        function populateSignatureBuilderControls() {
+            const cfg = state.sigBuilder;
+            sigBuilderMainTitle.value = cfg.mainTitle || '';
+            sigBuilderTableTitle.value = cfg.tableTitle || '';
+            sigBuilderRowsCount.value = cfg.rowsCount || 28;
+            sigBuilderRowHeight.value = cfg.rowHeight || 22;
+            renderSignatureColumnsEditor();
         }
 
-        window.applyAppTheme = (themeName) => { document.body.classList.remove('theme-blue', 'theme-emerald', 'theme-light'); if (themeName && themeName !== 'dark') document.body.classList.add(themeName); localStorage.setItem(THEME_STORAGE_KEY, themeName || 'dark'); showToast('Theme Updated'); };
-        window.setAutoChartRows = (n) => { updateChartConfigFromInput(n); showToast(`Auto Chart Rows: ${state.sigChartRows}`); };
-        window.updateChartConfigFromInput = (val) => {
-            const n = Math.max(1, Math.min(200, Number(val) || 28));
-            state.sigChartRows = n;
-            localStorage.setItem(CHART_ROWS_KEY, String(n));
-            autoChartRowsInput.value = String(n);
-            settingChartRowsInput.value = String(n);
-        };
-        window.saveAllTitleAndHeaderSettings = async () => {
-            const title = settingLectureTitleInput.value.trim() || 'දේශණ නාමලේඛණය (දින පිළිවෙලට)';
-            const sigHdr = settingSigHeaderInput.value.trim() || DEFAULT_SIG_HEADER;
-            const rows = Math.max(1, Math.min(200, Number(settingChartRowsInput.value) || 28));
-            state.customLectureTitle = title; state.sigFormHeader = sigHdr; state.sigChartRows = rows;
-            localStorage.setItem(CUSTOM_TITLE_KEY, title); localStorage.setItem(SIG_HEADER_KEY, sigHdr); localStorage.setItem(CHART_ROWS_KEY, String(rows));
-            syncSettingsInputsFromState();
-            if (state.currentUser?.role === 'ADMIN') await setDoc(doc(db, 'app_settings', 'global'), { customLectureTitle: title, sigFormHeader: sigHdr, sigChartRows: rows }, { merge: true }).catch(() => {});
-            showToast('මාතෘකා Save විය!');
-        };
-        window.saveSignatureHeadersConfig = async () => {
-            const cols = [0,1,2,3,4,5,6,7,8].map(i => (document.getElementById(`sigCol${i}`)?.value || '').trim() || DEFAULT_SIG_COLS[i]);
-            state.sigFormCols = cols;
-            localStorage.setItem(SIG_COLS_KEY, JSON.stringify(cols));
-            if (state.currentUser?.role === 'ADMIN') await setDoc(doc(db, 'app_settings', 'global'), { sigFormCols: cols }, { merge: true }).catch(() => {});
-            showToast('Cell Titles Save විය!');
-        };
-        window.resetSignatureHeadersConfig = async () => {
-            state.sigFormCols = [...DEFAULT_SIG_COLS];
-            localStorage.setItem(SIG_COLS_KEY, JSON.stringify(state.sigFormCols));
-            syncSettingsInputsFromState();
-            showToast('Default Cell Titles Reset විය.');
+        function renderSignatureColumnsEditor() {
+            const cols = state.sigBuilder.columns;
+            sigColumnsEditorList.innerHTML = cols.map((col, idx) => `
+                <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-2 space-y-1.5">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="font-extrabold text-fuchsia-300">Col ${idx + 1}</span>
+                        <div class="flex items-center gap-1.5">
+                            <label class="flex items-center gap-1 text-slate-400 cursor-pointer" title="1, 2, 3... ස්වයංක්‍රීය අංක">
+                                <input type="checkbox" ${col.autoSerial ? 'checked' : ''} onchange="updateSigColumnSerial(${idx}, this.checked)" class="accent-emerald-500">
+                                <span>1,2,3</span>
+                            </label>
+                            ${cols.length > 2 ? `<button type="button" onclick="removeSignatureColumn(${idx})" class="px-1.5 py-0.5 bg-red-950 text-red-300 rounded font-bold">✕</button>` : ''}
+                        </div>
+                    </div>
+                    <input type="text" value="${escapeHtml(col.label)}" oninput="updateSigColumnLabel(${idx}, this.value)" placeholder="Column මාතෘකාව" class="w-full px-2 py-1.5 app-input border rounded-lg font-bold outline-none">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-slate-400 shrink-0">පළල:</span>
+                        <input type="range" min="3" max="45" value="${col.width}" oninput="updateSigColumnWidth(${idx}, this.value)" class="flex-1 accent-fuchsia-500">
+                        <input type="number" min="2" max="60" value="${col.width}" oninput="updateSigColumnWidth(${idx}, this.value)" class="w-12 px-1 py-0.5 app-input border rounded text-center font-bold">
+                        <span class="text-slate-400">%</span>
+                    </div>
+                </div>
+            `).join('');
+            updateWidthTotalBadge();
+        }
+
+        function updateWidthTotalBadge() {
+            const total = state.sigBuilder.columns.reduce((acc, c) => acc + (Number(c.width) || 0), 0);
+            sigWidthTotalBadge.textContent = `Total Width: ${total}%`;
+            sigWidthTotalBadge.className = total === 100
+                ? 'ml-2 px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-600/50 font-bold'
+                : 'ml-2 px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-600/50 font-bold';
+        }
+
+        window.updateSigColumnLabel = (idx, val) => {
+            if (!state.sigBuilder.columns[idx]) return;
+            state.sigBuilder.columns[idx].label = val;
+            updateLiveSignaturePreview();
         };
 
-        // INSTANT A4 WORD (.DOC) SIGNATURE FORM DOWNLOAD (NO EXTRA TEXT)
+        window.updateSigColumnWidth = (idx, val) => {
+            if (!state.sigBuilder.columns[idx]) return;
+            state.sigBuilder.columns[idx].width = Math.max(2, Math.min(60, Number(val) || 5));
+            const card = sigColumnsEditorList.children[idx];
+            if (card) {
+                const rangeEl = card.querySelector('input[type="range"]');
+                const numEl = card.querySelector('input[type="number"]');
+                if (rangeEl) rangeEl.value = state.sigBuilder.columns[idx].width;
+                if (numEl) numEl.value = state.sigBuilder.columns[idx].width;
+            }
+            updateWidthTotalBadge();
+            updateLiveSignaturePreview();
+        };
+
+        window.updateSigColumnSerial = (idx, checked) => {
+            if (!state.sigBuilder.columns[idx]) return;
+            state.sigBuilder.columns[idx].autoSerial = Boolean(checked);
+            updateLiveSignaturePreview();
+        };
+
+        window.addSignatureColumn = () => {
+            state.sigBuilder.columns.push({ label: `තීරුව ${state.sigBuilder.columns.length + 1}`, width: 10, autoSerial: false });
+            renderSignatureColumnsEditor();
+            updateLiveSignaturePreview();
+        };
+
+        window.removeSignatureColumn = (idx) => {
+            if (state.sigBuilder.columns.length <= 2) return;
+            state.sigBuilder.columns.splice(idx, 1);
+            renderSignatureColumnsEditor();
+            updateLiveSignaturePreview();
+        };
+
+        window.autoNormalizeColumnWidths = () => {
+            const cols = state.sigBuilder.columns;
+            const sum = cols.reduce((a, c) => a + (Number(c.width) || 1), 0) || 1;
+            let running = 0;
+            cols.forEach((c, i) => {
+                if (i === cols.length - 1) {
+                    c.width = Math.max(2, 100 - running);
+                } else {
+                    c.width = Math.max(2, Math.round((c.width / sum) * 100));
+                    running += c.width;
+                }
+            });
+            renderSignatureColumnsEditor();
+            updateLiveSignaturePreview();
+            showToast('තීරු පළල 100% ට සැකසුණි!');
+        };
+
+        window.saveSignatureBuilderConfig = async () => {
+            readBuilderInputsToState();
+            localStorage.setItem(SIG_BUILDER_KEY, JSON.stringify(state.sigBuilder));
+            if (state.currentUser?.role === 'ADMIN') {
+                await setDoc(doc(db, 'app_settings', 'global'), { sigBuilder: state.sigBuilder }, { merge: true }).catch(() => {});
+            }
+            showToast('Signature A4 සැකසුම් Save විය!');
+        };
+
+        window.resetSignatureBuilderDefaults = () => {
+            state.sigBuilder = JSON.parse(JSON.stringify(DEFAULT_SIG_CONFIG));
+            localStorage.setItem(SIG_BUILDER_KEY, JSON.stringify(state.sigBuilder));
+            populateSignatureBuilderControls();
+            updateLiveSignaturePreview();
+            showToast('Default සැකසුම් වෙත Reset විය.');
+        };
+
+        function readBuilderInputsToState() {
+            if (document.getElementById('sigBuilderMainTitle')) {
+                state.sigBuilder.mainTitle = sigBuilderMainTitle.value;
+                state.sigBuilder.tableTitle = sigBuilderTableTitle.value;
+                state.sigBuilder.rowsCount = Math.max(1, Math.min(200, Number(sigBuilderRowsCount.value) || 28));
+                state.sigBuilder.rowHeight = Math.max(14, Math.min(60, Number(sigBuilderRowHeight.value) || 22));
+            }
+        }
+
+        function buildSignatureTableInnerHtml(isForWordOrPrint = false) {
+            const cfg = state.sigBuilder;
+            const cols = cfg.columns;
+            const rowsCount = Math.max(1, Math.min(200, Number(cfg.rowsCount) || 28));
+            const rowH = Math.max(14, Math.min(60, Number(cfg.rowHeight) || 22));
+
+            const colgroupHtml = `<colgroup>${cols.map(c => `<col style="width:${c.width}%;">`).join('')}</colgroup>`;
+            const theadHtml = `<thead><tr>${cols.map(c => `<th style="width:${c.width}%;">${escapeHtml(c.label)}</th>`).join('')}</tr></thead>`;
+            const tbodyHtml = `<tbody>${Array.from({ length: rowsCount }, (_, rIdx) => `
+                <tr>${cols.map(c => `<td style="height:${rowH}px; text-align:${c.autoSerial ? 'center' : 'left'};">${c.autoSerial ? (rIdx + 1) : ''}</td>`).join('')}</tr>
+            `).join('')}</tbody>`;
+
+            const mainTitleHtml = cfg.mainTitle.trim()
+                ? `<div style="font-weight:bold; font-size:9.5pt; margin-bottom:${cfg.tableTitle.trim() ? '3px' : '6px'}; line-height:1.35;">${escapeHtml(cfg.mainTitle)}</div>`
+                : '';
+            const tableTitleHtml = cfg.tableTitle.trim()
+                ? `<div style="font-weight:bold; font-size:9pt; text-decoration:underline; margin-bottom:6px;">${escapeHtml(cfg.tableTitle)}</div>`
+                : '';
+
+            return `${mainTitleHtml}${tableTitleHtml}<table class="${isForWordOrPrint ? 'pdf-table' : 'a4-preview-table'}">${colgroupHtml}${theadHtml}${tbodyHtml}</table>`;
+        }
+
+        window.updateLiveSignaturePreview = () => {
+            readBuilderInputsToState();
+            const previewEl = document.getElementById('liveA4PreviewSheet');
+            if (previewEl) previewEl.innerHTML = buildSignatureTableInnerHtml(false);
+        };
+
         window.downloadSignatureFormWordA4 = () => {
-            const rowsCount = Math.max(1, Math.min(200, Number(autoChartRowsInput.value || state.sigChartRows || 28)));
-            const headers = state.sigFormCols.length === 9 ? state.sigFormCols : DEFAULT_SIG_COLS;
-            const headerTitle = state.sigFormHeader || DEFAULT_SIG_HEADER;
-
-            const bodyRowsHtml = Array.from({ length: rowsCount }, (_, i) => `
-                <tr>
-                    <td style="text-align:center;">${i + 1}</td>
-                    <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
-                </tr>`).join('');
-
+            readBuilderInputsToState();
+            const innerHtml = buildSignatureTableInnerHtml(true);
             const docHtml = `<!DOCTYPE html>
             <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' lang='si'>
             <head><meta charset='utf-8'><title>Signature Form A4</title>
             <style>
                 @page { size: A4 portrait; margin: 10mm; }
                 body { font-family: 'Noto Sans Sinhala', Arial, sans-serif; font-size: 9pt; color: #000; margin: 0; }
-                .hdr { font-weight: bold; margin-bottom: 6px; font-size: 9.5pt; }
                 table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-                th, td { border: 1px solid #000; padding: 4px 3px; height: 21px; word-wrap: break-word; font-size: 8.5pt; }
+                th, td { border: 1px solid #000; padding: 3px 3px; word-wrap: break-word; font-size: 8.5pt; }
                 th { background: #f1f5f9; font-weight: bold; text-align: center; }
             </style></head>
-            <body>
-                <div class="hdr">${escapeHtml(headerTitle)}</div>
-                <table>
-                    <thead><tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>
-                    <tbody>${bodyRowsHtml}</tbody>
-                </table>
-            </body></html>`;
+            <body>${innerHtml}</body></html>`;
 
             const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `Signature_Form_A4_${rowsCount}_Rows.doc`;
+            a.download = `Signature_Form_A4_${state.sigBuilder.rowsCount}_Rows.doc`;
             a.click();
             setTimeout(() => URL.revokeObjectURL(url), 1000);
-            showToast(`A4 Signature Word (${rowsCount} rows) Download විය!`);
+            showToast(`A4 Signature Word (${state.sigBuilder.rowsCount} rows) Download විය!`);
         };
 
         window.printSignatureFormPdfA4 = () => {
-            const rowsCount = Math.max(1, Math.min(200, Number(autoChartRowsInput.value || state.sigChartRows || 28)));
-            const headers = state.sigFormCols.length === 9 ? state.sigFormCols : DEFAULT_SIG_COLS;
-            const headerTitle = state.sigFormHeader || DEFAULT_SIG_HEADER;
-            printReportRoot.innerHTML = `<div class="pdf-block"><div style="font-weight:bold;margin-bottom:6px;">${escapeHtml(headerTitle)}</div><table class="pdf-table"><thead><tr>${headers.map(h=>`<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${Array.from({length:rowsCount},(_,i)=>`<tr><td>${i+1}</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`).join('')}</tbody></table></div>`;
+            readBuilderInputsToState();
+            printReportRoot.innerHTML = `<div style="padding:2mm;">${buildSignatureTableInnerHtml(true)}</div>`;
             setTimeout(() => window.print(), 200);
+        };
+
+        function syncSettingsInputsFromState() {
+            lectureCustomTitleSpan.textContent = state.customLectureTitle;
+            settingLectureTitleInput.value = state.customLectureTitle;
+            populateSignatureBuilderControls();
+            updateLiveSignaturePreview();
+        }
+
+        window.applyAppTheme = (themeName) => { document.body.classList.remove('theme-blue', 'theme-emerald', 'theme-light'); if (themeName && themeName !== 'dark') document.body.classList.add(themeName); localStorage.setItem(THEME_STORAGE_KEY, themeName || 'dark'); showToast('Theme Updated'); };
+        window.saveLectureCustomTitle = async () => {
+            const val = settingLectureTitleInput.value.trim() || 'දේශණ නාමලේඛණය (දින පිළිවෙලට)';
+            state.customLectureTitle = val;
+            localStorage.setItem(CUSTOM_TITLE_KEY, val);
+            lectureCustomTitleSpan.textContent = val;
+            if (state.currentUser?.role === 'ADMIN') await setDoc(doc(db, 'app_settings', 'global'), { customLectureTitle: val }, { merge: true }).catch(() => {});
+            showToast('ප්‍රධාන මාතෘකාව Save විය!');
         };
 
         async function initFirebase() {
@@ -1081,9 +1332,10 @@
                 if (!snap.exists()) return;
                 const d = snap.data();
                 if (d.customLectureTitle) { state.customLectureTitle = d.customLectureTitle; localStorage.setItem(CUSTOM_TITLE_KEY, d.customLectureTitle); }
-                if (d.sigFormHeader) { state.sigFormHeader = d.sigFormHeader; localStorage.setItem(SIG_HEADER_KEY, d.sigFormHeader); }
-                if (Array.isArray(d.sigFormCols) && d.sigFormCols.length === 9) { state.sigFormCols = d.sigFormCols; localStorage.setItem(SIG_COLS_KEY, JSON.stringify(d.sigFormCols)); }
-                if (d.sigChartRows) { state.sigChartRows = Number(d.sigChartRows) || 28; localStorage.setItem(CHART_ROWS_KEY, String(state.sigChartRows)); }
+                if (d.sigBuilder && Array.isArray(d.sigBuilder.columns)) {
+                    state.sigBuilder = d.sigBuilder;
+                    localStorage.setItem(SIG_BUILDER_KEY, JSON.stringify(d.sigBuilder));
+                }
                 syncSettingsInputsFromState();
                 state.lectureDeployUrl = (d.lectureDeployUrl || OTP_DEPLOY_URL).trim();
                 adminLectureDeployUrlInput.value = state.lectureDeployUrl;
@@ -1128,7 +1380,6 @@
             return record;
         }
 
-        // DEDUPLICATED AUTO-SYNC OF ALL LECTURE SVC NOS INTO SHARED REGISTRY
         async function syncUniquePersonnelToMaster(rows) {
             const uniqueBySvc = new Map();
             rows.forEach(r => {
@@ -1181,7 +1432,7 @@
                 card.className = 'bg-slate-950/90 border border-amber-500/60 rounded-xl p-2.5 space-y-1';
                 statusEl.className = 'font-extrabold text-amber-300';
                 statusEl.textContent = `⊕ අලුත් SVC No — ${svcKey}`;
-                byEl.textContent = 'Save කළ පසු සියලුම Operators ලට පෙනේ';
+                byEl.textContent = 'Save කළ පසු සියලුම Operators ට පෙනේ';
                 bodyEl.textContent = 'Rank, Name, Unit විස්තර ඇතුළත් කර Add කරන්න — Cloud DB වෙත save වේ.';
             }
         }
