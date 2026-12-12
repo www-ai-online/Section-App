@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#020617">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <title>විස්තර වාර්තාව</title>
+    <title>විස්ත වාර්තාව</title>
 
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M18 16h20l10 10v22a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V20a4 4 0 0 1 4-4z' fill='%23ffffff' fill-opacity='0.95'/%3E%3Cpath d='M38 16v10h10' fill='none' stroke='%2310b981' stroke-width='3'/%3E%3Cpath d='M22 34h20M22 41h14M22 27h10' stroke='%230f172a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
     <link id="pwaManifestLink" rel="manifest" href="">
@@ -45,6 +45,7 @@
         body { background-color: var(--bg-main) !important; color: var(--text-main) !important; transition: background-color 0.25s ease, color 0.25s ease; }
         .app-card { background-color: var(--bg-card) !important; border-color: var(--border-col) !important; box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
         .app-input { background-color: var(--bg-sub) !important; border-color: var(--border-col) !important; color: var(--text-main) !important; box-shadow: inset 0 2px 4px rgba(0,0,0,0.25); }
+        .app-input:disabled, input:disabled, select:disabled, button:disabled { opacity: 0.5 !important; cursor: not-allowed !important; }
 
         button, .btn-3d {
             position: relative;
@@ -53,7 +54,7 @@
             transform: translateY(0);
             user-select: none;
         }
-        button:active, button.btn-clicked-highlight {
+        button:not(:disabled):active, button:not(:disabled).btn-clicked-highlight {
             transform: translateY(2px) scale(0.98) !important;
             background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%) !important;
             color: #ffffff !important;
@@ -72,56 +73,53 @@
         .spin-slow { animation: spin 1.2s linear infinite; }
         @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
+        /* STICKY & SCALED LIVE A4 PREVIEW */
+        .sticky-preview-dock {
+            position: sticky;
+            top: 46px;
+            z-index: 25;
+            background: rgba(2, 6, 23, 0.96);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(16, 185, 129, 0.55);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.75);
+        }
         .a4-preview-wrapper {
             background: #334155;
-            padding: 10px;
-            border-radius: 12px;
-            overflow-x: auto;
+            padding: 8px;
+            border-radius: 10px;
+            max-height: 220px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            transition: max-height 0.25s ease;
+        }
+        .a4-preview-wrapper.is-expanded {
+            max-height: 55vh;
         }
         .a4-paper-sheet {
             background: #ffffff !important;
             color: #000000 !important;
             width: 100%;
-            min-width: 560px;
             max-width: 794px;
             margin: 0 auto;
-            padding: 18px 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            padding: 10px 12px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.55);
             border: 1px solid #94a3b8;
         }
         .a4-paper-sheet * { color: #000000 !important; }
-        .a4-preview-table {
-            width: 100%;
-            border-collapse: collapse;
-            table-layout: fixed;
-        }
+        .a4-preview-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
         .a4-preview-table th, .a4-preview-table td {
             border: 1px solid #000000;
-            padding: 3px 2px;
+            padding: 2px 1.5px;
             word-wrap: break-word;
             overflow-wrap: break-word;
-            font-size: 7.5pt !important;
+            font-size: 6.5pt !important;
+            line-height: 1.15;
         }
-        .a4-preview-table th {
-            background-color: #f1f5f9 !important;
-            font-weight: 800;
-            text-align: center;
-        }
+        .a4-preview-table th { background-color: #f1f5f9 !important; font-weight: 800; text-align: center; }
 
-        #appLoadingOverlay {
-            position: fixed; inset: 0; z-index: 120;
-            background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
-            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-            transition: opacity 0.28s ease, visibility 0.28s ease;
-        }
+        #appLoadingOverlay { position: fixed; inset: 0; z-index: 120; background: radial-gradient(circle at center, #0f172a 0%, #020617 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; transition: opacity 0.28s ease, visibility 0.28s ease; }
         #appLoadingOverlay.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-        .loader-ring {
-            width: 52px; height: 52px; border-radius: 16px;
-            background: linear-gradient(135deg, #10b981, #6366f1);
-            display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 0 24px rgba(16, 185, 129, 0.45);
-            animation: pulseScale 1.1s ease-in-out infinite;
-        }
+        .loader-ring { width: 52px; height: 52px; border-radius: 16px; background: linear-gradient(135deg, #10b981, #6366f1); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 24px rgba(16, 185, 129, 0.45); animation: pulseScale 1.1s ease-in-out infinite; }
         @keyframes pulseScale { 0%, 100% { transform: scale(0.95); } 50% { transform: scale(1.06); } }
 
         @media print {
@@ -147,10 +145,11 @@
         <div class="loader-ring">
             <svg viewBox="0 0 64 64" class="w-8 h-8">
                 <path d="M18 16h20l10 10v22a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V20a4 4 0 0 1 4-4z" fill="#ffffff" fill-opacity="0.95"/>
+                <path d="M38 16v10h10" fill="none" stroke="#10b981" stroke-width="3"/>
                 <path d="M22 34h20M22 41h14M22 27h10" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/>
             </svg>
         </div>
-        <div class="font-extrabold text-emerald-300">විස්තර වාර්තාව</div>
+        <div class="font-extrabold text-emerald-300">විස්ත වාර්තාව</div>
         <div class="text-slate-400">දත්ත සූදානම් වෙමින් පවතී...</div>
     </div>
 
@@ -163,7 +162,7 @@
                         <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
                     </div>
                     <div class="min-w-0">
-                        <h1 class="font-extrabold truncate">විස්තර වාර්තාව</h1>
+                        <h1 class="font-extrabold truncate">විස්ත වාර්තාව</h1>
                         <div id="cloudStatusPill" class="flex items-center gap-1 text-slate-400 truncate">
                             <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
                             <span>Connecting...</span>
@@ -232,7 +231,7 @@
                     </div>
                     <div class="min-w-0">
                         <div class="flex items-center gap-1.5">
-                            <h1 class="font-extrabold truncate">විස්තර වාර්තාව</h1>
+                            <h1 class="font-extrabold truncate">විස්ත වාර්තාව</h1>
                             <span id="roleBadgeHeader" class="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-700/60 font-extrabold uppercase">OPERATOR</span>
                         </div>
                         <p id="loggedUserDisplay" class="text-slate-400 truncate"></p>
@@ -246,7 +245,6 @@
                 </div>
             </div>
 
-            <!-- STICKY LECTURE SUMMARY + FILTER BAR (A4 Doc & Minimize removed) -->
             <div id="stickyLectureBar" class="hidden border-t border-slate-800/80 bg-slate-950/95 px-2.5 py-1.5">
                 <div class="max-w-4xl mx-auto space-y-1.5">
                     <div class="flex items-center justify-between gap-2">
@@ -264,8 +262,8 @@
                         <select id="stickyDateFilterSelect" onchange="syncLectureFilters('stickyDate')" class="col-span-3 px-1.5 py-1 app-input border rounded-lg outline-none">
                             <option value="">සියලු දින</option>
                         </select>
-                        <input type="date" id="stickyFromDateInput" onchange="syncLectureFilters('stickyFrom')" title="සිට" class="col-span-2 px-1 py-1 app-input border rounded-lg outline-none">
-                        <input type="date" id="stickyToDateInput" onchange="syncLectureFilters('stickyTo')" title="දක්වා" class="col-span-2 px-1 py-1 app-input border rounded-lg outline-none">
+                        <input type="date" id="stickyFromDateInput" onchange="syncLectureFilters('stickyFrom')" title="සිට" class="col-span-2 px-1.5 py-1 app-input border rounded-lg outline-none">
+                        <input type="date" id="stickyToDateInput" onchange="syncLectureFilters('stickyTo')" title="දක්වා" class="col-span-2 px-1.5 py-1 app-input border rounded-lg outline-none">
                         <button type="button" onclick="clearLectureRangeFilters()" class="col-span-2 py-1 bg-slate-800 text-amber-300 font-bold rounded-lg">Reset</button>
                     </div>
                 </div>
@@ -478,7 +476,6 @@
                             <button onclick="downloadAllSignaturesCombinedPdf()" class="px-2.5 py-2 bg-amber-500 text-slate-950 rounded-xl font-extrabold flex items-center gap-1"><i data-lucide="images" class="w-3.5 h-3.5"></i><span>All Signatures PDF</span></button>
                             <button onclick="openLectureEditorModal()" class="px-3 py-2 bg-purple-600 text-white rounded-xl font-extrabold flex items-center gap-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i><span>New Lecture</span></button>
                             <button type="button" onclick="toggleGlobalFindReplacePanel()" class="px-2.5 py-2 bg-amber-500/20 text-amber-300 border border-amber-500/50 rounded-xl font-extrabold flex items-center gap-1"><i data-lucide="replace" class="w-3.5 h-3.5"></i><span>Find & Replace</span></button>
-                            <!-- SIGNATURE ICON: OPENS SELECTED TEMPLATE DOWNLOAD -->
                             <button type="button" onclick="openSignatureTemplatePickerModal()" title="Download Selected Signature Template" class="p-2 bg-fuchsia-600 text-white border border-fuchsia-300/60 rounded-xl font-extrabold flex items-center justify-center">
                                 <i data-lucide="file-signature" class="w-4 h-4"></i>
                             </button>
@@ -581,30 +578,62 @@
                         </div>
                     </div>
 
-                    <!-- TAB 2: CREATE CHART TEMPLATE & LIVE PREVIEW -->
+                    <!-- TAB 2: CREATE CHART TEMPLATE & STICKY LIVE PREVIEW -->
                     <div id="settingSignaturePanel" class="hidden space-y-3">
+
+                        <!-- STICKY TOP LIVE PREVIEW DOCK (ALWAYS VISIBLE WHILE EDITING BELOW) -->
+                        <div class="sticky-preview-dock rounded-xl p-2.5 space-y-2">
+                            <div class="flex items-center justify-between flex-wrap gap-1.5">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="font-extrabold text-emerald-300 flex items-center gap-1">
+                                        <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                        <span>Live A4 Preview</span>
+                                    </span>
+                                    <span id="sigWidthTotalBadge" class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-600/50 font-bold">Total: 100%</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" id="togglePreviewExpandBtn" onclick="togglePreviewExpand()" class="px-2.5 py-1 bg-slate-800 text-amber-300 border border-amber-500/40 font-extrabold rounded-lg">විශාල කරන්න ⤢</button>
+                                    <button type="button" onclick="printSignatureFormPdfA4()" class="px-2.5 py-1 bg-cyan-600 text-white font-extrabold rounded-lg flex items-center gap-1">
+                                        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                                        <span>PDF / Print</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="a4PreviewWrapperBox" class="a4-preview-wrapper">
+                                <div id="liveA4PreviewSheet" class="a4-paper-sheet"></div>
+                            </div>
+                        </div>
+
+                        <!-- TEMPLATE CONTROLS & COLUMNS -->
                         <div class="bg-slate-950/60 border border-fuchsia-600/50 rounded-xl p-3 space-y-3">
                             <div class="flex items-center justify-between flex-wrap gap-2">
-                                <span class="font-extrabold text-fuchsia-300 flex items-center gap-1.5">
-                                    <i data-lucide="file-signature" class="w-4 h-4"></i>
-                                    <span>Create Chart Template</span>
-                                </span>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-extrabold text-fuchsia-300 flex items-center gap-1.5">
+                                        <i data-lucide="file-signature" class="w-4 h-4"></i>
+                                        <span>Create Chart Template</span>
+                                    </span>
+                                    <span id="templateEditModeBadge" class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 border border-amber-500/40 font-extrabold">LOCKED (Selected)</span>
+                                </div>
                                 <div class="flex gap-1.5 flex-wrap">
+                                    <button type="button" id="toggleEditLockBtn" onclick="toggleTemplateEditLock()" class="px-2.5 py-1 bg-amber-500 text-slate-950 rounded-lg font-extrabold">Unlock Edit</button>
+                                    <button type="button" onclick="startNewSignatureTemplate()" class="px-2.5 py-1 bg-indigo-600 text-white rounded-lg font-extrabold">+ New Template</button>
+                                    <button type="button" onclick="saveSignatureTemplateToCloud(false)" class="px-3 py-1 bg-emerald-600 text-white rounded-lg font-extrabold">Save</button>
+                                    <button type="button" onclick="saveSignatureTemplateToCloud(true)" class="px-2.5 py-1 bg-fuchsia-600 text-white rounded-lg font-extrabold">Save as New</button>
                                     <button type="button" onclick="resetSignatureBuilderDefaults()" class="px-2.5 py-1 bg-slate-800 text-slate-300 rounded-lg font-bold">Reset Default</button>
-                                    <button type="button" onclick="saveSignatureTemplateToCloud()" class="px-3 py-1 bg-emerald-600 text-white rounded-lg font-extrabold">Save Template (Cloud)</button>
                                 </div>
                             </div>
 
                             <!-- Cloud Saved Templates List -->
                             <div class="bg-slate-900/90 border border-fuchsia-500/30 rounded-xl p-2.5 space-y-2">
                                 <div class="flex items-center justify-between flex-wrap gap-2">
-                                    <span class="font-extrabold text-amber-300">Saved Cloud Templates (Edit / Delete / Select)</span>
-                                    <input type="text" id="sigTemplateNameInput" placeholder="Template නම (උදා: Lecture Chart 1)..." class="px-2.5 py-1.5 app-input border rounded-lg outline-none flex-1 min-w-[180px]">
+                                    <span class="font-extrabold text-amber-300">Saved Cloud Templates (Select / Edit / Delete)</span>
+                                    <input type="text" id="sigTemplateNameInput" placeholder="Template නම (උදා: Chart 1)..." class="px-2.5 py-1.5 app-input border rounded-lg outline-none flex-1 min-w-[180px]">
                                 </div>
-                                <div id="savedTemplatesList" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+                                <div id="savedTemplatesList" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
                             </div>
 
-                            <!-- 1. ප්‍රධාන මාතෘකාව (empty by default) & Table මාතෘකාව -->
+                            <!-- 1. ප්‍රධාන මාතෘකාව & Table මාතෘකාව -->
                             <div class="grid grid-cols-1 gap-2">
                                 <div>
                                     <label class="text-amber-300 font-bold block mb-0.5">ප්‍රධාන මාතෘකාව (Main Document Heading)</label>
@@ -626,40 +655,19 @@
                                 </div>
                             </div>
 
-                            <!-- 2. TABLE COLUMNS & COLUMN WIDTHS -->
+                            <!-- 2. TABLE COLUMNS & COLUMN WIDTHS (LOCKED WHEN TEMPLATE IS SELECTED) -->
                             <div class="space-y-2 pt-2 border-t border-slate-800">
                                 <div class="flex items-center justify-between flex-wrap gap-2">
                                     <div>
                                         <span class="font-extrabold text-fuchsia-300">Table තීරු මාතෘකා සහ Column පළල (%)</span>
-                                        <span id="sigWidthTotalBadge" class="ml-2 px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-600/50 font-bold">Total: 100%</span>
                                     </div>
                                     <div class="flex items-center gap-1.5">
-                                        <button type="button" onclick="autoNormalizeColumnWidths()" class="px-2.5 py-1 bg-blue-600/30 text-blue-300 border border-blue-500/40 rounded-lg font-bold">Auto Fit 100%</button>
-                                        <button type="button" onclick="addSignatureColumn()" class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg font-extrabold">+ Add Column</button>
+                                        <button type="button" id="btnAutoFitCols" onclick="autoNormalizeColumnWidths()" class="px-2.5 py-1 bg-blue-600/30 text-blue-300 border border-blue-500/40 rounded-lg font-bold">Auto Fit 100% (Unlocked Only)</button>
+                                        <button type="button" id="btnAddCol" onclick="addSignatureColumn()" class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg font-extrabold">+ Add Column</button>
                                     </div>
                                 </div>
 
                                 <div id="sigColumnsEditorList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
-                            </div>
-                        </div>
-
-                        <!-- 3. Previwe + PDF Download -->
-                        <div class="bg-slate-950/70 border border-emerald-600/50 rounded-xl p-3 space-y-2.5">
-                            <div class="flex items-center justify-between flex-wrap gap-2">
-                                <span class="font-extrabold text-emerald-300 flex items-center gap-1.5">
-                                    <i data-lucide="eye" class="w-4 h-4"></i>
-                                    <span>Previwe</span>
-                                </span>
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <button type="button" onclick="printSignatureFormPdfA4()" class="px-3.5 py-2 bg-cyan-600 text-white font-extrabold rounded-xl flex items-center gap-1.5">
-                                        <i data-lucide="printer" class="w-4 h-4"></i>
-                                        <span>PDF / Print A4</span>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div class="a4-preview-wrapper">
-                                <div id="liveA4PreviewSheet" class="a4-paper-sheet"></div>
                             </div>
                         </div>
                     </div>
@@ -904,15 +912,15 @@
             rowsCount: 28,
             rowHeight: 22,
             columns: [
-                { label: "අංක", width: 5, autoSerial: true },
-                { label: "සේවා අංකය", width: 11, autoSerial: false },
-                { label: "නිලය", width: 8, autoSerial: false },
-                { label: "නම", width: 24, autoSerial: false },
-                { label: "ඒකකය", width: 10, autoSerial: false },
-                { label: "රාජකාරි ස්ථානය", width: 13, autoSerial: false },
-                { label: "අංක 6", width: 8, autoSerial: false },
-                { label: "අංක 7", width: 8, autoSerial: false },
-                { label: "අත්සන", width: 13, autoSerial: false }
+                { label: "අංක", width: 5, autoSerial: true, locked: false },
+                { label: "සේවා අංකය", width: 11, autoSerial: false, locked: false },
+                { label: "නිලය", width: 8, autoSerial: false, locked: false },
+                { label: "නම", width: 24, autoSerial: false, locked: false },
+                { label: "ඒකකය", width: 10, autoSerial: false, locked: false },
+                { label: "රාජකාරි ස්ථානය", width: 13, autoSerial: false, locked: false },
+                { label: "අංක 6", width: 8, autoSerial: false, locked: false },
+                { label: "අංක 7", width: 8, autoSerial: false, locked: false },
+                { label: "අත්සන", width: 13, autoSerial: false, locked: false }
             ]
         };
 
@@ -925,6 +933,8 @@
         let pendingUploadSessionId = null, activeViewerSessionId = null, activeViewerPhotoIdx = 0;
         let settingResetOtpCode = null, settingResetOtpExpiresAt = 0, settingResetVerifiedEmail = null;
         let editingTemplateId = null;
+        let isTemplateEditUnlocked = false;
+        let isPreviewExpanded = false;
         let lockedLectureIds = new Set(JSON.parse(localStorage.getItem(LOCKED_IDS_KEY) || '[]'));
 
         function sanitizeSigConfig(raw) {
@@ -939,7 +949,8 @@
                     columns: raw.columns.map((c, idx) => ({
                         label: String(c.label ?? `Col ${idx + 1}`),
                         width: Math.max(2, Math.min(80, Number(c.width) || 10)),
-                        autoSerial: Boolean(c.autoSerial)
+                        autoSerial: Boolean(c.autoSerial),
+                        locked: Boolean(c.locked)
                     }))
                 };
             }
@@ -984,7 +995,7 @@
 
         document.addEventListener('click', (e) => {
             const btn = e.target.closest('button');
-            if (!btn) return;
+            if (!btn || btn.disabled) return;
             btn.classList.add('btn-clicked-highlight');
             setTimeout(() => btn.classList.remove('btn-clicked-highlight'), 240);
         });
@@ -1066,8 +1077,14 @@
         function populateRankSelects() { document.querySelectorAll('.rank-select').forEach(sel => { sel.innerHTML = RANKS.map(r => `<option value="${r}">${r}</option>`).join(''); }); }
 
         // ============================================================
-        // CLOUD SIGNATURE TEMPLATES + LIVE PREVIEW + PDF
+        // CLOUD SIGNATURE TEMPLATES (STICKY PREVIEW + FULL EDIT LOCK)
         // ============================================================
+        window.togglePreviewExpand = () => {
+            isPreviewExpanded = !isPreviewExpanded;
+            a4PreviewWrapperBox.classList.toggle('is-expanded', isPreviewExpanded);
+            togglePreviewExpandBtn.textContent = isPreviewExpanded ? 'කුඩා කරන්න ⤡' : 'විශාල කරන්න ⤢';
+        };
+
         window.switchSettingTab = (tabName) => {
             const isSig = tabName === 'signature';
             settingGeneralPanel.classList.toggle('hidden', isSig);
@@ -1082,6 +1099,35 @@
             lucide.createIcons();
         };
 
+        function applyEditLockStateToInputs() {
+            const locked = !isTemplateEditUnlocked;
+            sigTemplateNameInput.disabled = locked;
+            sigBuilderMainTitle.disabled = locked;
+            sigBuilderTableTitle.disabled = locked;
+            sigBuilderRowsCount.disabled = locked;
+            sigBuilderRowHeight.disabled = locked;
+
+            if (document.getElementById('btnAutoFitCols')) btnAutoFitCols.disabled = locked;
+            if (document.getElementById('btnAddCol')) btnAddCol.disabled = locked;
+
+            templateEditModeBadge.textContent = locked ? 'LOCKED (Selected / View Only)' : 'EDITING UNLOCKED';
+            templateEditModeBadge.className = locked
+                ? 'px-2 py-0.5 rounded bg-slate-800 text-amber-300 border border-amber-500/40 font-extrabold'
+                : 'px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/60 font-extrabold';
+
+            toggleEditLockBtn.textContent = locked ? 'Unlock Edit' : 'Lock Edit';
+            toggleEditLockBtn.className = locked
+                ? 'px-2.5 py-1 bg-amber-500 text-slate-950 rounded-lg font-extrabold'
+                : 'px-2.5 py-1 bg-slate-700 text-white rounded-lg font-extrabold';
+        }
+
+        window.toggleTemplateEditLock = () => {
+            isTemplateEditUnlocked = !isTemplateEditUnlocked;
+            applyEditLockStateToInputs();
+            renderSignatureColumnsEditor();
+            showToast(isTemplateEditUnlocked ? 'Edit Unlocked!' : 'Edit Locked (View Only).');
+        };
+
         function populateSignatureBuilderControls() {
             const cfg = state.sigBuilder;
             sigTemplateNameInput.value = cfg.name || '';
@@ -1089,28 +1135,31 @@
             sigBuilderTableTitle.value = cfg.tableTitle || '';
             sigBuilderRowsCount.value = cfg.rowsCount || 28;
             sigBuilderRowHeight.value = cfg.rowHeight || 22;
+            applyEditLockStateToInputs();
             renderSignatureColumnsEditor();
         }
 
         function renderSignatureColumnsEditor() {
             const cols = state.sigBuilder.columns;
+            const lockedForm = !isTemplateEditUnlocked;
             sigColumnsEditorList.innerHTML = cols.map((col, idx) => `
-                <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-2 space-y-1.5">
+                <div class="bg-slate-900/90 border ${lockedForm ? 'border-slate-800 opacity-75' : (col.locked ? 'border-amber-500/70' : 'border-slate-700/80')} rounded-xl p-2 space-y-1.5">
                     <div class="flex items-center justify-between gap-1">
                         <span class="font-extrabold text-fuchsia-300">Col ${idx + 1}</span>
-                        <div class="flex items-center gap-1.5">
-                            <label class="flex items-center gap-1 text-slate-400 cursor-pointer" title="1, 2, 3... ස්වයංක්‍රීය අංක">
-                                <input type="checkbox" ${col.autoSerial ? 'checked' : ''} onchange="updateSigColumnSerial(${idx}, this.checked)" class="accent-emerald-500">
+                        <div class="flex items-center gap-1">
+                            <button type="button" ${lockedForm ? 'disabled' : ''} onclick="toggleColumnWidthLock(${idx})" title="Lock / Unlock Column Width" class="px-1.5 py-0.5 rounded font-extrabold ${col.locked ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'}">${col.locked ? '🔒' : '🔓'}</button>
+                            <label class="flex items-center gap-0.5 text-slate-400 ${lockedForm ? 'cursor-not-allowed' : 'cursor-pointer'}" title="1, 2, 3... ස්වයංක්‍රීය අංක">
+                                <input type="checkbox" ${col.autoSerial ? 'checked' : ''} ${lockedForm ? 'disabled' : ''} onchange="updateSigColumnSerial(${idx}, this.checked)" class="accent-emerald-500">
                                 <span>1,2,3</span>
                             </label>
-                            ${cols.length > 2 ? `<button type="button" onclick="removeSignatureColumn(${idx})" class="px-1.5 py-0.5 bg-red-950 text-red-300 rounded font-bold">✕</button>` : ''}
+                            ${cols.length > 2 ? `<button type="button" ${lockedForm ? 'disabled' : ''} onclick="removeSignatureColumn(${idx})" class="px-1.5 py-0.5 bg-red-950 text-red-300 rounded font-bold">✕</button>` : ''}
                         </div>
                     </div>
-                    <input type="text" value="${escapeHtml(col.label)}" oninput="updateSigColumnLabel(${idx}, this.value)" placeholder="Column මාතෘකාව" class="w-full px-2 py-1.5 app-input border rounded-lg font-bold outline-none">
+                    <input type="text" value="${escapeHtml(col.label)}" ${lockedForm ? 'disabled' : ''} oninput="updateSigColumnLabel(${idx}, this.value)" placeholder="Column මාතෘකාව" class="w-full px-2 py-1.5 app-input border rounded-lg font-bold outline-none">
                     <div class="flex items-center gap-1.5">
                         <span class="text-slate-400 shrink-0">පළල:</span>
-                        <input type="range" min="3" max="45" value="${col.width}" oninput="updateSigColumnWidth(${idx}, this.value)" class="flex-1 accent-fuchsia-500">
-                        <input type="number" min="2" max="60" value="${col.width}" oninput="updateSigColumnWidth(${idx}, this.value)" class="w-12 px-1 py-0.5 app-input border rounded text-center font-bold">
+                        <input type="range" min="3" max="45" value="${col.width}" ${lockedForm || col.locked ? 'disabled' : ''} oninput="updateSigColumnWidth(${idx}, this.value)" class="flex-1 accent-fuchsia-500">
+                        <input type="number" min="2" max="60" value="${col.width}" ${lockedForm || col.locked ? 'disabled' : ''} oninput="updateSigColumnWidth(${idx}, this.value)" class="w-12 px-1 py-0.5 app-input border rounded text-center font-bold">
                         <span class="text-slate-400">%</span>
                     </div>
                 </div>
@@ -1120,15 +1169,22 @@
 
         function updateWidthTotalBadge() {
             const total = state.sigBuilder.columns.reduce((acc, c) => acc + (Number(c.width) || 0), 0);
-            sigWidthTotalBadge.textContent = `Total Width: ${total}%`;
+            sigWidthTotalBadge.textContent = `Total: ${total}%`;
             sigWidthTotalBadge.className = total === 100
-                ? 'ml-2 px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-600/50 font-bold'
-                : 'ml-2 px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-600/50 font-bold';
+                ? 'px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-600/50 font-bold'
+                : 'px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-600/50 font-bold';
         }
 
-        window.updateSigColumnLabel = (idx, val) => { if (state.sigBuilder.columns[idx]) { state.sigBuilder.columns[idx].label = val; updateLiveSignaturePreview(); } };
+        window.toggleColumnWidthLock = (idx) => {
+            if (!isTemplateEditUnlocked || !state.sigBuilder.columns[idx]) return showToast('Select කර ඇති විට Edit කළ නොහැක.');
+            state.sigBuilder.columns[idx].locked = !state.sigBuilder.columns[idx].locked;
+            renderSignatureColumnsEditor();
+            showToast(state.sigBuilder.columns[idx].locked ? `Col ${idx + 1} Width Locked!` : `Col ${idx + 1} Width Unlocked.`);
+        };
+
+        window.updateSigColumnLabel = (idx, val) => { if (!isTemplateEditUnlocked || !state.sigBuilder.columns[idx]) return; state.sigBuilder.columns[idx].label = val; updateLiveSignaturePreview(); };
         window.updateSigColumnWidth = (idx, val) => {
-            if (!state.sigBuilder.columns[idx]) return;
+            if (!isTemplateEditUnlocked || !state.sigBuilder.columns[idx] || state.sigBuilder.columns[idx].locked) return;
             state.sigBuilder.columns[idx].width = Math.max(2, Math.min(60, Number(val) || 5));
             const card = sigColumnsEditorList.children[idx];
             if (card) {
@@ -1140,25 +1196,31 @@
             updateWidthTotalBadge();
             updateLiveSignaturePreview();
         };
-        window.updateSigColumnSerial = (idx, checked) => { if (state.sigBuilder.columns[idx]) { state.sigBuilder.columns[idx].autoSerial = Boolean(checked); updateLiveSignaturePreview(); } };
-        window.addSignatureColumn = () => { state.sigBuilder.columns.push({ label: `තීරුව ${state.sigBuilder.columns.length + 1}`, width: 10, autoSerial: false }); renderSignatureColumnsEditor(); updateLiveSignaturePreview(); };
-        window.removeSignatureColumn = (idx) => { if (state.sigBuilder.columns.length <= 2) return; state.sigBuilder.columns.splice(idx, 1); renderSignatureColumnsEditor(); updateLiveSignaturePreview(); };
+        window.updateSigColumnSerial = (idx, checked) => { if (!isTemplateEditUnlocked || !state.sigBuilder.columns[idx]) return; state.sigBuilder.columns[idx].autoSerial = Boolean(checked); updateLiveSignaturePreview(); };
+        window.addSignatureColumn = () => { if (!isTemplateEditUnlocked) return showToast('පළමුව Unlock Edit ඔබන්න.'); state.sigBuilder.columns.push({ label: `තීරුව ${state.sigBuilder.columns.length + 1}`, width: 10, autoSerial: false, locked: false }); renderSignatureColumnsEditor(); updateLiveSignaturePreview(); };
+        window.removeSignatureColumn = (idx) => { if (!isTemplateEditUnlocked) return showToast('පළමුව Unlock Edit ඔබන්න.'); if (state.sigBuilder.columns.length <= 2) return; state.sigBuilder.columns.splice(idx, 1); renderSignatureColumnsEditor(); updateLiveSignaturePreview(); };
+
         window.autoNormalizeColumnWidths = () => {
+            if (!isTemplateEditUnlocked) return showToast('පළමුව Unlock Edit ඔබන්න.');
             const cols = state.sigBuilder.columns;
-            const sum = cols.reduce((a, c) => a + (Number(c.width) || 1), 0) || 1;
+            const lockedSum = cols.filter(c => c.locked).reduce((a, c) => a + (Number(c.width) || 0), 0);
+            const unlockedCols = cols.filter(c => !c.locked);
+            if (!unlockedCols.length) return showToast('සියලුම columns Lock කර ඇත.');
+            const remainingBudget = Math.max(unlockedCols.length * 2, 100 - lockedSum);
+            const unlockedSum = unlockedCols.reduce((a, c) => a + (Number(c.width) || 1), 0) || 1;
             let running = 0;
-            cols.forEach((c, i) => {
-                if (i === cols.length - 1) c.width = Math.max(2, 100 - running);
-                else { c.width = Math.max(2, Math.round((c.width / sum) * 100)); running += c.width; }
+            unlockedCols.forEach((c, i) => {
+                if (i === unlockedCols.length - 1) c.width = Math.max(2, remainingBudget - running);
+                else { c.width = Math.max(2, Math.round((c.width / unlockedSum) * remainingBudget)); running += c.width; }
             });
             renderSignatureColumnsEditor();
             updateLiveSignaturePreview();
-            showToast('තීරු පළල 100% ට සැකසුණි!');
+            showToast('Lock නොකළ තීරු පමණක් Adjust විය!');
         };
 
         function readBuilderInputsToState() {
             if (document.getElementById('sigBuilderMainTitle')) {
-                state.sigBuilder.name = (sigTemplateNameInput.value || '').trim() || 'Chart Template';
+                state.sigBuilder.name = (sigTemplateNameInput.value || '').trim() || `Chart ${state.signatureTemplates.length + 1}`;
                 state.sigBuilder.mainTitle = sigBuilderMainTitle.value || '';
                 state.sigBuilder.tableTitle = sigBuilderTableTitle.value || '';
                 state.sigBuilder.rowsCount = Math.max(1, Math.min(200, Number(sigBuilderRowsCount.value) || 28));
@@ -1166,9 +1228,20 @@
             }
         }
 
-        window.saveSignatureTemplateToCloud = async () => {
+        window.startNewSignatureTemplate = () => {
+            editingTemplateId = null;
+            isTemplateEditUnlocked = true;
+            state.sigBuilder = JSON.parse(JSON.stringify(DEFAULT_SIG_CONFIG));
+            state.sigBuilder.name = `Template ${state.signatureTemplates.length + 1}`;
+            populateSignatureBuilderControls();
+            renderSavedTemplatesList();
+            updateLiveSignaturePreview();
+            showToast('අලුත් Template එකක් සෑදීමට Unlock විය.');
+        };
+
+        window.saveSignatureTemplateToCloud = async (forceNew = false) => {
             readBuilderInputsToState();
-            const id = editingTemplateId || `tpl_${Date.now()}`;
+            const id = (forceNew || !editingTemplateId) ? `tpl_${Date.now()}_${Math.floor(Math.random()*1000)}` : editingTemplateId;
             const payload = {
                 id,
                 name: state.sigBuilder.name,
@@ -1183,8 +1256,12 @@
             await setDoc(doc(db, 'signature_templates', id), payload, { merge: true });
             state.selectedTemplateId = id;
             editingTemplateId = id;
+            isTemplateEditUnlocked = false;
             await setDoc(doc(db, 'app_settings', 'global'), { selectedTemplateId: id }, { merge: true }).catch(() => {});
-            showToast(`Template "${payload.name}" Cloud හි Save විය!`);
+            applyEditLockStateToInputs();
+            renderSignatureColumnsEditor();
+            renderSavedTemplatesList();
+            showToast(forceNew ? `අලුත් Template "${payload.name}" Save & Lock විය!` : `Template "${payload.name}" Save & Lock විය!`);
         };
 
         window.editCloudTemplate = (tplId) => {
@@ -1192,17 +1269,19 @@
             if (!tpl) return;
             editingTemplateId = tpl.id;
             state.selectedTemplateId = tpl.id;
+            isTemplateEditUnlocked = true;
             state.sigBuilder = sanitizeSigConfig(tpl);
             populateSignatureBuilderControls();
+            renderSavedTemplatesList();
             updateLiveSignaturePreview();
-            showToast(`"${tpl.name}" Edit කිරීමට Load විය.`);
+            showToast(`"${tpl.name}" Edit කිරීමට Unlock විය.`);
         };
 
         window.deleteCloudTemplate = (tplId) => {
             openConfirmModal('Template මකන්නද?', 'මෙම Signature Template එක Cloud වෙතින් ඉවත් වේ.', async (ok) => {
                 if (!ok) return;
                 await deleteDoc(doc(db, 'signature_templates', tplId)).catch(() => {});
-                if (editingTemplateId === tplId) editingTemplateId = null;
+                if (editingTemplateId === tplId) { editingTemplateId = null; isTemplateEditUnlocked = false; }
                 if (state.selectedTemplateId === tplId) state.selectedTemplateId = '';
                 showToast('Template Deleted.');
             });
@@ -1210,10 +1289,17 @@
 
         window.selectActiveTemplateId = async (tplId) => {
             state.selectedTemplateId = tplId;
+            editingTemplateId = null;
+            isTemplateEditUnlocked = false;
             const tpl = state.signatureTemplates.find(t => t.id === tplId);
-            if (tpl) { state.sigBuilder = sanitizeSigConfig(tpl); populateSignatureBuilderControls(); updateLiveSignaturePreview(); }
+            if (tpl) {
+                state.sigBuilder = sanitizeSigConfig(tpl);
+                populateSignatureBuilderControls();
+                renderSavedTemplatesList();
+                updateLiveSignaturePreview();
+            }
             await setDoc(doc(db, 'app_settings', 'global'), { selectedTemplateId: tplId }, { merge: true }).catch(() => {});
-            showToast('Active Template තෝරා ගන්නා ලදී.');
+            showToast('Template තෝරා ගන්නා ලදී (Columns Edit Locked).');
         };
 
         function renderSavedTemplatesList() {
@@ -1225,10 +1311,12 @@
             }
             el.innerHTML = state.signatureTemplates.map(t => {
                 const isSel = state.selectedTemplateId === t.id;
-                return `<div class="bg-slate-950/80 border ${isSel ? 'border-emerald-500' : 'border-slate-800'} rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
+                const isEditingThis = isTemplateEditUnlocked && editingTemplateId === t.id;
+                return `<div class="bg-slate-950/80 border ${isEditingThis ? 'border-amber-400' : (isSel ? 'border-emerald-500' : 'border-slate-800')} rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
                     <div class="min-w-0">
                         <b class="text-white">${escapeHtml(t.name)}</b>
-                        ${isSel ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 font-bold">Selected</span>' : ''}
+                        ${isSel ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 font-bold">Selected (Locked)</span>' : ''}
+                        ${isEditingThis ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 font-bold">Editing</span>' : ''}
                         <span class="text-slate-400 ml-1">(${t.columns?.length || 0} cols, ${t.rowsCount || 28} rows)</span>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
@@ -1241,10 +1329,7 @@
         }
 
         window.openSignatureTemplatePickerModal = () => {
-            if (!state.signatureTemplates.length) {
-                printSignatureFormPdfA4();
-                return;
-            }
+            if (!state.signatureTemplates.length) { printSignatureFormPdfA4(); return; }
             templatePickerList.innerHTML = state.signatureTemplates.map(t => `
                 <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between gap-2">
                     <div class="min-w-0">
@@ -1262,6 +1347,7 @@
             const tpl = state.signatureTemplates.find(t => t.id === tplId);
             if (!tpl) return;
             state.selectedTemplateId = tpl.id;
+            isTemplateEditUnlocked = false;
             state.sigBuilder = sanitizeSigConfig(tpl);
             closeSignatureTemplatePickerModal();
             printSignatureFormPdfA4();
@@ -1269,8 +1355,10 @@
 
         window.resetSignatureBuilderDefaults = () => {
             editingTemplateId = null;
+            isTemplateEditUnlocked = true;
             state.sigBuilder = JSON.parse(JSON.stringify(DEFAULT_SIG_CONFIG));
             populateSignatureBuilderControls();
+            renderSavedTemplatesList();
             updateLiveSignaturePreview();
             showToast('Default සැකසුම් වෙත Reset විය.');
         };
@@ -1278,23 +1366,18 @@
         function buildSignatureTableInnerHtml(isForWordOrPrint = false) {
             const cfg = state.sigBuilder;
             const cols = cfg.columns;
+            const totalW = cols.reduce((acc, c) => acc + (Number(c.width) || 0), 0) || 100;
             const rowsCount = Math.max(1, Math.min(200, Number(cfg.rowsCount) || 28));
-            const rowH = Math.max(14, Math.min(60, Number(cfg.rowHeight) || 22));
+            const displayRows = isForWordOrPrint ? rowsCount : Math.min(rowsCount, 6);
+            const rowH = isForWordOrPrint ? Math.max(14, Math.min(60, Number(cfg.rowHeight) || 22)) : Math.max(12, Math.round((Number(cfg.rowHeight) || 22) * 0.65));
 
-            const colgroupHtml = `<colgroup>${cols.map(c => `<col style="width:${c.width}%;">`).join('')}</colgroup>`;
-            const theadHtml = `<thead><tr>${cols.map(c => `<th style="width:${c.width}%;">${escapeHtml(c.label)}</th>`).join('')}</tr></thead>`;
-            const tbodyHtml = `<tbody>${Array.from({ length: rowsCount }, (_, rIdx) => `
-                <tr>${cols.map(c => `<td style="height:${rowH}px; text-align:${c.autoSerial ? 'center' : 'left'};">${c.autoSerial ? (rIdx + 1) : ''}</td>`).join('')}</tr>
-            `).join('')}</tbody>`;
-
-            const mainTitleHtml = cfg.mainTitle && cfg.mainTitle.trim()
-                ? `<div style="font-weight:bold; font-size:9.5pt; margin-bottom:${cfg.tableTitle && cfg.tableTitle.trim() ? '3px' : '6px'}; line-height:1.35;">${escapeHtml(cfg.mainTitle)}</div>`
-                : '';
-            const tableTitleHtml = cfg.tableTitle && cfg.tableTitle.trim()
-                ? `<div style="font-weight:bold; font-size:9pt; text-decoration:underline; margin-bottom:6px;">${escapeHtml(cfg.tableTitle)}</div>`
-                : '';
-
-            return `${mainTitleHtml}${tableTitleHtml}<table class="${isForWordOrPrint ? 'pdf-table' : 'a4-preview-table'}">${colgroupHtml}${theadHtml}${tbodyHtml}</table>`;
+            const colgroupHtml = `<colgroup>${cols.map(c => `<col style="width:${((Number(c.width) || 10) / totalW * 100).toFixed(2)}%;">`).join('')}</colgroup>`;
+            const theadHtml = `<thead><tr>${cols.map(c => `<th style="width:${((Number(c.width) || 10) / totalW * 100).toFixed(2)}%;">${escapeHtml(c.label)}</th>`).join('')}</tr></thead>`;
+            const tbodyHtml = `<tbody>${Array.from({ length: displayRows }, (_, rIdx) => `<tr>${cols.map(c => `<td style="height:${rowH}px; text-align:${c.autoSerial ? 'center' : 'left'};">${c.autoSerial ? (rIdx + 1) : ''}</td>`).join('')}</tr>`).join('')}</tbody>`;
+            const moreRowsNote = (!isForWordOrPrint && rowsCount > displayRows) ? `<div style="text-align:center; font-size:6pt; color:#475569; padding-top:2px;">... තවත් පේලි ${rowsCount - displayRows}ක් (මුළු පේලි: ${rowsCount}) A4 PDF හි පෙන්වයි ...</div>` : '';
+            const mainTitleHtml = cfg.mainTitle && cfg.mainTitle.trim() ? `<div style="font-weight:bold; font-size:${isForWordOrPrint ? '9.5pt' : '7.5pt'}; margin-bottom:2px; line-height:1.25;">${escapeHtml(cfg.mainTitle)}</div>` : '';
+            const tableTitleHtml = cfg.tableTitle && cfg.tableTitle.trim() ? `<div style="font-weight:bold; font-size:${isForWordOrPrint ? '9pt' : '7pt'}; text-decoration:underline; margin-bottom:3px;">${escapeHtml(cfg.tableTitle)}</div>` : '';
+            return `${mainTitleHtml}${tableTitleHtml}<table class="${isForWordOrPrint ? 'pdf-table' : 'a4-preview-table'}">${colgroupHtml}${theadHtml}${tbodyHtml}</table>${moreRowsNote}`;
         }
 
         window.updateLiveSignaturePreview = () => {
@@ -1396,13 +1479,16 @@
             });
             onSnapshot(collection(db, 'signature_templates'), (snap) => {
                 state.signatureTemplates = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
-                if (state.selectedTemplateId) {
-                    const found = state.signatureTemplates.find(t => t.id === state.selectedTemplateId);
-                    if (found) state.sigBuilder = sanitizeSigConfig(found);
-                } else if (state.signatureTemplates.length && !editingTemplateId) {
-                    state.selectedTemplateId = state.signatureTemplates[0].id;
-                    state.sigBuilder = sanitizeSigConfig(state.signatureTemplates[0]);
+                if (!isTemplateEditUnlocked) {
+                    if (state.selectedTemplateId) {
+                        const found = state.signatureTemplates.find(t => t.id === state.selectedTemplateId);
+                        if (found) state.sigBuilder = sanitizeSigConfig(found);
+                    } else if (state.signatureTemplates.length) {
+                        state.selectedTemplateId = state.signatureTemplates[0].id;
+                        state.sigBuilder = sanitizeSigConfig(state.signatureTemplates[0]);
+                    }
                 }
+                populateSignatureBuilderControls();
                 renderSavedTemplatesList();
                 updateLiveSignaturePreview();
             });
@@ -1410,7 +1496,7 @@
                 if (!snap.exists()) return;
                 const d = snap.data();
                 if (d.customLectureTitle) { state.customLectureTitle = d.customLectureTitle; localStorage.setItem(CUSTOM_TITLE_KEY, d.customLectureTitle); }
-                if (d.selectedTemplateId) {
+                if (d.selectedTemplateId && !isTemplateEditUnlocked) {
                     state.selectedTemplateId = d.selectedTemplateId;
                     const found = state.signatureTemplates.find(t => t.id === d.selectedTemplateId);
                     if (found) state.sigBuilder = sanitizeSigConfig(found);
@@ -1527,23 +1613,17 @@
             const matchedUser = state.usersList.find(u => String(u.email || '').toLowerCase() === email && u.status === 'Active');
             const isAdminEmail = email === ADMIN_EMAIL.toLowerCase();
             if (!matchedUser && !isAdminEmail) return showToast('මෙම Gmail ලිපිනයට Admin විසින් Access ලබා දී නොමැත.');
-            if (state.currentUser?.role === 'OPERATOR' && state.currentUser?.email && state.currentUser.email.toLowerCase() !== email) {
-                return showToast('ඔබගේ ලියාපදිංචි Gmail ලිපිනය ඇතුළත් කරන්න.');
-            }
+            if (state.currentUser?.role === 'OPERATOR' && state.currentUser?.email && state.currentUser.email.toLowerCase() !== email) return showToast('ඔබගේ ලියාපදිංචි Gmail ලිපිනය ඇතුළත් කරන්න.');
             const code = generateRandomCode();
-            settingResetOtpCode = code;
-            settingResetOtpExpiresAt = Date.now() + 300000;
-            settingResetVerifiedEmail = null;
+            settingResetOtpCode = code; settingResetOtpExpiresAt = Date.now() + 300000; settingResetVerifiedEmail = null;
             await sendOtpEmail({ type: 'pin_reset', email, code, regNo: matchedUser?.regNo || 'ADMIN', expiresInMinutes: 5 });
-            settingOtpVerifyBox.classList.remove('hidden');
-            settingNewPinBox.classList.add('hidden');
+            settingOtpVerifyBox.classList.remove('hidden'); settingNewPinBox.classList.add('hidden');
             showToast('Gmail එකට Code එක යැව්වා.');
         };
         window.verifySettingPinResetOtp = () => {
             if (!settingResetOtpCode || settingResetOtpInput.value.trim() !== settingResetOtpCode || Date.now() > settingResetOtpExpiresAt) return showToast('වැරදි හෝ කල් ඉකුත් වූ Code එකකි.');
             settingResetVerifiedEmail = settingResetGmailInput.value.trim().toLowerCase();
-            settingNewPinBox.classList.remove('hidden');
-            showToast('Code තහවුරු විය.');
+            settingNewPinBox.classList.remove('hidden'); showToast('Code තහවුරු විය.');
         };
         window.completeSettingPinReset = async () => {
             if (!settingResetVerifiedEmail) return showToast('පළමුව Gmail Code එක තහවුරු කරන්න.');
@@ -1553,10 +1633,7 @@
             if (targetUser) {
                 const docId = targetUser.id || docKeyForReg(targetUser.regNo);
                 await updateDoc(doc(db, 'authorized_users', docId), { pin: p1, mustChangePin: false, oneTimeCode: null, oneTimeCodeUsed: true });
-                if (state.currentUser?.regNo === targetUser.regNo) {
-                    state.currentUser.pin = p1;
-                    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(state.currentUser));
-                }
+                if (state.currentUser?.regNo === targetUser.regNo) { state.currentUser.pin = p1; localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(state.currentUser)); }
             }
             settingResetOtpCode = null; settingResetVerifiedEmail = null;
             settingOtpVerifyBox.classList.add('hidden'); settingNewPinBox.classList.add('hidden');
@@ -1567,12 +1644,7 @@
             if (state.currentUser?.role !== 'ADMIN') return showToast('Admin only!');
             if (!isValidGmail(email)) return showToast('Operator Gmail නොමැත.');
             const code = generateRandomCode();
-            await updateDoc(doc(db, 'authorized_users', docId), {
-                oneTimeCode: code,
-                oneTimeCodeUsed: false,
-                oneTimeCodeExpiresAt: Date.now() + ONE_TIME_CODE_TTL_MS,
-                mustChangePin: true
-            });
+            await updateDoc(doc(db, 'authorized_users', docId), { oneTimeCode: code, oneTimeCodeUsed: false, oneTimeCodeExpiresAt: Date.now() + ONE_TIME_CODE_TTL_MS, mustChangePin: true });
             await sendOtpEmail({ type: 'operator_code', email, code, regNo, expiresInMinutes: 10 });
             showToast(`${regNo} (${email}) වෙත Reset PIN යැව්වා.`);
         };
@@ -1781,11 +1853,9 @@
                 for (const f of files) compressed.push(await compressImageFileToDataUrl(f));
                 const existing = Array.isArray(state.signaturePhotos[sessionId]) ? state.signaturePhotos[sessionId] : [];
                 const merged = [...existing, ...compressed];
-                state.signaturePhotos[sessionId] = merged;
-                saveSignaturePhotosLocal();
+                state.signaturePhotos[sessionId] = merged; saveSignaturePhotosLocal();
                 await setDoc(doc(db, 'lecture_signatures', sessionId), { sessionId, images: merged, dataUrl: merged[0] || '', updatedAtMs: Date.now() }, { merge: true }).catch(() => {});
-                renderLectureSessions();
-                showToast(`අත්සන් පිටු ${files.length}ක් Upload විය!`);
+                renderLectureSessions(); showToast(`අත්සන් පිටු ${files.length}ක් Upload විය!`);
             } catch (_) { showToast('Photo upload failed.'); }
         };
 
@@ -1793,50 +1863,10 @@
         function applyPhotoTransform() { photoViewerImg.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomScale})`; }
         window.resetPhotoZoom = () => { zoomScale = 1; panX = 0; panY = 0; applyPhotoTransform(); };
         window.adjustPhotoZoom = (d) => { zoomScale = Math.min(5, Math.max(0.8, zoomScale + d)); if (zoomScale === 1) { panX = 0; panY = 0; } applyPhotoTransform(); };
-        window.openSignaturePhotoViewer = (sessionId, idx = 0) => {
-            const list = state.signaturePhotos[sessionId] || [];
-            if (!list.length) return;
-            activeViewerSessionId = sessionId;
-            activeViewerPhotoIdx = Math.max(0, Math.min(list.length - 1, idx));
-            const sess = state.lectureSessions.find(x => x.id === sessionId);
-            photoViewerTitle.textContent = sess ? `${fmToUnicode(sess.topic)} (${activeViewerPhotoIdx + 1}/${list.length})` : 'අත්සන් නාමලේඛණය';
-            photoViewerSubtitle.textContent = sess ? `${parseLectureDate(sess.date).label} • ${fmToUnicode(sess.venue)}` : '';
-            photoViewerImg.src = list[activeViewerPhotoIdx];
-            resetPhotoZoom();
-            photoViewerModal.classList.remove('hidden');
-            history.pushState({ view: state.activeNav, module: state.activeAccessModule, photoViewer: true }, '');
-            lucide.createIcons();
-        };
+        window.openSignaturePhotoViewer = (sessionId, idx = 0) => { const list = state.signaturePhotos[sessionId] || []; if (!list.length) return; activeViewerSessionId = sessionId; activeViewerPhotoIdx = Math.max(0, Math.min(list.length - 1, idx)); const sess = state.lectureSessions.find(x => x.id === sessionId); photoViewerTitle.textContent = sess ? `${fmToUnicode(sess.topic)} (${activeViewerPhotoIdx + 1}/${list.length})` : 'අත්සන් නාමලේඛණය'; photoViewerSubtitle.textContent = sess ? `${parseLectureDate(sess.date).label} • ${fmToUnicode(sess.venue)}` : ''; photoViewerImg.src = list[activeViewerPhotoIdx]; resetPhotoZoom(); photoViewerModal.classList.remove('hidden'); history.pushState({ view: state.activeNav, module: state.activeAccessModule, photoViewer: true }, ''); lucide.createIcons(); };
         window.closePhotoViewerViaBack = () => { if (!photoViewerModal.classList.contains('hidden')) { photoViewerModal.classList.add('hidden'); activeViewerSessionId = null; if (history.state?.photoViewer) history.back(); } };
-        window.downloadActiveSignaturePhoto = () => {
-            const list = state.signaturePhotos[activeViewerSessionId] || [];
-            if (!list[activeViewerPhotoIdx]) return;
-            const sess = state.lectureSessions.find(x => x.id === activeViewerSessionId);
-            const a = document.createElement('a');
-            a.href = list[activeViewerPhotoIdx];
-            a.download = `Signature_${parseLectureDate(sess?.date).key || activeViewerSessionId}_${activeViewerPhotoIdx + 1}.jpg`;
-            a.click();
-        };
-        window.deleteActiveSignaturePhoto = () => {
-            if (!activeViewerSessionId) return;
-            const targetId = activeViewerSessionId, delIdx = activeViewerPhotoIdx;
-            openConfirmModal('අත්සන් පිටුව මකන්නද?', 'මෙම අත්සන් නාමලේඛණ Photo එක ඉවත් වේ.', async (ok) => {
-                if (!ok) return;
-                const list = (state.signaturePhotos[targetId] || []).filter((_, i) => i !== delIdx);
-                if (list.length) {
-                    state.signaturePhotos[targetId] = list;
-                    saveSignaturePhotosLocal();
-                    await setDoc(doc(db, 'lecture_signatures', targetId), { sessionId: targetId, images: list, dataUrl: list[0], updatedAtMs: Date.now() }, { merge: true }).catch(() => {});
-                } else {
-                    delete state.signaturePhotos[targetId];
-                    saveSignaturePhotosLocal();
-                    await deleteDoc(doc(db, 'lecture_signatures', targetId)).catch(() => {});
-                }
-                renderLectureSessions();
-                closePhotoViewerViaBack();
-                showToast('Deleted.');
-            });
-        };
+        window.downloadActiveSignaturePhoto = () => { const list = state.signaturePhotos[activeViewerSessionId] || []; if (!list[activeViewerPhotoIdx]) return; const sess = state.lectureSessions.find(x => x.id === activeViewerSessionId); const a = document.createElement('a'); a.href = list[activeViewerPhotoIdx]; a.download = `Signature_${parseLectureDate(sess?.date).key || activeViewerSessionId}_${activeViewerPhotoIdx + 1}.jpg`; a.click(); };
+        window.deleteActiveSignaturePhoto = () => { if (!activeViewerSessionId) return; const targetId = activeViewerSessionId, delIdx = activeViewerPhotoIdx; openConfirmModal('අත්සන් පිටුව මකන්නද?', 'මෙම අත්සන් නාමලේඛණ Photo එක ඉවත් වේ.', async (ok) => { if (!ok) return; const list = (state.signaturePhotos[targetId] || []).filter((_, i) => i !== delIdx); if (list.length) { state.signaturePhotos[targetId] = list; saveSignaturePhotosLocal(); await setDoc(doc(db, 'lecture_signatures', targetId), { sessionId: targetId, images: list, dataUrl: list[0], updatedAtMs: Date.now() }, { merge: true }).catch(() => {}); } else { delete state.signaturePhotos[targetId]; saveSignaturePhotosLocal(); await deleteDoc(doc(db, 'lecture_signatures', targetId)).catch(() => {}); } renderLectureSessions(); closePhotoViewerViaBack(); showToast('Deleted.'); }); };
         photoCanvasViewport.addEventListener('mousedown', (e) => { isDraggingImg = true; startDragX = e.clientX - panX; startDragY = e.clientY - panY; });
         window.addEventListener('mousemove', (e) => { if (!isDraggingImg) return; panX = e.clientX - startDragX; panY = e.clientY - startDragY; applyPhotoTransform(); });
         window.addEventListener('mouseup', () => { isDraggingImg = false; });
@@ -1846,12 +1876,7 @@
 
         window.downloadAllSignaturesCombinedPdf = () => {
             const pages = [];
-            sortSessionsChronologically(getFilteredLectureSessions(), false).forEach((s) => {
-                const imgs = state.signaturePhotos[s.id] || [];
-                imgs.forEach((url, idx) => {
-                    pages.push({ s, url, pageNum: idx + 1, total: imgs.length });
-                });
-            });
+            sortSessionsChronologically(getFilteredLectureSessions(), false).forEach((s) => { const imgs = state.signaturePhotos[s.id] || []; imgs.forEach((url, idx) => pages.push({ s, url, pageNum: idx + 1, total: imgs.length })); });
             if (!pages.length) return showToast('Upload කළ අත්සන් නාමලේඛණ හමු නොවීය.');
             printReportRoot.innerHTML = pages.map((p, i) => `<div class="pdf-sig-page"><div><b>${i+1}. දේශණය -:</b> ${escapeHtml(fmToUnicode(p.s.topic))} | <b>දිනය -:</b> ${escapeHtml(parseLectureDate(p.s.date).label)} (${p.pageNum}/${p.total})</div><img src="${p.url}" alt="Signature ${i+1}"></div>`).join('');
             setTimeout(() => window.print(), 250);
@@ -1862,67 +1887,22 @@
         function getGlobalReplaceTargets() { const targets = []; const metaFields = ['topic', 'lecturer', 'venue', 'date', 'time']; const rowFields = ['svcNo', 'rank', 'name', 'unit', 'workingPlace', 'sfhq', 'div', 'bde']; state.lectureSessions.forEach((sess, sIdx) => { metaFields.forEach(mf => targets.push({ type: 'meta', sIdx, mf })); (sess.rows || []).forEach((row, rIdx) => rowFields.forEach(rf => targets.push({ type: 'row', sIdx, rIdx, rf }))); }); return targets; }
         async function persistUpdatedLectureSessions(modifiedIndexes) {
             const now = Date.now();
-            for (const sIdx of modifiedIndexes) {
-                const s = state.lectureSessions[sIdx]; if (!s) continue;
-                const cleanId = String(s.id || '').startsWith('sheet_blk_') ? `lec_${now}_${sIdx}` : s.id;
-                s.id = cleanId; s.updatedAtMs = now; lockedLectureIds.add(cleanId); saveLockedIds();
-                await setDoc(doc(db, 'lecture_sessions', cleanId), s, { merge: true }).catch(() => {});
-            }
+            for (const sIdx of modifiedIndexes) { const s = state.lectureSessions[sIdx]; if (!s) continue; const cleanId = String(s.id || '').startsWith('sheet_blk_') ? `lec_${now}_${sIdx}` : s.id; s.id = cleanId; s.updatedAtMs = now; lockedLectureIds.add(cleanId); saveLockedIds(); await setDoc(doc(db, 'lecture_sessions', cleanId), s, { merge: true }).catch(() => {}); }
             saveLectureCache(state.lectureSessions); renderLectureSessions(); await pushAllSessionsToGoogleSheet(state.lectureSessions, false);
         }
         window.globalReplaceNextMatch = async () => { const findVal = globalFindWhatInput.value, repVal = globalReplaceWithInput.value; if (!findVal) return showToast('Find What ඇතුළත් කරන්න.'); const targets = getGlobalReplaceTargets(), needle = findVal.toLowerCase(); for (let step = 1; step <= targets.length; step++) { const idx = (globalFindCursor + step) % targets.length, t = targets[idx], sess = state.lectureSessions[t.sIdx]; const cur = t.type === 'meta' ? String(sess[t.mf] || '') : String(sess.rows[t.rIdx][t.rf] || ''); if (cur.toLowerCase().includes(needle)) { const pos = cur.toLowerCase().indexOf(needle), nextVal = cur.slice(0, pos) + repVal + cur.slice(pos + findVal.length); if (t.type === 'meta') sess[t.mf] = nextVal; else sess.rows[t.rIdx][t.rf] = nextVal; globalFindCursor = idx; await persistUpdatedLectureSessions(new Set([t.sIdx])); globalFindReplaceStatus.textContent = '1 match replaced.'; return; } } globalFindReplaceStatus.textContent = 'Match හමු නොවීය.'; };
         window.globalReplaceAllMatches = async () => { const findVal = globalFindWhatInput.value, repVal = globalReplaceWithInput.value; if (!findVal) return showToast('Find What ඇතුළත් කරන්න.'); const regex = new RegExp(findVal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'); let count = 0; const modified = new Set(); const metaFields = ['topic', 'lecturer', 'venue', 'date', 'time']; const rowFields = ['svcNo', 'rank', 'name', 'unit', 'workingPlace', 'sfhq', 'div', 'bde']; state.lectureSessions.forEach((sess, sIdx) => { metaFields.forEach(mf => { const cur = String(sess[mf] || ''); const m = cur.match(regex); if (m) { count += m.length; sess[mf] = cur.replace(regex, repVal); modified.add(sIdx); } }); (sess.rows || []).forEach(row => rowFields.forEach(rf => { const cur = String(row[rf] || ''); const m = cur.match(regex); if (m) { count += m.length; row[rf] = cur.replace(regex, repVal); modified.add(sIdx); } })); }); if (count > 0) { await persistUpdatedLectureSessions(modified); globalFindReplaceStatus.textContent = `${count} matches replaced.`; showToast(`${count} replaced`); } };
 
-        window.handleSvcNoAutoFill = (rawVal) => {
-            const clean = normalizeSvcKey(rawVal);
-            if (!clean) { svcSuggestDropdown.classList.add('hidden'); svcAutoMatchBadge.classList.add('hidden'); return; }
-            const exact = state.masterPersonnelMap.get(clean);
-            if (exact) {
-                attRank.value = exact.rank || ''; attName.value = exact.name || ''; attUnit.value = exact.unit || '';
-                attWorkingPlace.value = exact.workingPlace || ''; attSfhq.value = exact.sfhq || '';
-                attDiv.value = exact.div || ''; attBde.value = exact.bde || '-';
-                svcAutoMatchBadge.classList.remove('hidden');
-            } else { svcAutoMatchBadge.classList.add('hidden'); }
+        window.handleSvcNoAutoFill = (rawVal) => { const clean = normalizeSvcKey(rawVal); if (!clean) { svcSuggestDropdown.classList.add('hidden'); svcAutoMatchBadge.classList.add('hidden'); return; } const exact = state.masterPersonnelMap.get(clean); if (exact) { attRank.value = exact.rank || ''; attName.value = exact.name || ''; attUnit.value = exact.unit || ''; attWorkingPlace.value = exact.workingPlace || ''; attSfhq.value = exact.sfhq || ''; attDiv.value = exact.div || ''; attBde.value = exact.bde || '-'; svcAutoMatchBadge.classList.remove('hidden'); } else { svcAutoMatchBadge.classList.add('hidden'); } const matches = [...state.masterPersonnelMap.values()].filter(m => m.svcNo.includes(clean)); if (matches.length) { svcSuggestDropdown.innerHTML = matches.slice(0, 8).map(m => `<button type="button" onclick="selectSuggestedSvc('${escapeHtml(m.svcNo)}')" class="w-full px-2.5 py-2 text-left hover:bg-slate-800 block"><b class="text-emerald-300 font-mono">${escapeHtml(m.svcNo)}</b> • ${escapeHtml(m.rank)} ${escapeHtml(m.name)} (${escapeHtml(m.unit)})</button>`).join(''); svcSuggestDropdown.classList.remove('hidden'); } else { svcSuggestDropdown.classList.add('hidden'); } };
+        window.selectSuggestedSvc = (svcNo) => { const m = state.masterPersonnelMap.get(normalizeSvcKey(svcNo)); if (!m) return; attSvcNo.value = m.svcNo; attRank.value = m.rank || ''; attName.value = m.name || ''; attUnit.value = m.unit || ''; attWorkingPlace.value = m.workingPlace || ''; attSfhq.value = m.sfhq || ''; attDiv.value = m.div || ''; attBde.value = m.bde || '-'; svcSuggestDropdown.classList.add('hidden'); svcAutoMatchBadge.classList.remove('hidden'); };
 
-            const matches = [...state.masterPersonnelMap.values()].filter(m => m.svcNo.includes(clean));
-            if (matches.length) {
-                svcSuggestDropdown.innerHTML = matches.slice(0, 8).map(m => `<button type="button" onclick="selectSuggestedSvc('${escapeHtml(m.svcNo)}')" class="w-full px-2.5 py-2 text-left hover:bg-slate-800 block"><b class="text-emerald-300 font-mono">${escapeHtml(m.svcNo)}</b> • ${escapeHtml(m.rank)} ${escapeHtml(m.name)} (${escapeHtml(m.unit)})</button>`).join('');
-                svcSuggestDropdown.classList.remove('hidden');
-            } else { svcSuggestDropdown.classList.add('hidden'); }
-        };
-        window.selectSuggestedSvc = (svcNo) => {
-            const m = state.masterPersonnelMap.get(normalizeSvcKey(svcNo)); if (!m) return;
-            attSvcNo.value = m.svcNo; attRank.value = m.rank || ''; attName.value = m.name || '';
-            attUnit.value = m.unit || ''; attWorkingPlace.value = m.workingPlace || '';
-            attSfhq.value = m.sfhq || ''; attDiv.value = m.div || ''; attBde.value = m.bde || '-';
-            svcSuggestDropdown.classList.add('hidden'); svcAutoMatchBadge.classList.remove('hidden');
-        };
-
-        window.openLectureEditorModal = (sessionId = '') => {
-            editingLectureSessionId.value = sessionId; editingDraftIndex.value = '-1'; findCursor = -1; findReplacePanel.classList.add('hidden');
-            lectureEditorHeading.textContent = sessionId ? 'Edit Lecture' : 'New Lecture';
-            if (sessionId) { const s = state.lectureSessions.find(x => x.id === sessionId); if (s) { lecTopicInput.value = s.topic || ''; lecLecturerInput.value = s.lecturer || ''; lecVenueInput.value = s.venue || ''; lecDateInput.value = parseLectureDate(s.date).label; lecTimeInput.value = s.time || ''; state.draftAttendees = JSON.parse(JSON.stringify(s.rows || [])); } }
-            else { lecTopicInput.value = ''; lecLecturerInput.value = ''; lecVenueInput.value = ''; lecDateInput.value = ''; lecTimeInput.value = ''; state.draftAttendees = []; }
-            clearAttendeeInputs(); renderLectureDraftTable(); lectureEditorModal.classList.remove('hidden');
-            history.pushState({ view: state.activeNav, module: state.activeAccessModule, editor: true }, ''); lucide.createIcons();
-        };
+        window.openLectureEditorModal = (sessionId = '') => { editingLectureSessionId.value = sessionId; editingDraftIndex.value = '-1'; findCursor = -1; findReplacePanel.classList.add('hidden'); lectureEditorHeading.textContent = sessionId ? 'Edit Lecture' : 'New Lecture'; if (sessionId) { const s = state.lectureSessions.find(x => x.id === sessionId); if (s) { lecTopicInput.value = s.topic || ''; lecLecturerInput.value = s.lecturer || ''; lecVenueInput.value = s.venue || ''; lecDateInput.value = parseLectureDate(s.date).label; lecTimeInput.value = s.time || ''; state.draftAttendees = JSON.parse(JSON.stringify(s.rows || [])); } } else { lecTopicInput.value = ''; lecLecturerInput.value = ''; lecVenueInput.value = ''; lecDateInput.value = ''; lecTimeInput.value = ''; state.draftAttendees = []; } clearAttendeeInputs(); renderLectureDraftTable(); lectureEditorModal.classList.remove('hidden'); history.pushState({ view: state.activeNav, module: state.activeAccessModule, editor: true }, ''); lucide.createIcons(); };
         window.closeLectureEditorModal = () => lectureEditorModal.classList.add('hidden');
         function clearAttendeeInputs() { editingDraftIndex.value = '-1'; attSvcNo.value = ''; attRank.value = ''; attName.value = ''; attUnit.value = ''; attWorkingPlace.value = ''; attSfhq.value = ''; attDiv.value = ''; attBde.value = ''; svcAutoMatchBadge.classList.add('hidden'); draftFormModeLabel.textContent = '+ සහභාගී වන්නන් එක් කරන්න'; draftAddUpdateBtn.textContent = '+ ලැයිස්තුවට Add & Cloud DB Save'; }
         window.loadDraftRowToInputs = (idx) => { const r = state.draftAttendees[idx]; if (!r) return; editingDraftIndex.value = String(idx); attSvcNo.value = r.svcNo || ''; attRank.value = r.rank || ''; attName.value = r.name || ''; attUnit.value = r.unit || ''; attWorkingPlace.value = r.workingPlace || ''; attSfhq.value = r.sfhq || ''; attDiv.value = r.div || ''; attBde.value = r.bde || '-'; draftFormModeLabel.textContent = `Edit Row #${idx+1}`; draftAddUpdateBtn.textContent = 'Update Row & Cloud DB'; };
         window.deleteDraftRow = (idx) => { state.draftAttendees.splice(idx, 1); renderLectureDraftTable(); };
 
-        window.addAttendeeToDraft = async () => {
-            const svcNo = normalizeSvcKey(attSvcNo.value);
-            if (!isValidSvcNo(svcNo)) return showToast('නිවැරදි Svc No දාන්න.');
-            if (!attName.value.trim()) return showToast('Name required.');
-            const entry = { svcNo, rank: attRank.value.trim().toUpperCase(), name: attName.value.trim().toUpperCase(), unit: attUnit.value.trim().toUpperCase(), workingPlace: attWorkingPlace.value.trim().toUpperCase(), sfhq: attSfhq.value.trim().toUpperCase(), div: attDiv.value.trim().toUpperCase(), bde: attBde.value.trim().toUpperCase() || '-' };
-            const editIdx = Number(editingDraftIndex.value);
-            if (editIdx >= 0 && editIdx < state.draftAttendees.length) state.draftAttendees[editIdx] = entry;
-            else { const dupIdx = state.draftAttendees.findIndex(r => normalizeSvcKey(r.svcNo) === svcNo); if (dupIdx >= 0) state.draftAttendees[dupIdx] = entry; else state.draftAttendees.push(entry); }
-            await upsertPersonnelToCloud(entry);
-            clearAttendeeInputs(); renderLectureDraftTable();
-            showToast(`${svcNo} Shared Cloud DB වෙත Save විය.`);
-        };
+        window.addAttendeeToDraft = async () => { const svcNo = normalizeSvcKey(attSvcNo.value); if (!isValidSvcNo(svcNo)) return showToast('නිවැරදි Svc No දාන්න.'); if (!attName.value.trim()) return showToast('Name required.'); const entry = { svcNo, rank: attRank.value.trim().toUpperCase(), name: attName.value.trim().toUpperCase(), unit: attUnit.value.trim().toUpperCase(), workingPlace: attWorkingPlace.value.trim().toUpperCase(), sfhq: attSfhq.value.trim().toUpperCase(), div: attDiv.value.trim().toUpperCase(), bde: attBde.value.trim().toUpperCase() || '-' }; const editIdx = Number(editingDraftIndex.value); if (editIdx >= 0 && editIdx < state.draftAttendees.length) state.draftAttendees[editIdx] = entry; else { const dupIdx = state.draftAttendees.findIndex(r => normalizeSvcKey(r.svcNo) === svcNo); if (dupIdx >= 0) state.draftAttendees[dupIdx] = entry; else state.draftAttendees.push(entry); } await upsertPersonnelToCloud(entry); clearAttendeeInputs(); renderLectureDraftTable(); showToast(`${svcNo} Shared Cloud DB වෙත Save විය.`); };
 
         function renderLectureDraftTable() { lectureDraftTableBody.innerHTML = state.draftAttendees.map((r, i) => `<tr><td class="p-1.5">${i+1}</td><td class="p-1.5 font-mono text-emerald-300 underline cursor-pointer" onclick="loadDraftRowToInputs(${i})">${escapeHtml(r.svcNo)}</td><td class="p-1.5">${escapeHtml(r.rank)}</td><td class="p-1.5">${escapeHtml(r.name)}</td><td class="p-1.5">${escapeHtml(r.unit)}</td><td class="p-1.5">${escapeHtml(r.workingPlace)}</td><td class="p-1.5">${escapeHtml(r.sfhq)}</td><td class="p-1.5">${escapeHtml(r.div)}</td><td class="p-1.5">${escapeHtml(r.bde)}</td><td class="p-1.5"><button type="button" onclick="deleteDraftRow(${i})" class="p-1 text-red-400 rounded"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td></tr>`).join(''); lucide.createIcons(); }
         window.toggleFindReplacePanel = () => { findReplacePanel.classList.toggle('hidden'); findCursor = -1; findReplaceStatus.textContent = ''; lucide.createIcons(); };
@@ -1930,57 +1910,10 @@
         window.replaceNextMatch = () => { const findVal = findWhatInput.value, repVal = replaceWithInput.value; if (!findVal) return; const targets = getReplaceableTargets(), needle = findVal.toLowerCase(); for (let step = 1; step <= targets.length; step++) { const idx = (findCursor + step) % targets.length, t = targets[idx]; const cur = t.type === 'meta' ? (t.el.value || '') : String(state.draftAttendees[t.rIdx][t.f] || ''); if (cur.toLowerCase().includes(needle)) { const pos = cur.toLowerCase().indexOf(needle), nv = cur.slice(0,pos)+repVal+cur.slice(pos+findVal.length); if (t.type==='meta') t.el.value = nv; else state.draftAttendees[t.rIdx][t.f] = nv; findCursor = idx; renderLectureDraftTable(); findReplaceStatus.textContent = '1 match replaced.'; return; } } };
         window.replaceAllMatches = () => { const findVal = findWhatInput.value, repVal = replaceWithInput.value; if (!findVal) return; const regex = new RegExp(findVal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'); let count = 0; ['lecTopicInput','lecLecturerInput','lecVenueInput','lecDateInput','lecTimeInput'].forEach(id=>{const el=document.getElementById(id); const m=(el.value||'').match(regex); if(m){count+=m.length; el.value=el.value.replace(regex,repVal);}}); const f = ['svcNo','rank','name','unit','workingPlace','sfhq','div','bde']; state.draftAttendees.forEach(r=>f.forEach(field=>{const cur=String(r[field]||''); const m=cur.match(regex); if(m){count+=m.length; r[field]=cur.replace(regex,repVal);}})); renderLectureDraftTable(); findReplaceStatus.textContent = count ? `${count} matches replaced.` : 'Match හමු නොවීය.'; };
 
-        window.saveLectureSessionToCloudAndSheet = async () => {
-            const oldId = editingLectureSessionId.value, sessionId = oldId && !oldId.startsWith('sheet_blk_') ? oldId : `lec_${Date.now()}`;
-            const sessionPayload = { id: sessionId, topic: lecTopicInput.value.trim(), lecturer: lecLecturerInput.value.trim(), venue: lecVenueInput.value.trim(), date: parseLectureDate(lecDateInput.value.trim()).label, time: lecTimeInput.value.trim(), rows: state.draftAttendees, updatedBy: state.currentUser?.regNo || 'OPERATOR', updatedAtMs: Date.now() };
-            if (!sessionPayload.topic) return showToast('දේශණය (Topic) ඇතුළත් කරන්න.');
-            sentGoogleSheetBtn.disabled = true; sentGoogleSheetBtn.textContent = 'Saving & Syncing...';
-            lockedLectureIds.add(sessionId); saveLockedIds();
-            await syncUniquePersonnelToMaster(state.draftAttendees);
-            await setDoc(doc(db, 'lecture_sessions', sessionId), sessionPayload, { merge: true });
-            if (oldId && oldId.startsWith('sheet_blk_')) sheetFetchedSessions = sheetFetchedSessions.filter(s => s.id !== oldId);
-            const idx = state.lectureSessions.findIndex(x => x.id === oldId || x.id === sessionId);
-            if (idx >= 0) state.lectureSessions[idx] = sessionPayload; else state.lectureSessions.unshift(sessionPayload);
-            saveLectureCache(state.lectureSessions);
-            mergeAndRenderLectures(state.lectureSessions.filter(s => !String(s.id).startsWith('sheet_blk_')));
-            const sheetSentOk = await pushAllSessionsToGoogleSheet(state.lectureSessions, false);
-            sentGoogleSheetBtn.disabled = false; sentGoogleSheetBtn.textContent = 'Save & Sync Google Sheet';
-            closeLectureEditorModal(); showToast(sheetSentOk ? 'Saved & Synced to Google Sheet!' : 'Saved to Cloud!');
-        };
+        window.saveLectureSessionToCloudAndSheet = async () => { const oldId = editingLectureSessionId.value, sessionId = oldId && !oldId.startsWith('sheet_blk_') ? oldId : `lec_${Date.now()}`; const sessionPayload = { id: sessionId, topic: lecTopicInput.value.trim(), lecturer: lecLecturerInput.value.trim(), venue: lecVenueInput.value.trim(), date: parseLectureDate(lecDateInput.value.trim()).label, time: lecTimeInput.value.trim(), rows: state.draftAttendees, updatedBy: state.currentUser?.regNo || 'OPERATOR', updatedAtMs: Date.now() }; if (!sessionPayload.topic) return showToast('දේශණය (Topic) ඇතුළත් කරන්න.'); sentGoogleSheetBtn.disabled = true; sentGoogleSheetBtn.textContent = 'Saving & Syncing...'; lockedLectureIds.add(sessionId); saveLockedIds(); await syncUniquePersonnelToMaster(state.draftAttendees); await setDoc(doc(db, 'lecture_sessions', sessionId), sessionPayload, { merge: true }); if (oldId && oldId.startsWith('sheet_blk_')) sheetFetchedSessions = sheetFetchedSessions.filter(s => s.id !== oldId); const idx = state.lectureSessions.findIndex(x => x.id === oldId || x.id === sessionId); if (idx >= 0) state.lectureSessions[idx] = sessionPayload; else state.lectureSessions.unshift(sessionPayload); saveLectureCache(state.lectureSessions); mergeAndRenderLectures(state.lectureSessions.filter(s => !String(s.id).startsWith('sheet_blk_'))); const sheetSentOk = await pushAllSessionsToGoogleSheet(state.lectureSessions, false); sentGoogleSheetBtn.disabled = false; sentGoogleSheetBtn.textContent = 'Save & Sync Google Sheet'; closeLectureEditorModal(); showToast(sheetSentOk ? 'Saved & Synced to Google Sheet!' : 'Saved to Cloud!'); };
+        window.deleteLectureSession = (id) => { openConfirmModal('දේශණය ඉවත් කරන්නද?', 'App එකෙන් සහ Google Sheet එකෙන් මෙම දේශණය ඉවත් වේ.', async (ok) => { if (!ok) return; if (!id.startsWith('sheet_blk_') && !id.startsWith('sheet_raw_')) await deleteDoc(doc(db, 'lecture_sessions', id)).catch(() => {}); lockedLectureIds.delete(id); saveLockedIds(); state.lectureSessions = state.lectureSessions.filter(s => s.id !== id); sheetFetchedSessions = sheetFetchedSessions.filter(s => s.id !== id); cloudFetchedSessions = cloudFetchedSessions.filter(s => s.id !== id); saveLectureCache(state.lectureSessions); rebuildYearAndDateFilterOptions(state.lectureSessions); renderLectureSessions(); const sheetSentOk = await pushAllSessionsToGoogleSheet(state.lectureSessions, true); showToast(sheetSentOk ? 'Deleted from App & Google Sheet.' : 'Removed.'); }); };
 
-        window.deleteLectureSession = (id) => {
-            openConfirmModal('දේශණය ඉවත් කරන්නද?', 'App එකෙන් සහ Google Sheet එකෙන් මෙම දේශණය ඉවත් වේ.', async (ok) => {
-                if (!ok) return;
-                if (!id.startsWith('sheet_blk_') && !id.startsWith('sheet_raw_')) await deleteDoc(doc(db, 'lecture_sessions', id)).catch(() => {});
-                lockedLectureIds.delete(id); saveLockedIds();
-                state.lectureSessions = state.lectureSessions.filter(s => s.id !== id);
-                sheetFetchedSessions = sheetFetchedSessions.filter(s => s.id !== id);
-                cloudFetchedSessions = cloudFetchedSessions.filter(s => s.id !== id);
-                saveLectureCache(state.lectureSessions); rebuildYearAndDateFilterOptions(state.lectureSessions); renderLectureSessions();
-                const sheetSentOk = await pushAllSessionsToGoogleSheet(state.lectureSessions, true);
-                showToast(sheetSentOk ? 'Deleted from App & Google Sheet.' : 'Removed.');
-            });
-        };
-
-        function buildLecturesWorkbook(sessionsAsc, sheetName = 'LECTURES') {
-            const ws = {}, merges = [], rowsMeta = []; let rowIdx = 0;
-            const thinBorder = { top: { style: 'thin', color: { rgb: '000000' } }, bottom: { style: 'thin', color: { rgb: '000000' } }, left: { style: 'thin', color: { rgb: '000000' } }, right: { style: 'thin', color: { rgb: '000000' } } };
-            const colLens = [4, 7, 16, 11, 26, 15, 18, 16, 12, 10];
-            const setCell = (r, c, v, opts = {}) => { const addr = XLSX.utils.encode_cell({ r, c }), valStr = String(v ?? ''); ws[addr] = { v: v ?? '', t: typeof v === 'number' ? 'n' : 's', s: { font: { name: 'Noto Sans Sinhala', sz: 10, bold: Boolean(opts.bold) }, alignment: { vertical: 'center', horizontal: opts.align || 'left', wrapText: true }, border: opts.border ? thinBorder : undefined, fill: opts.fill ? { fgColor: { rgb: opts.fill } } : undefined } }; if (!opts.skipWidth && !opts.merged) colLens[c] = Math.max(colLens[c] || 8, Math.min(valStr.length + 4, 42)); rowsMeta[r] = Math.max(rowsMeta[r] || 20, valStr.length > 38 ? 30 : 21); };
-            sessionsAsc.forEach((s, bIdx) => {
-                if (bIdx > 0) { rowsMeta[rowIdx] = 14; rowIdx += 1; }
-                const meta = [`දේශණය -: ${fmToUnicode(s.topic || '')}`, `දේශකයා -: ${fmToUnicode(s.lecturer || '-')}`, `ස්ථානය -: ${fmToUnicode(s.venue || '-')}`, `දිනය -: ${parseLectureDate(s.date).label}`, `වේලාව -: ${fmToUnicode(s.time || '-')}`];
-                meta.forEach((txt, i) => { const r = rowIdx + i; setCell(r, 1, txt, { bold: i === 0, border: true, fill: i === 0 ? 'EEF2FF' : undefined, skipWidth: true }); for (let c = 2; c <= 9; c++) setCell(r, c, '', { border: true, fill: i === 0 ? 'EEF2FF' : undefined, merged: true }); merges.push({ s: { r, c: 1 }, e: { r, c: 9 } }); rowsMeta[r] = Math.max(rowsMeta[r] || 22, txt.length > 55 ? 32 : 23); });
-                rowIdx += meta.length;
-                ['S/N','Svc no','Rank','Name','Unit','Working Place','SFHQ','DIV','BDE'].forEach((h, i) => setCell(rowIdx, 1 + i, h, { bold: true, border: true, fill: 'E2E8F0', align: i === 0 ? 'center' : 'left' }));
-                rowIdx += 1;
-                (s.rows || []).forEach((r, i) => { [i+1, r.svcNo||'', r.rank||'', fmToUnicode(r.name||''), r.unit||'', fmToUnicode(r.workingPlace||''), r.sfhq||'', r.div||'', r.bde||'-'].forEach((val, cOff) => setCell(rowIdx, 1 + cOff, val, { border: true, align: cOff === 0 ? 'center' : 'left' })); rowIdx += 1; });
-            });
-            ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: Math.max(0, rowIdx - 1), c: 9 } });
-            ws['!merges'] = merges; ws['!cols'] = colLens.map(wch => ({ wch })); ws['!rows'] = rowsMeta.map(hpt => ({ hpt: hpt || 20 }));
-            const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, sheetName); return wb;
-        }
-
+        function buildLecturesWorkbook(sessionsAsc, sheetName = 'LECTURES') { const ws = {}, merges = [], rowsMeta = []; let rowIdx = 0; const thinBorder = { top: { style: 'thin', color: { rgb: '000000' } }, bottom: { style: 'thin', color: { rgb: '000000' } }, left: { style: 'thin', color: { rgb: '000000' } }, right: { style: 'thin', color: { rgb: '000000' } } }; const colLens = [4, 7, 16, 11, 26, 15, 18, 16, 12, 10]; const setCell = (r, c, v, opts = {}) => { const addr = XLSX.utils.encode_cell({ r, c }), valStr = String(v ?? ''); ws[addr] = { v: v ?? '', t: typeof v === 'number' ? 'n' : 's', s: { font: { name: 'Noto Sans Sinhala', sz: 10, bold: Boolean(opts.bold) }, alignment: { vertical: 'center', horizontal: opts.align || 'left', wrapText: true }, border: opts.border ? thinBorder : undefined, fill: opts.fill ? { fgColor: { rgb: opts.fill } } : undefined } }; if (!opts.skipWidth && !opts.merged) colLens[c] = Math.max(colLens[c] || 8, Math.min(valStr.length + 4, 42)); rowsMeta[r] = Math.max(rowsMeta[r] || 20, valStr.length > 38 ? 30 : 21); }; sessionsAsc.forEach((s, bIdx) => { if (bIdx > 0) { rowsMeta[rowIdx] = 14; rowIdx += 1; } const meta = [`දේශණය -: ${fmToUnicode(s.topic || '')}`, `දේශකයා -: ${fmToUnicode(s.lecturer || '-')}`, `ස්ථානය -: ${fmToUnicode(s.venue || '-')}`, `දිනය -: ${parseLectureDate(s.date).label}`, `වේලාව -: ${fmToUnicode(s.time || '-')}`]; meta.forEach((txt, i) => { const r = rowIdx + i; setCell(r, 1, txt, { bold: i === 0, border: true, fill: i === 0 ? 'EEF2FF' : undefined, skipWidth: true }); for (let c = 2; c <= 9; c++) setCell(r, c, '', { border: true, fill: i === 0 ? 'EEF2FF' : undefined, merged: true }); merges.push({ s: { r, c: 1 }, e: { r, c: 9 } }); rowsMeta[r] = Math.max(rowsMeta[r] || 22, txt.length > 55 ? 32 : 23); }); rowIdx += meta.length; ['S/N','Svc no','Rank','Name','Unit','Working Place','SFHQ','DIV','BDE'].forEach((h, i) => setCell(rowIdx, 1 + i, h, { bold: true, border: true, fill: 'E2E8F0', align: i === 0 ? 'center' : 'left' })); rowIdx += 1; (s.rows || []).forEach((r, i) => { [i+1, r.svcNo||'', r.rank||'', fmToUnicode(r.name||''), r.unit||'', fmToUnicode(r.workingPlace||''), r.sfhq||'', r.div||'', r.bde||'-'].forEach((val, cOff) => setCell(rowIdx, 1 + cOff, val, { border: true, align: cOff === 0 ? 'center' : 'left' })); rowIdx += 1; }); }); ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: Math.max(0, rowIdx - 1), c: 9 } }); ws['!merges'] = merges; ws['!cols'] = colLens.map(wch => ({ wch })); ws['!rows'] = rowsMeta.map(hpt => ({ hpt: hpt || 20 })); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, sheetName); return wb; }
         window.downloadLecturesExcel = () => { const filtered = getFilteredLectureSessions(); if (!filtered.length) return showToast('දේශණ දත්ත නොමැත.'); XLSX.writeFile(buildLecturesWorkbook(sortSessionsChronologically(filtered, false), 'LECTURES'), `Vistha_Lectures_${new Date().toISOString().split('T')[0]}.xlsx`); showToast('Excel Downloaded'); };
         window.downloadSingleLectureExcel = (sessionId) => { const s = state.lectureSessions.find(x => x.id === sessionId); if (!s) return; XLSX.writeFile(buildLecturesWorkbook([s], 'LECTURE'), `Lecture_${parseLectureDate(s.date).key}.xlsx`); showToast('Excel Downloaded'); };
         window.downloadLecturesPdf = () => { const filtered = getFilteredLectureSessions(); if (!filtered.length) return showToast('දේශණ දත්ත නොමැත.'); const orderedAsc = sortSessionsChronologically(filtered, false); const dates = orderedAsc.map(s => parseLectureDate(s.date).label).filter(d => d && d !== '-'); const rangeText = dates.length ? `${dates[0]} සිට ${dates[dates.length - 1]} දක්වා` : '-'; const bannerTitle = state.customLectureTitle || 'දේශණ නාමලේඛණය (දින පිළිවෙලට)'; printReportRoot.innerHTML = `<div class="pdf-banner"><div><b>${escapeHtml(bannerTitle)}</b></div><div>නිවැරදි දේශන ගණන: <b>${orderedAsc.length}</b> | කාලසීමාව: <b>${escapeHtml(rangeText)}</b></div></div>${orderedAsc.map(s => `<div class="pdf-block"><div><b>දේශණය -:</b> ${escapeHtml(fmToUnicode(s.topic))}</div><div><b>දේශකයා -:</b> ${escapeHtml(fmToUnicode(s.lecturer))} | <b>ස්ථානය -:</b> <span class="pdf-venue-clean">${escapeHtml(fmToUnicode(s.venue))}</span></div><div><b>දිනය -:</b> ${escapeHtml(parseLectureDate(s.date).label)} | <b>වේලාව -:</b> ${escapeHtml(fmToUnicode(s.time))}</div><table class="pdf-table"><thead><tr><th>S/N</th><th>Svc No</th><th>Rank</th><th>Name</th><th>Unit</th><th>Working Place</th><th>SFHQ</th><th>DIV</th><th>BDE</th></tr></thead><tbody>${(s.rows||[]).map((r,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(r.svcNo)}</td><td>${escapeHtml(r.rank)}</td><td>${escapeHtml(fmToUnicode(r.name))}</td><td>${escapeHtml(r.unit)}</td><td>${escapeHtml(fmToUnicode(r.workingPlace))}</td><td>${escapeHtml(r.sfhq)}</td><td>${escapeHtml(r.div)}</td><td>${escapeHtml(r.bde||'-')}</td></tr>`).join('')}</tbody></table></div>`).join('')}`; setTimeout(() => window.print(), 200); };
@@ -1994,145 +1927,18 @@
         window.deleteTempVehicle = (id,no) => openConfirmModal('Remove',no,async(ok)=>{if(ok)await deleteDoc(doc(db,'temp_vehicles',id));});
         window.renderTempVehicles = () => { const q = tempSearchInput.value.trim().toLowerCase(), df = tempDateFilter.value; const list = state.tempVehicles.filter(v => (!df||v.entryDateISO===df)&&(!q||[v.vehicleNo,v.regNo,v.name,v.unit].some(x=>(x||'').toLowerCase().includes(q)))); tempEmptyState.classList.toggle('hidden',list.length>0); tempVehiclesContainer.innerHTML = list.map(v=>{ const tel = String(v.phone||'').replace(/[^0-9+]/g,''); return `<div class="app-card border rounded-2xl p-3 flex justify-between items-start gap-2"><div class="space-y-0.5"><b class="font-mono text-emerald-300">${escapeHtml(v.vehicleNo)}</b> (${escapeHtml(v.vehicleType)}) — ${escapeHtml(v.rank||'-')} ${escapeHtml(v.name)}<div class="text-slate-400">Reg: ${escapeHtml(v.regNo)} | Unit: ${escapeHtml(v.unit)} | Duty: ${escapeHtml(v.dutyStation||'-')} | Tel: ${tel?`<a href="tel:${tel}" class="text-cyan-300 underline font-bold">${escapeHtml(v.phone)}</a>`:'-'}</div></div><button onclick="deleteTempVehicle('${v.id}','${escapeHtml(v.vehicleNo)}')" class="px-2 py-1 bg-red-950 text-red-300 rounded-lg font-bold shrink-0">Del</button></div>`; }).join(''); };
 
-        window.fetchOfficeSheet = async (showMsg=false) => {
-            const parsed = parseGoogleSheetUrl(state.officeSheetUrl); if(!parsed) return;
-            const res = await fetch(`https://docs.google.com/spreadsheets/d/${parsed.sheetId}/export?format=csv${parsed.gid?`&gid=${parsed.gid}`:''}&_t=${Date.now()}`); if(!res.ok) return;
-            const rows = parseCsvLines(await res.text());
-            if (!rows.length) return;
-            const headers = rows[0].map((h, i) => h || `Column ${i + 1}`);
-            state.officeSheetHeaders = headers;
-            state.officeVehicles = rows.slice(1).filter(r => r.some(Boolean)).map((r, idx) => {
-                const extra = {};
-                headers.forEach((h, i) => { extra[h] = r[i] || ''; });
-                return {
-                    id: idx,
-                    vehicleNo: (r[0] || '').toUpperCase(),
-                    vehicleType: r[1] || 'Other',
-                    regNo: r[2] || '-',
-                    rank: r[3] || '-',
-                    name: r[4] || '-',
-                    unit: r[5] || '-',
-                    dutyStation: r[6] || '-',
-                    phone: r[7] || '',
-                    extra
-                };
-            });
-            officeLastUpdatedText.textContent = `Updated: ${new Date().toLocaleTimeString('si-LK')}`;
-            renderOfficeVehicles(); updateSummaryCounters();
-            if (!verifyPdfView.classList.contains('hidden')) runVehicleVerification();
-            if(showMsg) showToast('Synced');
-        };
+        window.fetchOfficeSheet = async (showMsg=false) => { const parsed = parseGoogleSheetUrl(state.officeSheetUrl); if(!parsed) return; const res = await fetch(`https://docs.google.com/spreadsheets/d/${parsed.sheetId}/export?format=csv${parsed.gid?`&gid=${parsed.gid}`:''}&_t=${Date.now()}`); if(!res.ok) return; const rows = parseCsvLines(await res.text()); if (!rows.length) return; const headers = rows[0].map((h, i) => h || `Column ${i + 1}`); state.officeSheetHeaders = headers; state.officeVehicles = rows.slice(1).filter(r => r.some(Boolean)).map((r, idx) => { const extra = {}; headers.forEach((h, i) => { extra[h] = r[i] || ''; }); return { id: idx, vehicleNo: (r[0] || '').toUpperCase(), vehicleType: r[1] || 'Other', regNo: r[2] || '-', rank: r[3] || '-', name: r[4] || '-', unit: r[5] || '-', dutyStation: r[6] || '-', phone: r[7] || '', extra }; }); officeLastUpdatedText.textContent = `Updated: ${new Date().toLocaleTimeString('si-LK')}`; renderOfficeVehicles(); updateSummaryCounters(); if (!verifyPdfView.classList.contains('hidden')) runVehicleVerification(); if(showMsg) showToast('Synced'); };
+        window.renderOfficeVehicles = () => { const q = officeSearchInput.value.trim().toLowerCase(); const list = state.officeVehicles.filter(v => !q || Object.values(v.extra || {}).some(x => String(x || '').toLowerCase().includes(q))); officeVehiclesContainer.innerHTML = list.map(v => { const entries = Object.entries(v.extra || {}).filter(([, val]) => String(val || '').trim() !== ''); return `<div class="app-card border border-emerald-700/40 rounded-2xl p-3 space-y-1.5"><div class="font-extrabold text-emerald-300 font-mono">${escapeHtml(v.vehicleNo)} <span class="text-slate-400 font-sans font-normal">(${escapeHtml(v.vehicleType)})</span></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-slate-300">${entries.map(([k, val]) => { const isPhone = /phone|tel|contact|mobile|දුරකථන/i.test(k) || /^\+?\d[\d\s-]{6,}$/.test(String(val).trim()); const telClean = String(val).replace(/[^0-9+]/g, ''); const renderedVal = isPhone && telClean ? `<a href="tel:${telClean}" class="text-cyan-300 underline font-bold">${escapeHtml(val)}</a>` : escapeHtml(val); return `<div><span class="text-slate-400">${escapeHtml(k)}:</span> <b>${renderedVal}</b></div>`; }).join('')}</div></div>`; }).join(''); };
 
-        window.renderOfficeVehicles = () => {
-            const q = officeSearchInput.value.trim().toLowerCase();
-            const list = state.officeVehicles.filter(v => !q || Object.values(v.extra || {}).some(x => String(x || '').toLowerCase().includes(q)));
-            officeVehiclesContainer.innerHTML = list.map(v => {
-                const entries = Object.entries(v.extra || {}).filter(([, val]) => String(val || '').trim() !== '');
-                return `<div class="app-card border border-emerald-700/40 rounded-2xl p-3 space-y-1.5">
-                    <div class="font-extrabold text-emerald-300 font-mono">${escapeHtml(v.vehicleNo)} <span class="text-slate-400 font-sans font-normal">(${escapeHtml(v.vehicleType)})</span></div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-slate-300">
-                        ${entries.map(([k, val]) => {
-                            const isPhone = /phone|tel|contact|mobile|දුරකථන/i.test(k) || /^\+?\d[\d\s-]{6,}$/.test(String(val).trim());
-                            const telClean = String(val).replace(/[^0-9+]/g, '');
-                            const renderedVal = isPhone && telClean ? `<a href="tel:${telClean}" class="text-cyan-300 underline font-bold">${escapeHtml(val)}</a>` : escapeHtml(val);
-                            return `<div><span class="text-slate-400">${escapeHtml(k)}:</span> <b>${renderedVal}</b></div>`;
-                        }).join('')}
-                    </div>
-                </div>`;
-            }).join('');
-        };
-
-        // VEHICLE SEARCH BOX + ENTER TO ADD + GROUPED PDF + MISSING TEMP CLEANUP
-        window.renderVehicleSearchMatches = () => {
-            const raw = (vehicleSearchBoxInput.value || '').trim();
-            const needle = norm(raw);
-            if (!needle) { vehicleSearchMatchesBox.classList.add('hidden'); return; }
-            const appMatches = state.officeVehicles.filter(v => norm(v.vehicleNo).includes(needle)).map(v => ({ ...v, _src: 'Approved' }));
-            const tempMatches = state.tempVehicles.filter(v => norm(v.vehicleNo).includes(needle)).map(v => ({ ...v, _src: 'Temporary' }));
-            const combined = [...appMatches, ...tempMatches].slice(0, 10);
-            if (!combined.length) { vehicleSearchMatchesBox.classList.add('hidden'); return; }
-            vehicleSearchMatchesBox.innerHTML = combined.map(v => `<button type="button" onclick="pickSearchedVehicle('${escapeHtml(v.vehicleNo)}')" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-slate-800 flex items-center justify-between gap-2"><span><b class="font-mono text-emerald-300">${escapeHtml(v.vehicleNo)}</b> • ${escapeHtml(v.vehicleType)} • ${escapeHtml(v.name)}</span><span class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-bold">${v._src}</span></button>`).join('');
-            vehicleSearchMatchesBox.classList.remove('hidden');
-        };
-        window.pickSearchedVehicle = (no) => {
-            appendVehicleNoToTextarea(no);
-            vehicleSearchBoxInput.value = '';
-            vehicleSearchMatchesBox.classList.add('hidden');
-        };
-        window.handleVehicleSearchKeydown = (e) => {
-            if (e.key === 'Enter') { e.preventDefault(); addSearchedVehicleToLot(); }
-        };
-        window.addSearchedVehicleToLot = () => {
-            const raw = (vehicleSearchBoxInput.value || '').trim().toUpperCase();
-            if (!raw) return;
-            appendVehicleNoToTextarea(raw);
-            vehicleSearchBoxInput.value = '';
-            vehicleSearchMatchesBox.classList.add('hidden');
-        };
-        function appendVehicleNoToTextarea(no) {
-            const cur = verifyNumbersInput.value.trim();
-            verifyNumbersInput.value = cur ? `${cur}\n${no}` : no;
-            runVehicleVerification();
-        }
-
+        window.renderVehicleSearchMatches = () => { const raw = (vehicleSearchBoxInput.value || '').trim(); const needle = norm(raw); if (!needle) { vehicleSearchMatchesBox.classList.add('hidden'); return; } const appMatches = state.officeVehicles.filter(v => norm(v.vehicleNo).includes(needle)).map(v => ({ ...v, _src: 'Approved' })); const tempMatches = state.tempVehicles.filter(v => norm(v.vehicleNo).includes(needle)).map(v => ({ ...v, _src: 'Temporary' })); const combined = [...appMatches, ...tempMatches].slice(0, 10); if (!combined.length) { vehicleSearchMatchesBox.classList.add('hidden'); return; } vehicleSearchMatchesBox.innerHTML = combined.map(v => `<button type="button" onclick="pickSearchedVehicle('${escapeHtml(v.vehicleNo)}')" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-slate-800 flex items-center justify-between gap-2"><span><b class="font-mono text-emerald-300">${escapeHtml(v.vehicleNo)}</b> • ${escapeHtml(v.vehicleType)} • ${escapeHtml(v.name)}</span><span class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-bold">${v._src}</span></button>`).join(''); vehicleSearchMatchesBox.classList.remove('hidden'); };
+        window.pickSearchedVehicle = (no) => { appendVehicleNoToTextarea(no); vehicleSearchBoxInput.value = ''; vehicleSearchMatchesBox.classList.add('hidden'); };
+        window.handleVehicleSearchKeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); addSearchedVehicleToLot(); } };
+        window.addSearchedVehicleToLot = () => { const raw = (vehicleSearchBoxInput.value || '').trim().toUpperCase(); if (!raw) return; appendVehicleNoToTextarea(raw); vehicleSearchBoxInput.value = ''; vehicleSearchMatchesBox.classList.add('hidden'); };
+        function appendVehicleNoToTextarea(no) { const cur = verifyNumbersInput.value.trim(); verifyNumbersInput.value = cur ? `${cur}\n${no}` : no; runVehicleVerification(); }
         window.clearVerifyInput = () => { verifyNumbersInput.value=''; vehicleSearchBoxInput.value=''; vehicleSearchMatchesBox.classList.add('hidden'); runVehicleVerification(); };
-        window.runVehicleVerification = () => {
-            const tokens = [...new Set(verifyNumbersInput.value.split(/[\n,]+/).map(s=>s.trim().toUpperCase()).filter(Boolean))];
-            const entered = new Set(tokens.map(norm));
-            const officeMatched = state.officeVehicles.filter(v => entered.has(norm(v.vehicleNo)));
-            const tempMatched = state.tempVehicles.filter(v => entered.has(norm(v.vehicleNo)));
-            const foundNorm = new Set([...officeMatched, ...tempMatched].map(v => norm(v.vehicleNo)));
-            const notFoundList = tokens.filter(t => !foundNorm.has(norm(t)));
-            const missingTempInLot = tokens.length ? state.tempVehicles.filter(v => !entered.has(norm(v.vehicleNo))) : [];
-            state.lastVerifyData = { officeMatched, tempMatched, missingTempInLot, notFoundList };
-            verifyMatchSummary.textContent = `Approved: ${officeMatched.length} | Temp: ${tempMatched.length} | Missing: ${missingTempInLot.length} | Not Found: ${notFoundList.length}`;
-
-            const renderCards = (title, items, colorClass) => !items.length ? '' : `<div class="app-card border rounded-2xl p-3 space-y-1.5"><div class="font-extrabold ${colorClass}">${title} (${items.length})</div>${items.map(v => `<div class="bg-slate-950/60 border border-slate-800 rounded-lg px-2.5 py-1.5 flex justify-between items-center"><span><b class="font-mono">${escapeHtml(v.vehicleNo)}</b> • ${escapeHtml(v.vehicleType)} • ${escapeHtml(v.name)} (${escapeHtml(v.unit)})</span></div>`).join('')}</div>`;
-
-            const missingTempHtml = !missingTempInLot.length ? '' : `<div class="app-card border border-amber-500/60 rounded-2xl p-3 space-y-2">
-                <div class="flex items-center justify-between gap-2 flex-wrap">
-                    <span class="font-extrabold text-amber-300">Search නොකළ Temporary වාහන (${missingTempInLot.length})</span>
-                    <button type="button" onclick="deleteAllMissingTempVehicles()" class="px-2.5 py-1 bg-red-600 text-white rounded-lg font-extrabold">Remove All</button>
-                </div>
-                ${missingTempInLot.map(v => `<div class="bg-slate-950/70 border border-slate-800 rounded-lg px-2.5 py-1.5 flex justify-between items-center gap-2"><span><b class="font-mono text-amber-300">${escapeHtml(v.vehicleNo)}</b> • ${escapeHtml(v.vehicleType)} • ${escapeHtml(v.name)}</span><button type="button" onclick="deleteTempVehicle('${v.id}','${escapeHtml(v.vehicleNo)}')" class="px-2 py-0.5 bg-red-950 text-red-300 rounded font-bold">Remove</button></div>`).join('')}
-            </div>`;
-
-            verifyResultsPreview.innerHTML =
-                renderCards('Approved Vehicles', officeMatched, 'text-emerald-300') +
-                renderCards('Temporary Vehicles', tempMatched, 'text-cyan-300') +
-                (notFoundList.length ? `<div class="app-card border border-red-500/50 rounded-2xl p-3"><div class="font-extrabold text-red-300">Approved / Temporary නොවන වාහන (${notFoundList.length})</div><div class="font-mono text-slate-200 mt-1">${escapeHtml(notFoundList.join(', '))}</div></div>` : '') +
-                missingTempHtml;
-        };
-
-        window.deleteAllMissingTempVehicles = () => {
-            const list = state.lastVerifyData.missingTempInLot || [];
-            if (!list.length) return;
-            openConfirmModal('සියල්ල ඉවත් කරන්නද?', `Search නොකළ Temporary වාහන ${list.length}ක් App එකෙන් ඉවත් වේ.`, async (ok) => {
-                if (!ok) return;
-                for (const v of list) await deleteDoc(doc(db, 'temp_vehicles', v.id)).catch(() => {});
-                showToast(`${list.length} Temporary vehicles removed.`);
-            });
-        };
-
-        window.downloadGroupedPdf = () => {
-            const { officeMatched, tempMatched, notFoundList } = state.lastVerifyData;
-            const allMatched = [...officeMatched.map(v => ({ ...v, _status: 'Approved' })), ...tempMatched.map(v => ({ ...v, _status: 'Temporary' }))];
-            const typeMap = new Map();
-            allMatched.forEach(v => {
-                const t = v.vehicleType || 'Other';
-                if (!typeMap.has(t)) typeMap.set(t, { type: t, total: 0, approved: 0, temp: 0, items: [] });
-                const g = typeMap.get(t);
-                g.total++;
-                if (v._status === 'Approved') g.approved++; else g.temp++;
-                g.items.push(v);
-            });
-            const summaryRows = [...typeMap.values()].map(g => `<tr><td>${escapeHtml(g.type)}</td><td>${g.total}</td><td>${g.approved}</td><td>${g.temp}</td></tr>`).join('');
-            const groupedBlocks = [...typeMap.values()].map(g => `<div class="pdf-block"><div><b>${escapeHtml(g.type)}</b> — Total: <b>${g.total}</b> | Approved: <b>${g.approved}</b> | Temporary: <b>${g.temp}</b></div><table class="pdf-table"><thead><tr><th>#</th><th>Vehicle No</th><th>Status</th><th>Reg No</th><th>Rank</th><th>Name</th><th>Unit</th></tr></thead><tbody>${g.items.map((v, i) => `<tr><td>${i+1}</td><td>${escapeHtml(v.vehicleNo)}</td><td>${v._status}</td><td>${escapeHtml(v.regNo||'-')}</td><td>${escapeHtml(v.rank||'-')}</td><td>${escapeHtml(v.name||'-')}</td><td>${escapeHtml(v.unit||'-')}</td></tr>`).join('')}</tbody></table></div>`).join('');
-            const notFoundHtml = notFoundList.length ? `<div class="pdf-block"><b>Approved / Temporary නොවන වාහන (${notFoundList.length}):</b> ${escapeHtml(notFoundList.join(', '))}</div>` : '';
-            printReportRoot.innerHTML = `<div class="pdf-banner"><b>වාහන සාරාංශ වාර්තාව</b><div>මුළු ගණන: <b>${allMatched.length}</b> | Approved: <b>${officeMatched.length}</b> | Temporary: <b>${tempMatched.length}</b> | Not Found: <b>${notFoundList.length}</b></div></div><div class="pdf-block"><b>වාහන වර්ග අනුව සාරාංශය</b><table class="pdf-table"><thead><tr><th>වර්ගය</th><th>මුළු ගණන</th><th>Approved</th><th>Temporary</th></tr></thead><tbody>${summaryRows || '<tr><td colspan="4">-</td></tr>'}</tbody></table></div>${groupedBlocks}${notFoundHtml}`;
-            setTimeout(() => window.print(), 200);
-        };
-
+        window.runVehicleVerification = () => { const tokens = [...new Set(verifyNumbersInput.value.split(/[\n,]+/).map(s=>s.trim().toUpperCase()).filter(Boolean))]; const entered = new Set(tokens.map(norm)); const officeMatched = state.officeVehicles.filter(v => entered.has(norm(v.vehicleNo))); const tempMatched = state.tempVehicles.filter(v => entered.has(norm(v.vehicleNo))); const foundNorm = new Set([...officeMatched, ...tempMatched].map(v => norm(v.vehicleNo))); const notFoundList = tokens.filter(t => !foundNorm.has(norm(t))); const missingTempInLot = tokens.length ? state.tempVehicles.filter(v => !entered.has(norm(v.vehicleNo))) : []; state.lastVerifyData = { officeMatched, tempMatched, missingTempInLot, notFoundList }; verifyMatchSummary.textContent = `Approved: ${officeMatched.length} | Temp: ${tempMatched.length} | Missing: ${missingTempInLot.length} | Not Found: ${notFoundList.length}`; const renderCards = (title, items, colorClass) => !items.length ? '' : `<div class="app-card border rounded-2xl p-3 space-y-1.5"><div class="font-extrabold ${colorClass}">${title} (${items.length})</div>${items.map(v => `<div class="bg-slate-950/60 border border-slate-800 rounded-lg px-2.5 py-1.5 flex justify-between items-center"><span><b class="font-mono">${escapeHtml(v.vehicleNo)}</b> • ${escapeHtml(v.vehicleType)} • ${escapeHtml(v.name)} (${escapeHtml(v.unit)})</span></div>`).join('')}</div>`; const missingTempHtml = !missingTempInLot.length ? '' : `<div class="app-card border border-amber-500/60 rounded-2xl p-3 space-y-2"><div class="flex items-center justify-between gap-2 flex-wrap"><span class="font-extrabold text-amber-300">Search නොකළ Temporary වාහන (${missingTempInLot.length})</span><button type="button" onclick="deleteAllMissingTempVehicles()" class="px-2.5 py-1 bg-red-600 text-white rounded-lg font-extrabold">Remove All</button></div>${missingTempInLot.map(v => `<div class="bg-slate-950/70 border border-slate-800 rounded-lg px-2.5 py-1.5 flex justify-between items-center gap-2"><span><b class="font-mono text-amber-300">${escapeHtml(v.vehicleNo)}</b> • ${escapeHtml(v.vehicleType)} • ${escapeHtml(v.name)}</span><button type="button" onclick="deleteTempVehicle('${v.id}','${escapeHtml(v.vehicleNo)}')" class="px-2 py-0.5 bg-red-950 text-red-300 rounded font-bold">Remove</button></div>`).join('')}</div>`; verifyResultsPreview.innerHTML = renderCards('Approved Vehicles', officeMatched, 'text-emerald-300') + renderCards('Temporary Vehicles', tempMatched, 'text-cyan-300') + (notFoundList.length ? `<div class="app-card border border-red-500/50 rounded-2xl p-3"><div class="font-extrabold text-red-300">Approved / Temporary නොවන වාහන (${notFoundList.length})</div><div class="font-mono text-slate-200 mt-1">${escapeHtml(notFoundList.join(', '))}</div></div>` : '') + missingTempHtml; };
+        window.deleteAllMissingTempVehicles = () => { const list = state.lastVerifyData.missingTempInLot || []; if (!list.length) return; openConfirmModal('සියල්ල ඉවත් කරන්නද?', `Search නොකළ Temporary වාහන ${list.length}ක් App එකෙන් ඉවත් වේ.`, async (ok) => { if (!ok) return; for (const v of list) await deleteDoc(doc(db, 'temp_vehicles', v.id)).catch(() => {}); showToast(`${list.length} Temporary vehicles removed.`); }); };
+        window.downloadGroupedPdf = () => { const { officeMatched, tempMatched, notFoundList } = state.lastVerifyData; const allMatched = [...officeMatched.map(v => ({ ...v, _status: 'Approved' })), ...tempMatched.map(v => ({ ...v, _status: 'Temporary' }))]; const typeMap = new Map(); allMatched.forEach(v => { const t = v.vehicleType || 'Other'; if (!typeMap.has(t)) typeMap.set(t, { type: t, total: 0, approved: 0, temp: 0, items: [] }); const g = typeMap.get(t); g.total++; if (v._status === 'Approved') g.approved++; else g.temp++; g.items.push(v); }); const summaryRows = [...typeMap.values()].map(g => `<tr><td>${escapeHtml(g.type)}</td><td>${g.total}</td><td>${g.approved}</td><td>${g.temp}</td></tr>`).join(''); const groupedBlocks = [...typeMap.values()].map(g => `<div class="pdf-block"><div><b>${escapeHtml(g.type)}</b> — Total: <b>${g.total}</b> | Approved: <b>${g.approved}</b> | Temporary: <b>${g.temp}</b></div><table class="pdf-table"><thead><tr><th>#</th><th>Vehicle No</th><th>Status</th><th>Reg No</th><th>Rank</th><th>Name</th><th>Unit</th></tr></thead><tbody>${g.items.map((v, i) => `<tr><td>${i+1}</td><td>${escapeHtml(v.vehicleNo)}</td><td>${v._status}</td><td>${escapeHtml(v.regNo||'-')}</td><td>${escapeHtml(v.rank||'-')}</td><td>${escapeHtml(v.name||'-')}</td><td>${escapeHtml(v.unit||'-')}</td></tr>`).join('')}</tbody></table></div>`).join(''); const notFoundHtml = notFoundList.length ? `<div class="pdf-block"><b>Approved / Temporary නොවන වාහන (${notFoundList.length}):</b> ${escapeHtml(notFoundList.join(', '))}</div>` : ''; printReportRoot.innerHTML = `<div class="pdf-banner"><b>වාහන සාරාංශ වාර්තාව</b><div>මුළු ගණන: <b>${allMatched.length}</b> | Approved: <b>${officeMatched.length}</b> | Temporary: <b>${tempMatched.length}</b> | Not Found: <b>${notFoundList.length}</b></div></div><div class="pdf-block"><b>වාහන වර්ග අනුව සාරාංශය</b><table class="pdf-table"><thead><tr><th>වර්ගය</th><th>මුළු ගණන</th><th>Approved</th><th>Temporary</th></tr></thead><tbody>${summaryRows || '<tr><td colspan="4">-</td></tr>'}</tbody></table></div>${groupedBlocks}${notFoundHtml}`; setTimeout(() => window.print(), 200); };
         window.downloadApprovedVehiclePdf = () => { if(!state.officeVehicles.length&&state.currentUser?.role!=='ADMIN') return showToast('Approved වාහන නොමැත.'); printReportRoot.innerHTML=`<div class="pdf-banner"><b>Approved All Vehicles (${state.officeVehicles.length})</b></div><table class="pdf-table"><thead><tr><th>#</th><th>Vehicle No</th><th>Type</th><th>Reg No</th><th>Rank</th><th>Name</th><th>Unit</th></tr></thead><tbody>${state.officeVehicles.map((v,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(v.vehicleNo)}</td><td>${escapeHtml(v.vehicleType)}</td><td>${escapeHtml(v.regNo)}</td><td>${escapeHtml(v.rank)}</td><td>${escapeHtml(v.name)}</td><td>${escapeHtml(v.unit)}</td></tr>`).join('')}</tbody></table>`; setTimeout(()=>window.print(),200); };
         window.downloadAllTemporaryVehicles = () => { printReportRoot.innerHTML=`<div class="pdf-banner"><b>Temporary Vehicles (${state.tempVehicles.length})</b></div><table class="pdf-table"><thead><tr><th>#</th><th>Vehicle No</th><th>Type</th><th>Reg No</th><th>Rank</th><th>Name</th><th>Unit</th><th>Phone</th></tr></thead><tbody>${state.tempVehicles.map((v,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(v.vehicleNo)}</td><td>${escapeHtml(v.vehicleType)}</td><td>${escapeHtml(v.regNo)}</td><td>${escapeHtml(v.rank)}</td><td>${escapeHtml(v.name)}</td><td>${escapeHtml(v.unit)}</td><td>${escapeHtml(v.phone)}</td></tr>`).join('')}</tbody></table>`; setTimeout(()=>window.print(),200); };
 
@@ -2144,22 +1950,8 @@
         window.toggleUserLectureAccess = async (docId,currentVal) => { await updateDoc(doc(db,'authorized_users',docId),{lectureAccess:!currentVal}); showToast('Access Updated'); };
         window.deleteAdminOperator = (docId,regNo) => openConfirmModal('Remove Operator',regNo,async(ok)=>{if(ok)await deleteDoc(doc(db,'authorized_users',docId));});
         function renderAdminUsersList() { adminUsersList.innerHTML = state.usersList.map(u=>{const docId=u.id||docKeyForReg(u.regNo); return `<div class="bg-slate-950/60 border border-slate-800 p-2 rounded-xl flex justify-between items-center gap-2"><div class="min-w-0"><b>${escapeHtml(u.regNo)}</b> • ${escapeHtml(u.name)} (${escapeHtml(u.email||'')})</div><div class="flex gap-1 shrink-0"><button onclick="adminSendResetPinToOperator('${escapeHtml(docId)}','${escapeHtml(u.regNo)}','${escapeHtml(u.email||'')}')" class="px-2 py-1 bg-amber-500 text-slate-950 rounded-lg font-extrabold">Reset PIN</button><button onclick="toggleUserLectureAccess('${escapeHtml(docId)}',${Boolean(u.lectureAccess)})" class="px-2 py-1 bg-purple-900/60 text-purple-200 rounded-lg font-bold">${u.lectureAccess?'Revoke Lec':'Grant Lec'}</button><button onclick="deleteAdminOperator('${escapeHtml(docId)}','${escapeHtml(u.regNo)}')" class="px-2 py-1 bg-red-950 text-red-300 rounded-lg font-bold">Del</button></div></div>`; }).join(''); }
-
-        window.saveMasterPersonnelManual = async (e) => {
-            e.preventDefault();
-            const svcNo = normalizeSvcKey(dbSvcNo.value);
-            if (!isValidSvcNo(svcNo)) return showToast('නිවැරදි Svc No දාන්න.');
-            await upsertPersonnelToCloud({ svcNo, rank: dbRank.value, name: dbName.value, unit: dbUnit.value, workingPlace: dbWorkPlace.value, sfhq: dbSfhq.value, div: dbDiv.value, bde: dbBde.value || '-' });
-            dbSvcNo.value = ''; dbRank.value = ''; dbName.value = ''; dbUnit.value = ''; dbWorkPlace.value = ''; dbSfhq.value = ''; dbDiv.value = ''; dbBde.value = '';
-            renderAdminMasterNamesList();
-            showToast(`${svcNo} සියලුම Operators ට පෙනෙන ලෙස Save විය!`);
-        };
-
-        window.renderAdminMasterNamesList = () => {
-            const q=(adminMasterNameSearch?.value||'').trim().toLowerCase();
-            const items=[...state.masterPersonnelMap.values()].filter(p=>!q||[p.svcNo,p.name,p.unit,p.rank,p.workingPlace].some(x=>String(x||'').toLowerCase().includes(q)));
-            adminMasterNamesList.innerHTML=items.slice(0,80).map(p=>`<div class="bg-slate-950/60 border border-slate-800 p-2 rounded-xl flex justify-between items-center gap-2"><div class="min-w-0"><b class="font-mono text-emerald-300">${escapeHtml(p.svcNo)}</b> • ${escapeHtml(p.rank)} ${escapeHtml(p.name)} <span class="text-slate-400">(${escapeHtml(p.unit)} • ${escapeHtml(p.updatedBy||'Cloud')})</span></div><button type="button" onclick="permanentlyDeleteMasterPerson('${escapeHtml(p.svcNo)}')" class="px-2.5 py-1 bg-red-600 text-white rounded-lg font-extrabold shrink-0">Delete</button></div>`).join('');
-        };
+        window.saveMasterPersonnelManual = async (e) => { e.preventDefault(); const svcNo = normalizeSvcKey(dbSvcNo.value); if (!isValidSvcNo(svcNo)) return showToast('නිවැරදි Svc No දාන්න.'); await upsertPersonnelToCloud({ svcNo, rank: dbRank.value, name: dbName.value, unit: dbUnit.value, workingPlace: dbWorkPlace.value, sfhq: dbSfhq.value, div: dbDiv.value, bde: dbBde.value || '-' }); dbSvcNo.value = ''; dbRank.value = ''; dbName.value = ''; dbUnit.value = ''; dbWorkPlace.value = ''; dbSfhq.value = ''; dbDiv.value = ''; dbBde.value = ''; renderAdminMasterNamesList(); showToast(`${svcNo} සියලුම Operators ට පෙනෙන ලෙස Save විය!`); };
+        window.renderAdminMasterNamesList = () => { const q=(adminMasterNameSearch?.value||'').trim().toLowerCase(); const items=[...state.masterPersonnelMap.values()].filter(p=>!q||[p.svcNo,p.name,p.unit,p.rank,p.workingPlace].some(x=>String(x||'').toLowerCase().includes(q))); adminMasterNamesList.innerHTML=items.slice(0,80).map(p=>`<div class="bg-slate-950/60 border border-slate-800 p-2 rounded-xl flex justify-between items-center gap-2"><div class="min-w-0"><b class="font-mono text-emerald-300">${escapeHtml(p.svcNo)}</b> • ${escapeHtml(p.rank)} ${escapeHtml(p.name)} <span class="text-slate-400">(${escapeHtml(p.unit)} • ${escapeHtml(p.updatedBy||'Cloud')})</span></div><button type="button" onclick="permanentlyDeleteMasterPerson('${escapeHtml(p.svcNo)}')" class="px-2.5 py-1 bg-red-600 text-white rounded-lg font-extrabold shrink-0">Delete</button></div>`).join(''); };
         window.permanentlyDeleteMasterPerson = (svcNo) => { if(state.currentUser?.role!=='ADMIN') return showToast('Admin only!'); openConfirmModal('ස්ථීරවම නම ඉවත් කරන්නද?',`${svcNo} ඉවත් වේ.`,async(ok)=>{if(!ok)return;const key=normalizeSvcKey(svcNo);state.masterPersonnelMap.delete(key);await deleteDoc(doc(db,'lecture_personnel_master',docKeyForReg(key))).catch(()=>{});updateMasterCountBadges();renderAdminMasterNamesList();showToast('Deleted.');}); };
         window.saveGlobalSheetUrl = async () => { if(state.currentUser?.role!=='ADMIN') return showToast('Admin only!'); const lecDeploy=(adminLectureDeployUrlInput.value||OTP_DEPLOY_URL).trim(); const lecUrl=(adminLectureSheetUrlInput.value||DEFAULT_LECTURE_SHEET_URL).trim(); await setDoc(doc(db,'app_settings','global'),{officeSheetUrl:adminSheetUrlInput.value.trim(),lectureSheetUrl:lecUrl,lectureDeployUrl:lecDeploy},{merge:true}); state.lectureDeployUrl=lecDeploy; state.lectureSheetUrl=lecUrl; state.officeSheetUrl=adminSheetUrlInput.value.trim(); fetchLectureSheet(true); fetchOfficeSheet(true); };
         window.openChatModal = () => { chatModal.classList.remove('hidden'); renderChatMessages(); };
