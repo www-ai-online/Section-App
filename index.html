@@ -73,7 +73,6 @@
         .spin-slow { animation: spin 1.2s linear infinite; }
         @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
-        /* STICKY & SCALED LIVE A4 PREVIEW */
         .sticky-preview-dock {
             position: sticky;
             top: 46px;
@@ -92,9 +91,7 @@
             overflow-x: hidden;
             transition: max-height 0.25s ease;
         }
-        .a4-preview-wrapper.is-expanded {
-            max-height: 55vh;
-        }
+        .a4-preview-wrapper.is-expanded { max-height: 55vh; }
         .a4-paper-sheet {
             background: #ffffff !important;
             color: #000000 !important;
@@ -531,7 +528,6 @@
                         </div>
                     </div>
 
-                    <!-- TAB 1: GENERAL SETTINGS -->
                     <div id="settingGeneralPanel" class="space-y-3">
                         <div class="bg-slate-950/50 border border-slate-800 rounded-xl p-3 space-y-2">
                             <label class="font-extrabold text-purple-300 block">1. දේශණ වාර්තා ප්‍රධාන මාතෘකාව (PDF / Banner Title)</label>
@@ -578,10 +574,7 @@
                         </div>
                     </div>
 
-                    <!-- TAB 2: CREATE CHART TEMPLATE & STICKY LIVE PREVIEW -->
                     <div id="settingSignaturePanel" class="hidden space-y-3">
-
-                        <!-- STICKY TOP LIVE PREVIEW DOCK (ALWAYS VISIBLE WHILE EDITING BELOW) -->
                         <div class="sticky-preview-dock rounded-xl p-2.5 space-y-2">
                             <div class="flex items-center justify-between flex-wrap gap-1.5">
                                 <div class="flex items-center gap-1.5">
@@ -605,7 +598,6 @@
                             </div>
                         </div>
 
-                        <!-- TEMPLATE CONTROLS & COLUMNS -->
                         <div class="bg-slate-950/60 border border-fuchsia-600/50 rounded-xl p-3 space-y-3">
                             <div class="flex items-center justify-between flex-wrap gap-2">
                                 <div class="flex items-center gap-2">
@@ -624,7 +616,6 @@
                                 </div>
                             </div>
 
-                            <!-- Cloud Saved Templates List -->
                             <div class="bg-slate-900/90 border border-fuchsia-500/30 rounded-xl p-2.5 space-y-2">
                                 <div class="flex items-center justify-between flex-wrap gap-2">
                                     <span class="font-extrabold text-amber-300">Saved Cloud Templates (Select / Edit / Delete)</span>
@@ -633,7 +624,6 @@
                                 <div id="savedTemplatesList" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
                             </div>
 
-                            <!-- 1. ප්‍රධාන මාතෘකාව & Table මාතෘකාව -->
                             <div class="grid grid-cols-1 gap-2">
                                 <div>
                                     <label class="text-amber-300 font-bold block mb-0.5">ප්‍රධාන මාතෘකාව (Main Document Heading)</label>
@@ -655,18 +645,14 @@
                                 </div>
                             </div>
 
-                            <!-- 2. TABLE COLUMNS & COLUMN WIDTHS (LOCKED WHEN TEMPLATE IS SELECTED) -->
                             <div class="space-y-2 pt-2 border-t border-slate-800">
                                 <div class="flex items-center justify-between flex-wrap gap-2">
-                                    <div>
-                                        <span class="font-extrabold text-fuchsia-300">Table තීරු මාතෘකා සහ Column පළල (%)</span>
-                                    </div>
+                                    <span class="font-extrabold text-fuchsia-300">Table තීරු මාතෘකා සහ Column පළල (%)</span>
                                     <div class="flex items-center gap-1.5">
                                         <button type="button" id="btnAutoFitCols" onclick="autoNormalizeColumnWidths()" class="px-2.5 py-1 bg-blue-600/30 text-blue-300 border border-blue-500/40 rounded-lg font-bold">Auto Fit 100% (Unlocked Only)</button>
                                         <button type="button" id="btnAddCol" onclick="addSignatureColumn()" class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg font-extrabold">+ Add Column</button>
                                     </div>
                                 </div>
-
                                 <div id="sigColumnsEditorList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
                             </div>
                         </div>
@@ -737,6 +723,8 @@
                 <p id="findReplaceStatus" class="text-slate-400"></p>
             </div>
             <input type="hidden" id="editingLectureSessionId" value="">
+            <input type="hidden" id="editingLectureFingerprint" value="">
+            <input type="hidden" id="editingLectureSheetRowIndex" value="">
             <input type="hidden" id="editingDraftIndex" value="-1">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-slate-950/50 p-3 rounded-xl border border-slate-800">
                 <div class="sm:col-span-2"><label class="text-slate-300 font-bold block mb-0.5">දේශණය *</label><input type="text" id="lecTopicInput" class="w-full px-2.5 py-2 app-input border rounded-xl"></div>
@@ -772,7 +760,7 @@
                     <tbody id="lectureDraftTableBody" class="divide-y divide-slate-800"></tbody>
                 </table>
             </div>
-            <button type="button" id="sentGoogleSheetBtn" onclick="saveLectureSessionToCloudAndSheet()" class="w-full py-3 bg-purple-600 text-white font-extrabold rounded-xl">Save & Sync Google Sheet</button>
+            <button type="button" id="sentGoogleSheetBtn" onclick="saveLectureSessionToCloudAndSheet()" class="w-full py-3 bg-purple-600 text-white font-extrabold rounded-xl">Update & Sync Google Sheet</button>
         </div>
     </div>
 
@@ -932,9 +920,7 @@
         let findCursor = -1, globalFindCursor = -1;
         let pendingUploadSessionId = null, activeViewerSessionId = null, activeViewerPhotoIdx = 0;
         let settingResetOtpCode = null, settingResetOtpExpiresAt = 0, settingResetVerifiedEmail = null;
-        let editingTemplateId = null;
-        let isTemplateEditUnlocked = false;
-        let isPreviewExpanded = false;
+        let editingTemplateId = null, isTemplateEditUnlocked = false, isPreviewExpanded = false;
         let lockedLectureIds = new Set(JSON.parse(localStorage.getItem(LOCKED_IDS_KEY) || '[]'));
 
         function sanitizeSigConfig(raw) {
@@ -961,14 +947,12 @@
             currentUser: null, pendingPinChangeUser: null,
             generatedAdminOtp: null, otpExpiresAt: 0,
             usersList: [], tempVehicles: [],
-            officeSheetUrl: '',
-            officeSheetHeaders: [],
+            officeSheetUrl: '', officeSheetHeaders: [],
             lectureSheetUrl: DEFAULT_LECTURE_SHEET_URL,
             lectureDeployUrl: OTP_DEPLOY_URL,
             customLectureTitle: localStorage.getItem(CUSTOM_TITLE_KEY) || 'දේශණ නාමලේඛණය (දින පිළිවෙලට)',
             sigBuilder: JSON.parse(JSON.stringify(DEFAULT_SIG_CONFIG)),
-            signatureTemplates: [],
-            selectedTemplateId: '',
+            signatureTemplates: [], selectedTemplateId: '',
             officeVehicles: [], lectureSessions: [], masterPersonnelMap: new Map(),
             signaturePhotos: loadSignaturePhotos(),
             draftAttendees: [], chatMessages: [],
@@ -981,7 +965,7 @@
 
         (function setupManifest() {
             const manifest = {
-                name: 'විස්ත වාර්තාව', short_name: 'විස්ත වාර්තාව', start_url: './', scope: './',
+                name: 'විස්තර වාර්තාව', short_name: 'විස්තර වාර්තාව', start_url: './', scope: './',
                 display: 'standalone', background_color: '#020617', theme_color: '#020617',
                 icons: [{ src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23059669'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='72' font-family='sans-serif'%3E%E0%B7%80%E0%B7%8A%E0%B7%80%E0%B7%8A%3C/text%3E%3C/svg%3E", sizes: '192x192', type: 'image/svg+xml' }]
             };
@@ -1062,14 +1046,54 @@
             return (!url || url.includes('PASTE_YOUR')) ? OTP_DEPLOY_URL : url;
         }
 
-        async function pushAllSessionsToGoogleSheet(sessionsList, isExplicitDelete = false) {
+        // FIXED: Send both sync_all & update_session metadata (fingerprint, sheetRowIndex, previousFingerprint)
+        async function pushSessionUpdateToGoogleSheet(session, previousFingerprint = '', isDelete = false) {
+            const deployUrl = getActiveLectureDeployUrl();
+            const targetSheetUrl = (state.lectureSheetUrl || DEFAULT_LECTURE_SHEET_URL).trim();
+            if (!deployUrl || !targetSheetUrl) return false;
+            try {
+                const payload = {
+                    action: isDelete ? 'delete_session' : 'update_session',
+                    sheetUrl: targetSheetUrl,
+                    sessionId: session.id,
+                    fingerprint: getSessionFingerprint(session),
+                    previousFingerprint: previousFingerprint || getSessionFingerprint(session),
+                    sheetRowIndex: session.sheetRowIndex ?? null,
+                    session: isDelete ? null : { ...session, date: parseLectureDate(session.date).label }
+                };
+                const res = await fetch(deployUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                return res.type === 'opaque' || res.ok;
+            } catch (_) { return false; }
+        }
+
+        async function pushAllSessionsToGoogleSheet(sessionsList, isExplicitDelete = false, updatedSession = null, previousFingerprint = '') {
             const deployUrl = getActiveLectureDeployUrl();
             const targetSheetUrl = (state.lectureSheetUrl || DEFAULT_LECTURE_SHEET_URL).trim();
             if (!deployUrl || !targetSheetUrl) return false;
             if (!isExplicitDelete && (!Array.isArray(sessionsList) || sessionsList.length === 0)) return false;
             try {
+                if (updatedSession) {
+                    await pushSessionUpdateToGoogleSheet(updatedSession, previousFingerprint, false);
+                }
                 const ordered = sortSessionsChronologically(sessionsList, false);
-                const res = await fetch(deployUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'sync_all', sheetUrl: targetSheetUrl, sessions: ordered }) });
+                const res = await fetch(deployUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'sync_all',
+                        mode: 'upsert_by_fingerprint',
+                        sheetUrl: targetSheetUrl,
+                        updatedFingerprint: updatedSession ? getSessionFingerprint(updatedSession) : '',
+                        previousFingerprint: previousFingerprint || '',
+                        sessions: ordered
+                    })
+                });
                 return res.type === 'opaque' || res.ok;
             } catch (_) { return false; }
         }
@@ -1077,350 +1101,49 @@
         function populateRankSelects() { document.querySelectorAll('.rank-select').forEach(sel => { sel.innerHTML = RANKS.map(r => `<option value="${r}">${r}</option>`).join(''); }); }
 
         // ============================================================
-        // CLOUD SIGNATURE TEMPLATES (STICKY PREVIEW + FULL EDIT LOCK)
+        // CLOUD SIGNATURE TEMPLATES
         // ============================================================
-        window.togglePreviewExpand = () => {
-            isPreviewExpanded = !isPreviewExpanded;
-            a4PreviewWrapperBox.classList.toggle('is-expanded', isPreviewExpanded);
-            togglePreviewExpandBtn.textContent = isPreviewExpanded ? 'කුඩා කරන්න ⤡' : 'විශාල කරන්න ⤢';
-        };
-
-        window.switchSettingTab = (tabName) => {
-            const isSig = tabName === 'signature';
-            settingGeneralPanel.classList.toggle('hidden', isSig);
-            settingSignaturePanel.classList.toggle('hidden', !isSig);
-            settingTabBtnGeneral.className = !isSig ? 'px-3 py-1.5 rounded-lg font-extrabold bg-amber-500 text-slate-950' : 'px-3 py-1.5 rounded-lg font-extrabold text-slate-300';
-            settingTabBtnSignature.className = isSig ? 'px-3 py-1.5 rounded-lg font-extrabold bg-fuchsia-600 text-white flex items-center gap-1' : 'px-3 py-1.5 rounded-lg font-extrabold text-slate-300 flex items-center gap-1';
-            if (isSig) {
-                populateSignatureBuilderControls();
-                renderSavedTemplatesList();
-                updateLiveSignaturePreview();
-            }
-            lucide.createIcons();
-        };
-
-        function applyEditLockStateToInputs() {
-            const locked = !isTemplateEditUnlocked;
-            sigTemplateNameInput.disabled = locked;
-            sigBuilderMainTitle.disabled = locked;
-            sigBuilderTableTitle.disabled = locked;
-            sigBuilderRowsCount.disabled = locked;
-            sigBuilderRowHeight.disabled = locked;
-
-            if (document.getElementById('btnAutoFitCols')) btnAutoFitCols.disabled = locked;
-            if (document.getElementById('btnAddCol')) btnAddCol.disabled = locked;
-
-            templateEditModeBadge.textContent = locked ? 'LOCKED (Selected / View Only)' : 'EDITING UNLOCKED';
-            templateEditModeBadge.className = locked
-                ? 'px-2 py-0.5 rounded bg-slate-800 text-amber-300 border border-amber-500/40 font-extrabold'
-                : 'px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/60 font-extrabold';
-
-            toggleEditLockBtn.textContent = locked ? 'Unlock Edit' : 'Lock Edit';
-            toggleEditLockBtn.className = locked
-                ? 'px-2.5 py-1 bg-amber-500 text-slate-950 rounded-lg font-extrabold'
-                : 'px-2.5 py-1 bg-slate-700 text-white rounded-lg font-extrabold';
-        }
-
-        window.toggleTemplateEditLock = () => {
-            isTemplateEditUnlocked = !isTemplateEditUnlocked;
-            applyEditLockStateToInputs();
-            renderSignatureColumnsEditor();
-            showToast(isTemplateEditUnlocked ? 'Edit Unlocked!' : 'Edit Locked (View Only).');
-        };
-
-        function populateSignatureBuilderControls() {
-            const cfg = state.sigBuilder;
-            sigTemplateNameInput.value = cfg.name || '';
-            sigBuilderMainTitle.value = cfg.mainTitle || '';
-            sigBuilderTableTitle.value = cfg.tableTitle || '';
-            sigBuilderRowsCount.value = cfg.rowsCount || 28;
-            sigBuilderRowHeight.value = cfg.rowHeight || 22;
-            applyEditLockStateToInputs();
-            renderSignatureColumnsEditor();
-        }
-
-        function renderSignatureColumnsEditor() {
-            const cols = state.sigBuilder.columns;
-            const lockedForm = !isTemplateEditUnlocked;
-            sigColumnsEditorList.innerHTML = cols.map((col, idx) => `
-                <div class="bg-slate-900/90 border ${lockedForm ? 'border-slate-800 opacity-75' : (col.locked ? 'border-amber-500/70' : 'border-slate-700/80')} rounded-xl p-2 space-y-1.5">
-                    <div class="flex items-center justify-between gap-1">
-                        <span class="font-extrabold text-fuchsia-300">Col ${idx + 1}</span>
-                        <div class="flex items-center gap-1">
-                            <button type="button" ${lockedForm ? 'disabled' : ''} onclick="toggleColumnWidthLock(${idx})" title="Lock / Unlock Column Width" class="px-1.5 py-0.5 rounded font-extrabold ${col.locked ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'}">${col.locked ? '🔒' : '🔓'}</button>
-                            <label class="flex items-center gap-0.5 text-slate-400 ${lockedForm ? 'cursor-not-allowed' : 'cursor-pointer'}" title="1, 2, 3... ස්වයංක්‍රීය අංක">
-                                <input type="checkbox" ${col.autoSerial ? 'checked' : ''} ${lockedForm ? 'disabled' : ''} onchange="updateSigColumnSerial(${idx}, this.checked)" class="accent-emerald-500">
-                                <span>1,2,3</span>
-                            </label>
-                            ${cols.length > 2 ? `<button type="button" ${lockedForm ? 'disabled' : ''} onclick="removeSignatureColumn(${idx})" class="px-1.5 py-0.5 bg-red-950 text-red-300 rounded font-bold">✕</button>` : ''}
-                        </div>
-                    </div>
-                    <input type="text" value="${escapeHtml(col.label)}" ${lockedForm ? 'disabled' : ''} oninput="updateSigColumnLabel(${idx}, this.value)" placeholder="Column මාතෘකාව" class="w-full px-2 py-1.5 app-input border rounded-lg font-bold outline-none">
-                    <div class="flex items-center gap-1.5">
-                        <span class="text-slate-400 shrink-0">පළල:</span>
-                        <input type="range" min="3" max="45" value="${col.width}" ${lockedForm || col.locked ? 'disabled' : ''} oninput="updateSigColumnWidth(${idx}, this.value)" class="flex-1 accent-fuchsia-500">
-                        <input type="number" min="2" max="60" value="${col.width}" ${lockedForm || col.locked ? 'disabled' : ''} oninput="updateSigColumnWidth(${idx}, this.value)" class="w-12 px-1 py-0.5 app-input border rounded text-center font-bold">
-                        <span class="text-slate-400">%</span>
-                    </div>
-                </div>
-            `).join('');
-            updateWidthTotalBadge();
-        }
-
-        function updateWidthTotalBadge() {
-            const total = state.sigBuilder.columns.reduce((acc, c) => acc + (Number(c.width) || 0), 0);
-            sigWidthTotalBadge.textContent = `Total: ${total}%`;
-            sigWidthTotalBadge.className = total === 100
-                ? 'px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-600/50 font-bold'
-                : 'px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-600/50 font-bold';
-        }
-
-        window.toggleColumnWidthLock = (idx) => {
-            if (!isTemplateEditUnlocked || !state.sigBuilder.columns[idx]) return showToast('Select කර ඇති විට Edit කළ නොහැක.');
-            state.sigBuilder.columns[idx].locked = !state.sigBuilder.columns[idx].locked;
-            renderSignatureColumnsEditor();
-            showToast(state.sigBuilder.columns[idx].locked ? `Col ${idx + 1} Width Locked!` : `Col ${idx + 1} Width Unlocked.`);
-        };
-
+        window.togglePreviewExpand = () => { isPreviewExpanded = !isPreviewExpanded; a4PreviewWrapperBox.classList.toggle('is-expanded', isPreviewExpanded); togglePreviewExpandBtn.textContent = isPreviewExpanded ? 'කුඩා කරන්න ⤡' : 'විශාල කරන්න ⤢'; };
+        window.switchSettingTab = (tabName) => { const isSig = tabName === 'signature'; settingGeneralPanel.classList.toggle('hidden', isSig); settingSignaturePanel.classList.toggle('hidden', !isSig); settingTabBtnGeneral.className = !isSig ? 'px-3 py-1.5 rounded-lg font-extrabold bg-amber-500 text-slate-950' : 'px-3 py-1.5 rounded-lg font-extrabold text-slate-300'; settingTabBtnSignature.className = isSig ? 'px-3 py-1.5 rounded-lg font-extrabold bg-fuchsia-600 text-white flex items-center gap-1' : 'px-3 py-1.5 rounded-lg font-extrabold text-slate-300 flex items-center gap-1'; if (isSig) { populateSignatureBuilderControls(); renderSavedTemplatesList(); updateLiveSignaturePreview(); } lucide.createIcons(); };
+        function applyEditLockStateToInputs() { const locked = !isTemplateEditUnlocked; sigTemplateNameInput.disabled = locked; sigBuilderMainTitle.disabled = locked; sigBuilderTableTitle.disabled = locked; sigBuilderRowsCount.disabled = locked; sigBuilderRowHeight.disabled = locked; if (document.getElementById('btnAutoFitCols')) btnAutoFitCols.disabled = locked; if (document.getElementById('btnAddCol')) btnAddCol.disabled = locked; templateEditModeBadge.textContent = locked ? 'LOCKED (Selected / View Only)' : 'EDITING UNLOCKED'; templateEditModeBadge.className = locked ? 'px-2 py-0.5 rounded bg-slate-800 text-amber-300 border border-amber-500/40 font-extrabold' : 'px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/60 font-extrabold'; toggleEditLockBtn.textContent = locked ? 'Unlock Edit' : 'Lock Edit'; toggleEditLockBtn.className = locked ? 'px-2.5 py-1 bg-amber-500 text-slate-950 rounded-lg font-extrabold' : 'px-2.5 py-1 bg-slate-700 text-white rounded-lg font-extrabold'; }
+        window.toggleTemplateEditLock = () => { isTemplateEditUnlocked = !isTemplateEditUnlocked; applyEditLockStateToInputs(); renderSignatureColumnsEditor(); showToast(isTemplateEditUnlocked ? 'Edit Unlocked!' : 'Edit Locked (View Only).'); };
+        function populateSignatureBuilderControls() { const cfg = state.sigBuilder; sigTemplateNameInput.value = cfg.name || ''; sigBuilderMainTitle.value = cfg.mainTitle || ''; sigBuilderTableTitle.value = cfg.tableTitle || ''; sigBuilderRowsCount.value = cfg.rowsCount || 28; sigBuilderRowHeight.value = cfg.rowHeight || 22; applyEditLockStateToInputs(); renderSignatureColumnsEditor(); }
+        function renderSignatureColumnsEditor() { const cols = state.sigBuilder.columns; const lockedForm = !isTemplateEditUnlocked; sigColumnsEditorList.innerHTML = cols.map((col, idx) => `<div class="bg-slate-900/90 border ${lockedForm ? 'border-slate-800 opacity-75' : (col.locked ? 'border-amber-500/70' : 'border-slate-700/80')} rounded-xl p-2 space-y-1.5"><div class="flex items-center justify-between gap-1"><span class="font-extrabold text-fuchsia-300">Col ${idx + 1}</span><div class="flex items-center gap-1"><button type="button" ${lockedForm ? 'disabled' : ''} onclick="toggleColumnWidthLock(${idx})" class="px-1.5 py-0.5 rounded font-extrabold ${col.locked ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'}">${col.locked ? '🔒' : '🔓'}</button><label class="flex items-center gap-0.5 text-slate-400 ${lockedForm ? 'cursor-not-allowed' : 'cursor-pointer'}"><input type="checkbox" ${col.autoSerial ? 'checked' : ''} ${lockedForm ? 'disabled' : ''} onchange="updateSigColumnSerial(${idx}, this.checked)" class="accent-emerald-500"><span>1,2,3</span></label>${cols.length > 2 ? `<button type="button" ${lockedForm ? 'disabled' : ''} onclick="removeSignatureColumn(${idx})" class="px-1.5 py-0.5 bg-red-950 text-red-300 rounded font-bold">✕</button>` : ''}</div></div><input type="text" value="${escapeHtml(col.label)}" ${lockedForm ? 'disabled' : ''} oninput="updateSigColumnLabel(${idx}, this.value)" class="w-full px-2 py-1.5 app-input border rounded-lg font-bold outline-none"><div class="flex items-center gap-1.5"><span class="text-slate-400 shrink-0">පළල:</span><input type="range" min="3" max="45" value="${col.width}" ${lockedForm || col.locked ? 'disabled' : ''} oninput="updateSigColumnWidth(${idx}, this.value)" class="flex-1 accent-fuchsia-500"><input type="number" min="2" max="60" value="${col.width}" ${lockedForm || col.locked ? 'disabled' : ''} oninput="updateSigColumnWidth(${idx}, this.value)" class="w-12 px-1 py-0.5 app-input border rounded text-center font-bold"><span class="text-slate-400">%</span></div></div>`).join(''); updateWidthTotalBadge(); }
+        function updateWidthTotalBadge() { const total = state.sigBuilder.columns.reduce((acc, c) => acc + (Number(c.width) || 0), 0); sigWidthTotalBadge.textContent = `Total: ${total}%`; sigWidthTotalBadge.className = total === 100 ? 'px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-600/50 font-bold' : 'px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-600/50 font-bold'; }
+        window.toggleColumnWidthLock = (idx) => { if (!isTemplateEditUnlocked || !state.sigBuilder.columns[idx]) return; state.sigBuilder.columns[idx].locked = !state.sigBuilder.columns[idx].locked; renderSignatureColumnsEditor(); };
         window.updateSigColumnLabel = (idx, val) => { if (!isTemplateEditUnlocked || !state.sigBuilder.columns[idx]) return; state.sigBuilder.columns[idx].label = val; updateLiveSignaturePreview(); };
-        window.updateSigColumnWidth = (idx, val) => {
-            if (!isTemplateEditUnlocked || !state.sigBuilder.columns[idx] || state.sigBuilder.columns[idx].locked) return;
-            state.sigBuilder.columns[idx].width = Math.max(2, Math.min(60, Number(val) || 5));
-            const card = sigColumnsEditorList.children[idx];
-            if (card) {
-                const rangeEl = card.querySelector('input[type="range"]');
-                const numEl = card.querySelector('input[type="number"]');
-                if (rangeEl) rangeEl.value = state.sigBuilder.columns[idx].width;
-                if (numEl) numEl.value = state.sigBuilder.columns[idx].width;
-            }
-            updateWidthTotalBadge();
-            updateLiveSignaturePreview();
-        };
+        window.updateSigColumnWidth = (idx, val) => { if (!isTemplateEditUnlocked || !state.sigBuilder.columns[idx] || state.sigBuilder.columns[idx].locked) return; state.sigBuilder.columns[idx].width = Math.max(2, Math.min(60, Number(val) || 5)); updateWidthTotalBadge(); updateLiveSignaturePreview(); };
         window.updateSigColumnSerial = (idx, checked) => { if (!isTemplateEditUnlocked || !state.sigBuilder.columns[idx]) return; state.sigBuilder.columns[idx].autoSerial = Boolean(checked); updateLiveSignaturePreview(); };
-        window.addSignatureColumn = () => { if (!isTemplateEditUnlocked) return showToast('පළමුව Unlock Edit ඔබන්න.'); state.sigBuilder.columns.push({ label: `තීරුව ${state.sigBuilder.columns.length + 1}`, width: 10, autoSerial: false, locked: false }); renderSignatureColumnsEditor(); updateLiveSignaturePreview(); };
-        window.removeSignatureColumn = (idx) => { if (!isTemplateEditUnlocked) return showToast('පළමුව Unlock Edit ඔබන්න.'); if (state.sigBuilder.columns.length <= 2) return; state.sigBuilder.columns.splice(idx, 1); renderSignatureColumnsEditor(); updateLiveSignaturePreview(); };
-
-        window.autoNormalizeColumnWidths = () => {
-            if (!isTemplateEditUnlocked) return showToast('පළමුව Unlock Edit ඔබන්න.');
-            const cols = state.sigBuilder.columns;
-            const lockedSum = cols.filter(c => c.locked).reduce((a, c) => a + (Number(c.width) || 0), 0);
-            const unlockedCols = cols.filter(c => !c.locked);
-            if (!unlockedCols.length) return showToast('සියලුම columns Lock කර ඇත.');
-            const remainingBudget = Math.max(unlockedCols.length * 2, 100 - lockedSum);
-            const unlockedSum = unlockedCols.reduce((a, c) => a + (Number(c.width) || 1), 0) || 1;
-            let running = 0;
-            unlockedCols.forEach((c, i) => {
-                if (i === unlockedCols.length - 1) c.width = Math.max(2, remainingBudget - running);
-                else { c.width = Math.max(2, Math.round((c.width / unlockedSum) * remainingBudget)); running += c.width; }
-            });
-            renderSignatureColumnsEditor();
-            updateLiveSignaturePreview();
-            showToast('Lock නොකළ තීරු පමණක් Adjust විය!');
-        };
-
-        function readBuilderInputsToState() {
-            if (document.getElementById('sigBuilderMainTitle')) {
-                state.sigBuilder.name = (sigTemplateNameInput.value || '').trim() || `Chart ${state.signatureTemplates.length + 1}`;
-                state.sigBuilder.mainTitle = sigBuilderMainTitle.value || '';
-                state.sigBuilder.tableTitle = sigBuilderTableTitle.value || '';
-                state.sigBuilder.rowsCount = Math.max(1, Math.min(200, Number(sigBuilderRowsCount.value) || 28));
-                state.sigBuilder.rowHeight = Math.max(14, Math.min(60, Number(sigBuilderRowHeight.value) || 22));
-            }
-        }
-
-        window.startNewSignatureTemplate = () => {
-            editingTemplateId = null;
-            isTemplateEditUnlocked = true;
-            state.sigBuilder = JSON.parse(JSON.stringify(DEFAULT_SIG_CONFIG));
-            state.sigBuilder.name = `Template ${state.signatureTemplates.length + 1}`;
-            populateSignatureBuilderControls();
-            renderSavedTemplatesList();
-            updateLiveSignaturePreview();
-            showToast('අලුත් Template එකක් සෑදීමට Unlock විය.');
-        };
-
-        window.saveSignatureTemplateToCloud = async (forceNew = false) => {
-            readBuilderInputsToState();
-            const id = (forceNew || !editingTemplateId) ? `tpl_${Date.now()}_${Math.floor(Math.random()*1000)}` : editingTemplateId;
-            const payload = {
-                id,
-                name: state.sigBuilder.name,
-                mainTitle: state.sigBuilder.mainTitle,
-                tableTitle: state.sigBuilder.tableTitle,
-                rowsCount: state.sigBuilder.rowsCount,
-                rowHeight: state.sigBuilder.rowHeight,
-                columns: state.sigBuilder.columns,
-                updatedBy: state.currentUser?.regNo || 'USER',
-                updatedAtMs: Date.now()
-            };
-            await setDoc(doc(db, 'signature_templates', id), payload, { merge: true });
-            state.selectedTemplateId = id;
-            editingTemplateId = id;
-            isTemplateEditUnlocked = false;
-            await setDoc(doc(db, 'app_settings', 'global'), { selectedTemplateId: id }, { merge: true }).catch(() => {});
-            applyEditLockStateToInputs();
-            renderSignatureColumnsEditor();
-            renderSavedTemplatesList();
-            showToast(forceNew ? `අලුත් Template "${payload.name}" Save & Lock විය!` : `Template "${payload.name}" Save & Lock විය!`);
-        };
-
-        window.editCloudTemplate = (tplId) => {
-            const tpl = state.signatureTemplates.find(t => t.id === tplId);
-            if (!tpl) return;
-            editingTemplateId = tpl.id;
-            state.selectedTemplateId = tpl.id;
-            isTemplateEditUnlocked = true;
-            state.sigBuilder = sanitizeSigConfig(tpl);
-            populateSignatureBuilderControls();
-            renderSavedTemplatesList();
-            updateLiveSignaturePreview();
-            showToast(`"${tpl.name}" Edit කිරීමට Unlock විය.`);
-        };
-
-        window.deleteCloudTemplate = (tplId) => {
-            openConfirmModal('Template මකන්නද?', 'මෙම Signature Template එක Cloud වෙතින් ඉවත් වේ.', async (ok) => {
-                if (!ok) return;
-                await deleteDoc(doc(db, 'signature_templates', tplId)).catch(() => {});
-                if (editingTemplateId === tplId) { editingTemplateId = null; isTemplateEditUnlocked = false; }
-                if (state.selectedTemplateId === tplId) state.selectedTemplateId = '';
-                showToast('Template Deleted.');
-            });
-        };
-
-        window.selectActiveTemplateId = async (tplId) => {
-            state.selectedTemplateId = tplId;
-            editingTemplateId = null;
-            isTemplateEditUnlocked = false;
-            const tpl = state.signatureTemplates.find(t => t.id === tplId);
-            if (tpl) {
-                state.sigBuilder = sanitizeSigConfig(tpl);
-                populateSignatureBuilderControls();
-                renderSavedTemplatesList();
-                updateLiveSignaturePreview();
-            }
-            await setDoc(doc(db, 'app_settings', 'global'), { selectedTemplateId: tplId }, { merge: true }).catch(() => {});
-            showToast('Template තෝරා ගන්නා ලදී (Columns Edit Locked).');
-        };
-
-        function renderSavedTemplatesList() {
-            const el = document.getElementById('savedTemplatesList');
-            if (!el) return;
-            if (!state.signatureTemplates.length) {
-                el.innerHTML = `<div class="text-slate-400">Cloud Templates තවම Save කර නොමැත.</div>`;
-                return;
-            }
-            el.innerHTML = state.signatureTemplates.map(t => {
-                const isSel = state.selectedTemplateId === t.id;
-                const isEditingThis = isTemplateEditUnlocked && editingTemplateId === t.id;
-                return `<div class="bg-slate-950/80 border ${isEditingThis ? 'border-amber-400' : (isSel ? 'border-emerald-500' : 'border-slate-800')} rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                        <b class="text-white">${escapeHtml(t.name)}</b>
-                        ${isSel ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 font-bold">Selected (Locked)</span>' : ''}
-                        ${isEditingThis ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 font-bold">Editing</span>' : ''}
-                        <span class="text-slate-400 ml-1">(${t.columns?.length || 0} cols, ${t.rowsCount || 28} rows)</span>
-                    </div>
-                    <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" onclick="selectActiveTemplateId('${escapeHtml(t.id)}')" class="px-2 py-0.5 bg-emerald-600 text-white rounded font-bold">Select</button>
-                        <button type="button" onclick="editCloudTemplate('${escapeHtml(t.id)}')" class="px-2 py-0.5 bg-amber-500 text-slate-950 rounded font-bold">Edit</button>
-                        <button type="button" onclick="deleteCloudTemplate('${escapeHtml(t.id)}')" class="px-2 py-0.5 bg-red-600 text-white rounded font-bold">Del</button>
-                    </div>
-                </div>`;
-            }).join('');
-        }
-
-        window.openSignatureTemplatePickerModal = () => {
-            if (!state.signatureTemplates.length) { printSignatureFormPdfA4(); return; }
-            templatePickerList.innerHTML = state.signatureTemplates.map(t => `
-                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                        <div class="font-extrabold text-white truncate">${escapeHtml(t.name)}</div>
-                        <div class="text-slate-400">${t.columns?.length || 0} cols • ${t.rowsCount || 28} rows</div>
-                    </div>
-                    <button type="button" onclick="downloadSpecificTemplatePdf('${escapeHtml(t.id)}')" class="px-3 py-1.5 bg-fuchsia-600 text-white font-extrabold rounded-lg shrink-0">Download PDF</button>
-                </div>
-            `).join('');
-            templatePickerModal.classList.remove('hidden');
-            lucide.createIcons();
-        };
+        window.addSignatureColumn = () => { if (!isTemplateEditUnlocked) return; state.sigBuilder.columns.push({ label: `තීරුව ${state.sigBuilder.columns.length + 1}`, width: 10, autoSerial: false, locked: false }); renderSignatureColumnsEditor(); updateLiveSignaturePreview(); };
+        window.removeSignatureColumn = (idx) => { if (!isTemplateEditUnlocked || state.sigBuilder.columns.length <= 2) return; state.sigBuilder.columns.splice(idx, 1); renderSignatureColumnsEditor(); updateLiveSignaturePreview(); };
+        window.autoNormalizeColumnWidths = () => { if (!isTemplateEditUnlocked) return; const cols = state.sigBuilder.columns; const lockedSum = cols.filter(c => c.locked).reduce((a, c) => a + (Number(c.width) || 0), 0); const unlockedCols = cols.filter(c => !c.locked); if (!unlockedCols.length) return; const remainingBudget = Math.max(unlockedCols.length * 2, 100 - lockedSum); const unlockedSum = unlockedCols.reduce((a, c) => a + (Number(c.width) || 1), 0) || 1; let running = 0; unlockedCols.forEach((c, i) => { if (i === unlockedCols.length - 1) c.width = Math.max(2, remainingBudget - running); else { c.width = Math.max(2, Math.round((c.width / unlockedSum) * remainingBudget)); running += c.width; } }); renderSignatureColumnsEditor(); updateLiveSignaturePreview(); };
+        function readBuilderInputsToState() { if (document.getElementById('sigBuilderMainTitle')) { state.sigBuilder.name = (sigTemplateNameInput.value || '').trim() || `Chart ${state.signatureTemplates.length + 1}`; state.sigBuilder.mainTitle = sigBuilderMainTitle.value || ''; state.sigBuilder.tableTitle = sigBuilderTableTitle.value || ''; state.sigBuilder.rowsCount = Math.max(1, Math.min(200, Number(sigBuilderRowsCount.value) || 28)); state.sigBuilder.rowHeight = Math.max(14, Math.min(60, Number(sigBuilderRowHeight.value) || 22)); } }
+        window.startNewSignatureTemplate = () => { editingTemplateId = null; isTemplateEditUnlocked = true; state.sigBuilder = JSON.parse(JSON.stringify(DEFAULT_SIG_CONFIG)); state.sigBuilder.name = `Template ${state.signatureTemplates.length + 1}`; populateSignatureBuilderControls(); renderSavedTemplatesList(); updateLiveSignaturePreview(); };
+        window.saveSignatureTemplateToCloud = async (forceNew = false) => { readBuilderInputsToState(); const id = (forceNew || !editingTemplateId) ? `tpl_${Date.now()}_${Math.floor(Math.random()*1000)}` : editingTemplateId; const payload = { id, name: state.sigBuilder.name, mainTitle: state.sigBuilder.mainTitle, tableTitle: state.sigBuilder.tableTitle, rowsCount: state.sigBuilder.rowsCount, rowHeight: state.sigBuilder.rowHeight, columns: state.sigBuilder.columns, updatedBy: state.currentUser?.regNo || 'USER', updatedAtMs: Date.now() }; await setDoc(doc(db, 'signature_templates', id), payload, { merge: true }); state.selectedTemplateId = id; editingTemplateId = id; isTemplateEditUnlocked = false; await setDoc(doc(db, 'app_settings', 'global'), { selectedTemplateId: id }, { merge: true }).catch(() => {}); applyEditLockStateToInputs(); renderSignatureColumnsEditor(); renderSavedTemplatesList(); showToast('Template Saved!'); };
+        window.editCloudTemplate = (tplId) => { const tpl = state.signatureTemplates.find(t => t.id === tplId); if (!tpl) return; editingTemplateId = tpl.id; state.selectedTemplateId = tpl.id; isTemplateEditUnlocked = true; state.sigBuilder = sanitizeSigConfig(tpl); populateSignatureBuilderControls(); renderSavedTemplatesList(); updateLiveSignaturePreview(); };
+        window.deleteCloudTemplate = (tplId) => { openConfirmModal('Template මකන්නද?', 'මෙම Template එක ඉවත් වේ.', async (ok) => { if (!ok) return; await deleteDoc(doc(db, 'signature_templates', tplId)).catch(() => {}); }); };
+        window.selectActiveTemplateId = async (tplId) => { state.selectedTemplateId = tplId; editingTemplateId = null; isTemplateEditUnlocked = false; const tpl = state.signatureTemplates.find(t => t.id === tplId); if (tpl) { state.sigBuilder = sanitizeSigConfig(tpl); populateSignatureBuilderControls(); renderSavedTemplatesList(); updateLiveSignaturePreview(); } await setDoc(doc(db, 'app_settings', 'global'), { selectedTemplateId: tplId }, { merge: true }).catch(() => {}); };
+        function renderSavedTemplatesList() { const el = document.getElementById('savedTemplatesList'); if (!el) return; if (!state.signatureTemplates.length) { el.innerHTML = `<div class="text-slate-400">Cloud Templates තවම Save කර නොමැත.</div>`; return; } el.innerHTML = state.signatureTemplates.map(t => `<div class="bg-slate-950/80 border ${state.selectedTemplateId === t.id ? 'border-emerald-500' : 'border-slate-800'} rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2"><div class="min-w-0"><b class="text-white">${escapeHtml(t.name)}</b><span class="text-slate-400 ml-1">(${t.columns?.length || 0} cols, ${t.rowsCount || 28} rows)</span></div><div class="flex items-center gap-1 shrink-0"><button type="button" onclick="selectActiveTemplateId('${escapeHtml(t.id)}')" class="px-2 py-0.5 bg-emerald-600 text-white rounded font-bold">Select</button><button type="button" onclick="editCloudTemplate('${escapeHtml(t.id)}')" class="px-2 py-0.5 bg-amber-500 text-slate-950 rounded font-bold">Edit</button><button type="button" onclick="deleteCloudTemplate('${escapeHtml(t.id)}')" class="px-2 py-0.5 bg-red-600 text-white rounded font-bold">Del</button></div></div>`).join(''); }
+        window.openSignatureTemplatePickerModal = () => { if (!state.signatureTemplates.length) { printSignatureFormPdfA4(); return; } templatePickerList.innerHTML = state.signatureTemplates.map(t => `<div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between gap-2"><div class="min-w-0"><div class="font-extrabold text-white truncate">${escapeHtml(t.name)}</div><div class="text-slate-400">${t.columns?.length || 0} cols • ${t.rowsCount || 28} rows</div></div><button type="button" onclick="downloadSpecificTemplatePdf('${escapeHtml(t.id)}')" class="px-3 py-1.5 bg-fuchsia-600 text-white font-extrabold rounded-lg shrink-0">Download PDF</button></div>`).join(''); templatePickerModal.classList.remove('hidden'); lucide.createIcons(); };
         window.closeSignatureTemplatePickerModal = () => templatePickerModal.classList.add('hidden');
-        window.downloadSpecificTemplatePdf = (tplId) => {
-            const tpl = state.signatureTemplates.find(t => t.id === tplId);
-            if (!tpl) return;
-            state.selectedTemplateId = tpl.id;
-            isTemplateEditUnlocked = false;
-            state.sigBuilder = sanitizeSigConfig(tpl);
-            closeSignatureTemplatePickerModal();
-            printSignatureFormPdfA4();
-        };
-
-        window.resetSignatureBuilderDefaults = () => {
-            editingTemplateId = null;
-            isTemplateEditUnlocked = true;
-            state.sigBuilder = JSON.parse(JSON.stringify(DEFAULT_SIG_CONFIG));
-            populateSignatureBuilderControls();
-            renderSavedTemplatesList();
-            updateLiveSignaturePreview();
-            showToast('Default සැකසුම් වෙත Reset විය.');
-        };
-
-        function buildSignatureTableInnerHtml(isForWordOrPrint = false) {
-            const cfg = state.sigBuilder;
-            const cols = cfg.columns;
-            const totalW = cols.reduce((acc, c) => acc + (Number(c.width) || 0), 0) || 100;
-            const rowsCount = Math.max(1, Math.min(200, Number(cfg.rowsCount) || 28));
-            const displayRows = isForWordOrPrint ? rowsCount : Math.min(rowsCount, 6);
-            const rowH = isForWordOrPrint ? Math.max(14, Math.min(60, Number(cfg.rowHeight) || 22)) : Math.max(12, Math.round((Number(cfg.rowHeight) || 22) * 0.65));
-
-            const colgroupHtml = `<colgroup>${cols.map(c => `<col style="width:${((Number(c.width) || 10) / totalW * 100).toFixed(2)}%;">`).join('')}</colgroup>`;
-            const theadHtml = `<thead><tr>${cols.map(c => `<th style="width:${((Number(c.width) || 10) / totalW * 100).toFixed(2)}%;">${escapeHtml(c.label)}</th>`).join('')}</tr></thead>`;
-            const tbodyHtml = `<tbody>${Array.from({ length: displayRows }, (_, rIdx) => `<tr>${cols.map(c => `<td style="height:${rowH}px; text-align:${c.autoSerial ? 'center' : 'left'};">${c.autoSerial ? (rIdx + 1) : ''}</td>`).join('')}</tr>`).join('')}</tbody>`;
-            const moreRowsNote = (!isForWordOrPrint && rowsCount > displayRows) ? `<div style="text-align:center; font-size:6pt; color:#475569; padding-top:2px;">... තවත් පේලි ${rowsCount - displayRows}ක් (මුළු පේලි: ${rowsCount}) A4 PDF හි පෙන්වයි ...</div>` : '';
-            const mainTitleHtml = cfg.mainTitle && cfg.mainTitle.trim() ? `<div style="font-weight:bold; font-size:${isForWordOrPrint ? '9.5pt' : '7.5pt'}; margin-bottom:2px; line-height:1.25;">${escapeHtml(cfg.mainTitle)}</div>` : '';
-            const tableTitleHtml = cfg.tableTitle && cfg.tableTitle.trim() ? `<div style="font-weight:bold; font-size:${isForWordOrPrint ? '9pt' : '7pt'}; text-decoration:underline; margin-bottom:3px;">${escapeHtml(cfg.tableTitle)}</div>` : '';
-            return `${mainTitleHtml}${tableTitleHtml}<table class="${isForWordOrPrint ? 'pdf-table' : 'a4-preview-table'}">${colgroupHtml}${theadHtml}${tbodyHtml}</table>${moreRowsNote}`;
-        }
-
-        window.updateLiveSignaturePreview = () => {
-            readBuilderInputsToState();
-            const previewEl = document.getElementById('liveA4PreviewSheet');
-            if (previewEl) previewEl.innerHTML = buildSignatureTableInnerHtml(false);
-        };
-
-        window.printSignatureFormPdfA4 = () => {
-            readBuilderInputsToState();
-            printReportRoot.innerHTML = `<div style="padding:2mm;">${buildSignatureTableInnerHtml(true)}</div>`;
-            setTimeout(() => window.print(), 200);
-        };
-
-        function syncSettingsInputsFromState() {
-            lectureCustomTitleSpan.textContent = state.customLectureTitle;
-            settingLectureTitleInput.value = state.customLectureTitle;
-            populateSignatureBuilderControls();
-            renderSavedTemplatesList();
-            updateLiveSignaturePreview();
-        }
-
+        window.downloadSpecificTemplatePdf = (tplId) => { const tpl = state.signatureTemplates.find(t => t.id === tplId); if (!tpl) return; state.selectedTemplateId = tpl.id; isTemplateEditUnlocked = false; state.sigBuilder = sanitizeSigConfig(tpl); closeSignatureTemplatePickerModal(); printSignatureFormPdfA4(); };
+        window.resetSignatureBuilderDefaults = () => { editingTemplateId = null; isTemplateEditUnlocked = true; state.sigBuilder = JSON.parse(JSON.stringify(DEFAULT_SIG_CONFIG)); populateSignatureBuilderControls(); renderSavedTemplatesList(); updateLiveSignaturePreview(); };
+        function buildSignatureTableInnerHtml(isForWordOrPrint = false) { const cfg = state.sigBuilder; const cols = cfg.columns; const totalW = cols.reduce((acc, c) => acc + (Number(c.width) || 0), 0) || 100; const rowsCount = Math.max(1, Math.min(200, Number(cfg.rowsCount) || 28)); const displayRows = isForWordOrPrint ? rowsCount : Math.min(rowsCount, 6); const rowH = isForWordOrPrint ? Math.max(14, Math.min(60, Number(cfg.rowHeight) || 22)) : Math.max(12, Math.round((Number(cfg.rowHeight) || 22) * 0.65)); const colgroupHtml = `<colgroup>${cols.map(c => `<col style="width:${((Number(c.width) || 10) / totalW * 100).toFixed(2)}%;">`).join('')}</colgroup>`; const theadHtml = `<thead><tr>${cols.map(c => `<th style="width:${((Number(c.width) || 10) / totalW * 100).toFixed(2)}%;">${escapeHtml(c.label)}</th>`).join('')}</tr></thead>`; const tbodyHtml = `<tbody>${Array.from({ length: displayRows }, (_, rIdx) => `<tr>${cols.map(c => `<td style="height:${rowH}px; text-align:${c.autoSerial ? 'center' : 'left'};">${c.autoSerial ? (rIdx + 1) : ''}</td>`).join('')}</tr>`).join('')}</tbody>`; const mainTitleHtml = cfg.mainTitle && cfg.mainTitle.trim() ? `<div style="font-weight:bold; font-size:${isForWordOrPrint ? '9.5pt' : '7.5pt'}; margin-bottom:2px;">${escapeHtml(cfg.mainTitle)}</div>` : ''; const tableTitleHtml = cfg.tableTitle && cfg.tableTitle.trim() ? `<div style="font-weight:bold; font-size:${isForWordOrPrint ? '9pt' : '7pt'}; text-decoration:underline; margin-bottom:3px;">${escapeHtml(cfg.tableTitle)}</div>` : ''; return `${mainTitleHtml}${tableTitleHtml}<table class="${isForWordOrPrint ? 'pdf-table' : 'a4-preview-table'}">${colgroupHtml}${theadHtml}${tbodyHtml}</table>`; }
+        window.updateLiveSignaturePreview = () => { readBuilderInputsToState(); const previewEl = document.getElementById('liveA4PreviewSheet'); if (previewEl) previewEl.innerHTML = buildSignatureTableInnerHtml(false); };
+        window.printSignatureFormPdfA4 = () => { readBuilderInputsToState(); printReportRoot.innerHTML = `<div style="padding:2mm;">${buildSignatureTableInnerHtml(true)}</div>`; setTimeout(() => window.print(), 200); };
+        function syncSettingsInputsFromState() { lectureCustomTitleSpan.textContent = state.customLectureTitle; settingLectureTitleInput.value = state.customLectureTitle; populateSignatureBuilderControls(); renderSavedTemplatesList(); updateLiveSignaturePreview(); }
         window.applyAppTheme = (themeName) => { document.body.classList.remove('theme-blue', 'theme-emerald', 'theme-light'); if (themeName && themeName !== 'dark') document.body.classList.add(themeName); localStorage.setItem(THEME_STORAGE_KEY, themeName || 'dark'); showToast('Theme Updated'); };
-        window.saveLectureCustomTitle = async () => {
-            const val = settingLectureTitleInput.value.trim() || 'දේශණ නාමලේඛණය (දින පිළිවෙලට)';
-            state.customLectureTitle = val;
-            localStorage.setItem(CUSTOM_TITLE_KEY, val);
-            lectureCustomTitleSpan.textContent = val;
-            if (state.currentUser?.role === 'ADMIN') await setDoc(doc(db, 'app_settings', 'global'), { customLectureTitle: val }, { merge: true }).catch(() => {});
-            showToast('ප්‍රධාන මාතෘකාව Save විය!');
-        };
+        window.saveLectureCustomTitle = async () => { const val = settingLectureTitleInput.value.trim() || 'දේශණ නාමලේඛණය (දින පිළිවෙලට)'; state.customLectureTitle = val; localStorage.setItem(CUSTOM_TITLE_KEY, val); lectureCustomTitleSpan.textContent = val; if (state.currentUser?.role === 'ADMIN') await setDoc(doc(db, 'app_settings', 'global'), { customLectureTitle: val }, { merge: true }).catch(() => {}); showToast('මාතෘකාව Save විය!'); };
 
         async function initFirebase() {
             const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
             if (savedTheme && savedTheme !== 'dark') document.body.classList.add(savedTheme);
-            syncSettingsInputsFromState();
-            populateRankSelects();
+            syncSettingsInputsFromState(); populateRankSelects();
             const app = initializeApp(FIREBASE_CONFIG);
             db = getFirestore(app);
             try { await signInAnonymously(getAuth(app)); } catch (_) {}
             cloudStatusPill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span class="text-emerald-400">Online</span>`;
-            subscribeCollections();
-            startLectureAutoSync();
+            subscribeCollections(); startLectureAutoSync();
             try {
                 const savedSession = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || 'null');
                 if (savedSession && savedSession.regNo) { state.currentUser = savedSession; enterMainApp(true); }
@@ -1437,242 +1160,43 @@
         }
 
         function subscribeCollections() {
-            onSnapshot(collection(db, 'authorized_users'), (snap) => {
-                state.usersList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                if (state.currentUser?.role === 'OPERATOR') {
-                    const fresh = state.usersList.find(u => u.regNo.toUpperCase() === state.currentUser.regNo.toUpperCase());
-                    if (!fresh || fresh.status !== 'Active') { localStorage.removeItem(SESSION_STORAGE_KEY); alert('Access removed.'); window.location.reload(); return; }
-                    state.currentUser = { ...fresh, role: 'OPERATOR' };
-                    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(state.currentUser));
-                    refreshAccessVisibility();
-                }
-                renderAdminUsersList();
-            });
-            onSnapshot(collection(db, 'temp_vehicles'), (snap) => {
-                state.tempVehicles = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-                renderTempVehicles(); updateSummaryCounters();
-                if (!verifyPdfView.classList.contains('hidden')) runVehicleVerification();
-            });
-            onSnapshot(collection(db, 'lecture_personnel_master'), (snap) => {
-                const nextMap = new Map();
-                snap.docs.forEach(d => {
-                    const p = d.data();
-                    const key = normalizeSvcKey(p.svcNo || d.id);
-                    if (key && isValidSvcNo(key)) nextMap.set(key, { id: d.id, ...p, svcNo: key });
-                });
-                state.masterPersonnelMap = nextMap;
-                updateMasterCountBadges();
-                renderAdminMasterNamesList();
-                if (attSvcNo?.value) handleSvcNoAutoFill(attSvcNo.value);
-            });
-            onSnapshot(collection(db, 'lecture_sessions'), (snap) => {
-                const cloudSessions = snap.docs.map(d => ({ id: d.id, source: 'cloud', ...d.data() }));
-                mergeAndRenderLectures(cloudSessions);
-            });
-            onSnapshot(collection(db, 'lecture_signatures'), (snap) => {
-                snap.docs.forEach(d => {
-                    const data = d.data();
-                    if (Array.isArray(data?.images) && data.images.length) state.signaturePhotos[d.id] = data.images;
-                    else if (data?.dataUrl) state.signaturePhotos[d.id] = [data.dataUrl];
-                });
-                saveSignaturePhotosLocal(); renderLectureSessions();
-            });
-            onSnapshot(collection(db, 'signature_templates'), (snap) => {
-                state.signatureTemplates = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
-                if (!isTemplateEditUnlocked) {
-                    if (state.selectedTemplateId) {
-                        const found = state.signatureTemplates.find(t => t.id === state.selectedTemplateId);
-                        if (found) state.sigBuilder = sanitizeSigConfig(found);
-                    } else if (state.signatureTemplates.length) {
-                        state.selectedTemplateId = state.signatureTemplates[0].id;
-                        state.sigBuilder = sanitizeSigConfig(state.signatureTemplates[0]);
-                    }
-                }
-                populateSignatureBuilderControls();
-                renderSavedTemplatesList();
-                updateLiveSignaturePreview();
-            });
-            onSnapshot(doc(db, 'app_settings', 'global'), (snap) => {
-                if (!snap.exists()) return;
-                const d = snap.data();
-                if (d.customLectureTitle) { state.customLectureTitle = d.customLectureTitle; localStorage.setItem(CUSTOM_TITLE_KEY, d.customLectureTitle); }
-                if (d.selectedTemplateId && !isTemplateEditUnlocked) {
-                    state.selectedTemplateId = d.selectedTemplateId;
-                    const found = state.signatureTemplates.find(t => t.id === d.selectedTemplateId);
-                    if (found) state.sigBuilder = sanitizeSigConfig(found);
-                }
-                syncSettingsInputsFromState();
-                state.lectureDeployUrl = (d.lectureDeployUrl || OTP_DEPLOY_URL).trim();
-                adminLectureDeployUrlInput.value = state.lectureDeployUrl;
-                const newOfficeUrl = (d.officeSheetUrl || '').trim();
-                if (newOfficeUrl !== state.officeSheetUrl) { state.officeSheetUrl = newOfficeUrl; adminSheetUrlInput.value = newOfficeUrl; if (newOfficeUrl) fetchOfficeSheet(false); }
-                const newLecUrl = (d.lectureSheetUrl || DEFAULT_LECTURE_SHEET_URL).trim();
-                if (newLecUrl !== state.lectureSheetUrl) { state.lectureSheetUrl = newLecUrl; adminLectureSheetUrlInput.value = newLecUrl; if (newLecUrl) fetchLectureSheet(false); }
-            });
-            onSnapshot(collection(db, 'admin_operator_chat'), (snap) => {
-                state.chatMessages = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
-                renderChatMessages();
-            });
+            onSnapshot(collection(db, 'authorized_users'), (snap) => { state.usersList = snap.docs.map(d => ({ id: d.id, ...d.data() })); refreshAccessVisibility(); renderAdminUsersList(); });
+            onSnapshot(collection(db, 'temp_vehicles'), (snap) => { state.tempVehicles = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0)); renderTempVehicles(); updateSummaryCounters(); if (!verifyPdfView.classList.contains('hidden')) runVehicleVerification(); });
+            onSnapshot(collection(db, 'lecture_personnel_master'), (snap) => { const nextMap = new Map(); snap.docs.forEach(d => { const p = d.data(); const key = normalizeSvcKey(p.svcNo || d.id); if (key && isValidSvcNo(key)) nextMap.set(key, { id: d.id, ...p, svcNo: key }); }); state.masterPersonnelMap = nextMap; updateMasterCountBadges(); renderAdminMasterNamesList(); if (attSvcNo?.value) handleSvcNoAutoFill(attSvcNo.value); });
+            onSnapshot(collection(db, 'lecture_sessions'), (snap) => { const cloudSessions = snap.docs.map(d => ({ id: d.id, source: 'cloud', ...d.data() })); mergeAndRenderLectures(cloudSessions); });
+            onSnapshot(collection(db, 'lecture_signatures'), (snap) => { snap.docs.forEach(d => { const data = d.data(); if (Array.isArray(data?.images) && data.images.length) state.signaturePhotos[d.id] = data.images; else if (data?.dataUrl) state.signaturePhotos[d.id] = [data.dataUrl]; }); saveSignaturePhotosLocal(); renderLectureSessions(); });
+            onSnapshot(collection(db, 'signature_templates'), (snap) => { state.signatureTemplates = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0)); if (!isTemplateEditUnlocked && state.selectedTemplateId) { const found = state.signatureTemplates.find(t => t.id === state.selectedTemplateId); if (found) state.sigBuilder = sanitizeSigConfig(found); } populateSignatureBuilderControls(); renderSavedTemplatesList(); updateLiveSignaturePreview(); });
+            onSnapshot(doc(db, 'app_settings', 'global'), (snap) => { if (!snap.exists()) return; const d = snap.data(); if (d.customLectureTitle) { state.customLectureTitle = d.customLectureTitle; localStorage.setItem(CUSTOM_TITLE_KEY, d.customLectureTitle); } syncSettingsInputsFromState(); state.lectureDeployUrl = (d.lectureDeployUrl || OTP_DEPLOY_URL).trim(); adminLectureDeployUrlInput.value = state.lectureDeployUrl; const newOfficeUrl = (d.officeSheetUrl || '').trim(); if (newOfficeUrl !== state.officeSheetUrl) { state.officeSheetUrl = newOfficeUrl; adminSheetUrlInput.value = newOfficeUrl; if (newOfficeUrl) fetchOfficeSheet(false); } const newLecUrl = (d.lectureSheetUrl || DEFAULT_LECTURE_SHEET_URL).trim(); if (newLecUrl !== state.lectureSheetUrl) { state.lectureSheetUrl = newLecUrl; adminLectureSheetUrlInput.value = newLecUrl; if (newLecUrl) fetchLectureSheet(false); } });
+            onSnapshot(collection(db, 'admin_operator_chat'), (snap) => { state.chatMessages = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0)); renderChatMessages(); });
         }
 
-        function updateMasterCountBadges() {
-            const c = state.masterPersonnelMap.size;
-            masterPersonnelCount.textContent = String(c);
-            stickyMasterCount.textContent = String(c);
-            adminSavedNamesCount.textContent = String(c);
-        }
+        function updateMasterCountBadges() { const c = state.masterPersonnelMap.size; masterPersonnelCount.textContent = String(c); stickyMasterCount.textContent = String(c); adminSavedNamesCount.textContent = String(c); }
+        async function upsertPersonnelToCloud(person) { const svcKey = normalizeSvcKey(person.svcNo); if (!isValidSvcNo(svcKey)) return null; const existing = state.masterPersonnelMap.get(svcKey); const record = { svcNo: svcKey, rank: String(person.rank || existing?.rank || '').trim().toUpperCase(), name: String(person.name || existing?.name || '').trim().toUpperCase(), unit: String(person.unit || existing?.unit || '').trim().toUpperCase(), workingPlace: String(person.workingPlace || existing?.workingPlace || '').trim().toUpperCase(), sfhq: String(person.sfhq || existing?.sfhq || '').trim().toUpperCase(), div: String(person.div || existing?.div || '').trim().toUpperCase(), bde: String(person.bde || existing?.bde || '-').trim().toUpperCase(), updatedBy: state.currentUser?.regNo || 'OPERATOR', updatedAtMs: Date.now() }; state.masterPersonnelMap.set(svcKey, record); updateMasterCountBadges(); await setDoc(doc(db, 'lecture_personnel_master', docKeyForReg(svcKey)), record, { merge: true }).catch(() => {}); return record; }
+        async function syncUniquePersonnelToMaster(rows) { const uniqueBySvc = new Map(); rows.forEach(r => { const key = normalizeSvcKey(r.svcNo); if (!isValidSvcNo(key)) return; uniqueBySvc.set(key, { svcNo: key, rank: (r.rank || '').toUpperCase(), name: (r.name || '').toUpperCase(), unit: (r.unit || '').toUpperCase(), workingPlace: (r.workingPlace || '').toUpperCase(), sfhq: (r.sfhq || '').toUpperCase(), div: (r.div || '').toUpperCase(), bde: (r.bde || '-').toUpperCase() }); }); let count = 0; for (const [, r] of uniqueBySvc.entries()) { await upsertPersonnelToCloud(r); count++; } return count; }
+        window.syncAllLectureSvcToMasterNow = async () => { const count = await syncUniquePersonnelToMaster(state.lectureSessions.flatMap(s => s.rows || [])); renderAdminMasterNamesList(); showToast(`SVC නම් ${count}ක් Sync විය.`); };
 
-        async function upsertPersonnelToCloud(person) {
-            const svcKey = normalizeSvcKey(person.svcNo);
-            if (!isValidSvcNo(svcKey)) return null;
-            const existing = state.masterPersonnelMap.get(svcKey);
-            const actor = state.currentUser ? `${state.currentUser.regNo} (${state.currentUser.name || state.currentUser.role})` : 'OPERATOR';
-            const record = {
-                svcNo: svcKey,
-                rank: String(person.rank || existing?.rank || '').trim().toUpperCase(),
-                name: String(person.name || existing?.name || '').trim().toUpperCase(),
-                unit: String(person.unit || existing?.unit || '').trim().toUpperCase(),
-                workingPlace: String(person.workingPlace || existing?.workingPlace || '').trim().toUpperCase(),
-                sfhq: String(person.sfhq || existing?.sfhq || '').trim().toUpperCase(),
-                div: String(person.div || existing?.div || '').trim().toUpperCase(),
-                bde: String(person.bde || existing?.bde || '-').trim().toUpperCase(),
-                updatedBy: actor,
-                updatedAtMs: Date.now()
-            };
-            state.masterPersonnelMap.set(svcKey, record);
-            updateMasterCountBadges();
-            await setDoc(doc(db, 'lecture_personnel_master', docKeyForReg(svcKey)), record, { merge: true }).catch(() => {});
-            return record;
-        }
-
-        async function syncUniquePersonnelToMaster(rows) {
-            const uniqueBySvc = new Map();
-            rows.forEach(r => {
-                const key = normalizeSvcKey(r.svcNo);
-                if (!isValidSvcNo(key)) return;
-                const prev = uniqueBySvc.get(key) || {};
-                uniqueBySvc.set(key, {
-                    svcNo: key,
-                    rank: (r.rank || prev.rank || '').toUpperCase(),
-                    name: (r.name || prev.name || '').toUpperCase(),
-                    unit: (r.unit || prev.unit || '').toUpperCase(),
-                    workingPlace: (r.workingPlace || prev.workingPlace || '').toUpperCase(),
-                    sfhq: (r.sfhq || prev.sfhq || '').toUpperCase(),
-                    div: (r.div || prev.div || '').toUpperCase(),
-                    bde: (r.bde || prev.bde || '-').toUpperCase()
-                });
-            });
-            let addedOrUpdated = 0;
-            for (const [key, r] of uniqueBySvc.entries()) {
-                const existing = state.masterPersonnelMap.get(key);
-                if (!existing || existing.rank !== r.rank || existing.name !== r.name || existing.unit !== r.unit) {
-                    await upsertPersonnelToCloud(r);
-                    addedOrUpdated++;
-                }
-            }
-            return addedOrUpdated;
-        }
-
-        window.syncAllLectureSvcToMasterNow = async () => {
-            const allRows = state.lectureSessions.flatMap(s => s.rows || []);
-            const count = await syncUniquePersonnelToMaster(allRows);
-            renderAdminMasterNamesList();
-            showToast(count > 0 ? `Duplicate නොවන ලෙස SVC නම් ${count}ක් Sync විය!` : `සියලුම SVC නම් (${state.masterPersonnelMap.size}) දැනටමත් Sync වී ඇත.`);
-        };
-
-        // LOGIN & SESSION + GMAIL PIN RESET
+        // LOGIN & AUTH
         window.switchLoginRole = (role) => { const isOp = role === 'OPERATOR'; roleTabOperator.className = isOp ? 'py-2 rounded-lg font-extrabold bg-emerald-600 text-white' : 'py-2 rounded-lg font-extrabold text-slate-400'; roleTabAdmin.className = !isOp ? 'py-2 rounded-lg font-extrabold bg-amber-500 text-slate-950' : 'py-2 rounded-lg font-extrabold text-slate-400'; operatorLoginForm.classList.toggle('hidden', !isOp); adminLoginForm.classList.toggle('hidden', isOp); };
-        window.sendAdminEmailOtp = async () => { const email = adminEmailInput.value.trim().toLowerCase(); if (email !== ADMIN_EMAIL.toLowerCase()) return showLoginError('Invalid Admin Gmail.'); const otp = generateRandomCode(); state.generatedAdminOtp = otp; state.otpExpiresAt = Date.now() + 300000; await sendOtpEmail({ type: 'admin_otp', email, code: otp, regNo: 'ADMIN', expiresInMinutes: 5 }); verifyOtpForm.classList.remove('hidden'); adminOtpInput.focus(); showToast('Admin Gmail එකට OTP යැව්වා.'); };
+        window.sendAdminEmailOtp = async () => { const email = adminEmailInput.value.trim().toLowerCase(); if (email !== ADMIN_EMAIL.toLowerCase()) return showLoginError('Invalid Admin Gmail.'); const otp = generateRandomCode(); state.generatedAdminOtp = otp; state.otpExpiresAt = Date.now() + 300000; await sendOtpEmail({ type: 'admin_otp', email, code: otp, regNo: 'ADMIN', expiresInMinutes: 5 }); verifyOtpForm.classList.remove('hidden'); adminOtpInput.focus(); showToast('OTP යැව්වා.'); };
         window.verifyAdminEmailOtp = (e) => { e.preventDefault(); if (adminOtpInput.value.trim() !== state.generatedAdminOtp || Date.now() > state.otpExpiresAt) return showLoginError('Invalid OTP.'); state.currentUser = { id: 'MASTER_ADMIN', regNo: 'ADMIN', rank: 'Admin', name: 'System Admin', unit: 'HQ', email: ADMIN_EMAIL, role: 'ADMIN', status: 'Active', lectureAccess: true }; localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(state.currentUser)); enterMainApp(); };
-        window.handleOperatorLogin = async (e) => {
-            e.preventDefault();
-            const regNo = loginRegNo.value.trim().toUpperCase(), enteredCode = loginPin.value.trim();
-            const u = state.usersList.find(x => String(x.regNo || '').toUpperCase() === regNo);
-            if (!u || u.status !== 'Active') return showLoginError('Invalid credentials.');
-            if (u.oneTimeCode && !u.oneTimeCodeUsed && Date.now() <= Number(u.oneTimeCodeExpiresAt || 0) && String(u.oneTimeCode).trim() === enteredCode) {
-                const docId = u.id || docKeyForReg(u.regNo);
-                await updateDoc(doc(db, 'authorized_users', docId), { oneTimeCode: null, oneTimeCodeUsed: true, mustChangePin: true });
-                state.pendingPinChangeUser = { ...u, id: docId, role: 'OPERATOR', mustChangePin: true }; forcePinChangeModal.classList.remove('hidden'); return;
-            }
-            if (String(u.pin || '').trim() !== enteredCode) return showLoginError('Invalid credentials.');
-            state.currentUser = { ...u, role: 'OPERATOR' };
-            if (u.mustChangePin) { state.pendingPinChangeUser = { ...u, role: 'OPERATOR' }; forcePinChangeModal.classList.remove('hidden'); return; }
-            localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(state.currentUser)); enterMainApp();
-        };
-        window.submitNewUserPin = async (e) => {
-            e.preventDefault(); const p1 = newCustomPin1.value.trim(); if (p1.length < 4 || p1 !== newCustomPin2.value.trim()) return showToast('PIN mismatch.');
-            const target = state.pendingPinChangeUser || state.currentUser; const docId = target.id || docKeyForReg(target.regNo);
-            await updateDoc(doc(db, 'authorized_users', docId), { pin: p1, mustChangePin: false, oneTimeCode: null, oneTimeCodeUsed: true });
-            state.currentUser = { ...target, pin: p1, mustChangePin: false }; localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(state.currentUser));
-            state.pendingPinChangeUser = null; forcePinChangeModal.classList.add('hidden'); enterMainApp();
-        };
-
-        window.sendSettingPinResetOtp = async () => {
-            const email = settingResetGmailInput.value.trim().toLowerCase();
-            if (!isValidGmail(email)) return showToast('නිවැරදි @gmail.com ලිපිනයක් ඇතුළත් කරන්න.');
-            const matchedUser = state.usersList.find(u => String(u.email || '').toLowerCase() === email && u.status === 'Active');
-            const isAdminEmail = email === ADMIN_EMAIL.toLowerCase();
-            if (!matchedUser && !isAdminEmail) return showToast('මෙම Gmail ලිපිනයට Admin විසින් Access ලබා දී නොමැත.');
-            if (state.currentUser?.role === 'OPERATOR' && state.currentUser?.email && state.currentUser.email.toLowerCase() !== email) return showToast('ඔබගේ ලියාපදිංචි Gmail ලිපිනය ඇතුළත් කරන්න.');
-            const code = generateRandomCode();
-            settingResetOtpCode = code; settingResetOtpExpiresAt = Date.now() + 300000; settingResetVerifiedEmail = null;
-            await sendOtpEmail({ type: 'pin_reset', email, code, regNo: matchedUser?.regNo || 'ADMIN', expiresInMinutes: 5 });
-            settingOtpVerifyBox.classList.remove('hidden'); settingNewPinBox.classList.add('hidden');
-            showToast('Gmail එකට Code එක යැව්වා.');
-        };
-        window.verifySettingPinResetOtp = () => {
-            if (!settingResetOtpCode || settingResetOtpInput.value.trim() !== settingResetOtpCode || Date.now() > settingResetOtpExpiresAt) return showToast('වැරදි හෝ කල් ඉකුත් වූ Code එකකි.');
-            settingResetVerifiedEmail = settingResetGmailInput.value.trim().toLowerCase();
-            settingNewPinBox.classList.remove('hidden'); showToast('Code තහවුරු විය.');
-        };
-        window.completeSettingPinReset = async () => {
-            if (!settingResetVerifiedEmail) return showToast('පළමුව Gmail Code එක තහවුරු කරන්න.');
-            const p1 = settingNewPin1.value.trim();
-            if (p1.length < 4 || p1 !== settingNewPin2.value.trim()) return showToast('PIN අංක 4-6ක් නිවැරදිව දෙවරක් ඇතුළත් කරන්න.');
-            const targetUser = state.usersList.find(u => String(u.email || '').toLowerCase() === settingResetVerifiedEmail);
-            if (targetUser) {
-                const docId = targetUser.id || docKeyForReg(targetUser.regNo);
-                await updateDoc(doc(db, 'authorized_users', docId), { pin: p1, mustChangePin: false, oneTimeCode: null, oneTimeCodeUsed: true });
-                if (state.currentUser?.regNo === targetUser.regNo) { state.currentUser.pin = p1; localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(state.currentUser)); }
-            }
-            settingResetOtpCode = null; settingResetVerifiedEmail = null;
-            settingOtpVerifyBox.classList.add('hidden'); settingNewPinBox.classList.add('hidden');
-            showToast('නව PIN අංකය Save විය!');
-        };
-
-        window.adminSendResetPinToOperator = async (docId, regNo, email) => {
-            if (state.currentUser?.role !== 'ADMIN') return showToast('Admin only!');
-            if (!isValidGmail(email)) return showToast('Operator Gmail නොමැත.');
-            const code = generateRandomCode();
-            await updateDoc(doc(db, 'authorized_users', docId), { oneTimeCode: code, oneTimeCodeUsed: false, oneTimeCodeExpiresAt: Date.now() + ONE_TIME_CODE_TTL_MS, mustChangePin: true });
-            await sendOtpEmail({ type: 'operator_code', email, code, regNo, expiresInMinutes: 10 });
-            showToast(`${regNo} (${email}) වෙත Reset PIN යැව්වා.`);
-        };
-
+        window.handleOperatorLogin = async (e) => { e.preventDefault(); const regNo = loginRegNo.value.trim().toUpperCase(), enteredCode = loginPin.value.trim(); const u = state.usersList.find(x => String(x.regNo || '').toUpperCase() === regNo); if (!u || u.status !== 'Active') return showLoginError('Invalid credentials.'); if (u.oneTimeCode && !u.oneTimeCodeUsed && Date.now() <= Number(u.oneTimeCodeExpiresAt || 0) && String(u.oneTimeCode).trim() === enteredCode) { const docId = u.id || docKeyForReg(u.regNo); await updateDoc(doc(db, 'authorized_users', docId), { oneTimeCode: null, oneTimeCodeUsed: true, mustChangePin: true }); state.pendingPinChangeUser = { ...u, id: docId, role: 'OPERATOR', mustChangePin: true }; forcePinChangeModal.classList.remove('hidden'); return; } if (String(u.pin || '').trim() !== enteredCode) return showLoginError('Invalid credentials.'); state.currentUser = { ...u, role: 'OPERATOR' }; localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(state.currentUser)); enterMainApp(); };
+        window.submitNewUserPin = async (e) => { e.preventDefault(); const p1 = newCustomPin1.value.trim(); if (p1.length < 4 || p1 !== newCustomPin2.value.trim()) return showToast('PIN mismatch.'); const target = state.pendingPinChangeUser || state.currentUser; const docId = target.id || docKeyForReg(target.regNo); await updateDoc(doc(db, 'authorized_users', docId), { pin: p1, mustChangePin: false, oneTimeCode: null, oneTimeCodeUsed: true }); state.currentUser = { ...target, pin: p1, mustChangePin: false }; localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(state.currentUser)); forcePinChangeModal.classList.add('hidden'); enterMainApp(); };
+        window.sendSettingPinResetOtp = async () => { const email = settingResetGmailInput.value.trim().toLowerCase(); if (!isValidGmail(email)) return showToast('Valid Gmail required.'); const code = generateRandomCode(); settingResetOtpCode = code; settingResetOtpExpiresAt = Date.now() + 300000; await sendOtpEmail({ type: 'pin_reset', email, code, regNo: state.currentUser?.regNo || 'ADMIN', expiresInMinutes: 5 }); settingOtpVerifyBox.classList.remove('hidden'); showToast('Code යැව්වා.'); };
+        window.verifySettingPinResetOtp = () => { if (!settingResetOtpCode || settingResetOtpInput.value.trim() !== settingResetOtpCode) return showToast('Invalid Code.'); settingResetVerifiedEmail = settingResetGmailInput.value.trim().toLowerCase(); settingNewPinBox.classList.remove('hidden'); };
+        window.completeSettingPinReset = async () => { const p1 = settingNewPin1.value.trim(); if (p1.length < 4 || p1 !== settingNewPin2.value.trim()) return showToast('PIN mismatch.'); const targetUser = state.usersList.find(u => String(u.email || '').toLowerCase() === settingResetVerifiedEmail); if (targetUser) await updateDoc(doc(db, 'authorized_users', targetUser.id || docKeyForReg(targetUser.regNo)), { pin: p1, mustChangePin: false }); settingOtpVerifyBox.classList.add('hidden'); settingNewPinBox.classList.add('hidden'); showToast('PIN Saved!'); };
+        window.adminSendResetPinToOperator = async (docId, regNo, email) => { const code = generateRandomCode(); await updateDoc(doc(db, 'authorized_users', docId), { oneTimeCode: code, oneTimeCodeUsed: false, oneTimeCodeExpiresAt: Date.now() + ONE_TIME_CODE_TTL_MS, mustChangePin: true }); await sendOtpEmail({ type: 'operator_code', email, code, regNo, expiresInMinutes: 10 }); showToast('Reset PIN sent.'); };
         function showLoginError(m) { loginErrorText.textContent = m; loginErrorBox.classList.remove('hidden'); }
         function hasLecturePermission() { return state.currentUser?.role === 'ADMIN' || Boolean(state.currentUser?.lectureAccess); }
-        function refreshAccessVisibility() { const lecAllowed = hasLecturePermission(); accessCardLectures.classList.toggle('hidden', !lecAllowed); homeAllLectureCard.classList.toggle('hidden', !lecAllowed); const hasApprovedVeh = state.currentUser?.role === 'ADMIN' || state.officeVehicles.length > 0; homeApprovedVehicleCard.classList.toggle('hidden', !hasApprovedVeh); homeNoApprovedBox.classList.toggle('hidden', lecAllowed || hasApprovedVeh); if (!lecAllowed && state.activeAccessModule === 'lectures') navigateTo('home'); }
+        function refreshAccessVisibility() { const lecAllowed = hasLecturePermission(); accessCardLectures.classList.toggle('hidden', !lecAllowed); homeAllLectureCard.classList.toggle('hidden', !lecAllowed); const hasApprovedVeh = state.currentUser?.role === 'ADMIN' || state.officeVehicles.length > 0; homeApprovedVehicleCard.classList.toggle('hidden', !hasApprovedVeh); homeNoApprovedBox.classList.toggle('hidden', lecAllowed || hasApprovedVeh); }
         function enterMainApp(isRestore = false) { const u = state.currentUser; loginScreen.classList.add('hidden'); mainAppShell.classList.remove('hidden'); bottomNavBar.classList.remove('hidden'); loggedUserDisplay.textContent = `${u.regNo} • ${u.rank} ${u.name} (${u.unit})`; roleBadgeHeader.textContent = u.role; adminNavBtn.classList.toggle('hidden', u.role !== 'ADMIN'); directChatForm.classList.remove('hidden'); refreshAccessVisibility(); navigateTo('home', true); if (state.lectureSheetUrl || DEFAULT_LECTURE_SHEET_URL) fetchLectureSheet(false); if (state.officeSheetUrl) fetchOfficeSheet(false); if (!isRestore) showToast('සාර්ථකව පිවිසුණි.'); lucide.createIcons(); }
         window.handleLogout = () => { localStorage.removeItem(SESSION_STORAGE_KEY); state.currentUser = null; mainAppShell.classList.add('hidden'); bottomNavBar.classList.add('hidden'); stickyLectureBar.classList.add('hidden'); loginScreen.classList.remove('hidden'); };
         function hideAllMainViews() { homeScreenView.classList.add('hidden'); accessSelectorView.classList.add('hidden'); vehiclesModuleContainer.classList.add('hidden'); lecturesModuleContainer.classList.add('hidden'); settingsScreenView.classList.add('hidden'); }
         function updateBottomNavStyles(activeTab) { const map = { home: navBtnHome, access: navBtnAccess, setting: navBtnSetting }; Object.entries(map).forEach(([k, btn]) => { btn.className = k === activeTab ? 'py-2 rounded-xl font-extrabold flex items-center justify-center gap-1.5 nav-active-3d' : 'py-2 rounded-xl font-extrabold flex items-center justify-center gap-1.5 bg-slate-800/80 text-slate-300 border border-slate-700'; }); }
-
         window.navigateTo = (navName, replaceHistory = false) => { showLoader(true); state.activeNav = navName; state.activeAccessModule = null; hideAllMainViews(); updateBottomNavStyles(navName); stickyLectureBar.classList.add('hidden'); if (navName === 'home') { homeScreenView.classList.remove('hidden'); refreshAccessVisibility(); } else if (navName === 'access') { accessSelectorView.classList.remove('hidden'); refreshAccessVisibility(); } else if (navName === 'setting') { settingsScreenView.classList.remove('hidden'); syncSettingsInputsFromState(); } const hs = { view: navName, module: null }; if (replaceHistory) history.replaceState(hs, ''); else history.pushState(hs, ''); lucide.createIcons(); setTimeout(() => showLoader(false), 180); };
         window.openAccessModule = (modName, replaceHistory = false) => { if (modName === 'lectures' && !hasLecturePermission()) return; showLoader(true); state.activeNav = 'access'; state.activeAccessModule = modName; hideAllMainViews(); updateBottomNavStyles('access'); if (modName === 'vehicles') { vehiclesModuleContainer.classList.remove('hidden'); stickyLectureBar.classList.add('hidden'); if (state.officeSheetUrl) fetchOfficeSheet(false); } else if (modName === 'lectures') { lecturesModuleContainer.classList.remove('hidden'); stickyLectureBar.classList.remove('hidden'); mergeAndRenderLectures(cloudFetchedSessions); } const hs = { view: 'access', module: modName }; if (replaceHistory) history.replaceState(hs, ''); else history.pushState(hs, ''); lucide.createIcons(); setTimeout(() => showLoader(false), 180); };
+        window.addEventListener('popstate', () => { if (!photoViewerModal.classList.contains('hidden')) { photoViewerModal.classList.add('hidden'); activeViewerSessionId = null; return; } if (!lectureEditorModal.classList.contains('hidden')) { lectureEditorModal.classList.add('hidden'); return; } navigateTo('home', true); });
 
-        window.addEventListener('popstate', (event) => {
-            if (!templatePickerModal.classList.contains('hidden')) { templatePickerModal.classList.add('hidden'); return; }
-            if (!photoViewerModal.classList.contains('hidden')) { photoViewerModal.classList.add('hidden'); activeViewerSessionId = null; return; }
-            if (!lectureEditorModal.classList.contains('hidden')) { lectureEditorModal.classList.add('hidden'); return; }
-            if (!addTempModal.classList.contains('hidden')) { addTempModal.classList.add('hidden'); return; }
-            if (!adminModal.classList.contains('hidden')) { adminModal.classList.add('hidden'); return; }
-            if (!chatModal.classList.contains('hidden')) { chatModal.classList.add('hidden'); return; }
-            const st = event.state;
-            if (!st) { navigateTo('home', true); return; }
-            if (st.module) openAccessModule(st.module, true); else navigateTo(st.view || 'home', true);
-        });
-
-        // GOOGLE SHEET SYNC & SAFE MERGE
+        // GOOGLE SHEET SYNC & SAFE MERGE (NO DUPLICATE COPY ON UPDATE)
         function parseGoogleSheetUrl(url) { const m = (url || '').match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/); if (!m) return null; const g = url.match(/[#?&]gid=([0-9]+)/); return { sheetId: m[1], gid: g ? g[1] : '' }; }
         function parseCsvLines(csvText) { const rows = []; let row = [], cur = '', inQuotes = false; for (let i = 0; i < csvText.length; i++) { const ch = csvText[i], next = csvText[i + 1]; if (ch === '"' && inQuotes && next === '"') { cur += '"'; i++; continue; } if (ch === '"') { inQuotes = !inQuotes; continue; } if (ch === ',' && !inQuotes) { row.push(cur.trim()); cur = ''; continue; } if ((ch === '\n' || ch === '\r') && !inQuotes) { if (ch === '\r' && next === '\n') i++; row.push(cur.trim()); if (row.some(Boolean)) rows.push(row); row = []; cur = ''; continue; } cur += ch; } if (cur.length || row.length) { row.push(cur.trim()); if (row.some(Boolean)) rows.push(row); } return rows; }
         function fetchGvizRows(sheetId, gid = '') { return new Promise((resolve, reject) => { const cbName = '__gvizCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000); const script = document.createElement('script'); const timeout = setTimeout(() => { cleanup(); reject(new Error('gviz timeout')); }, 12000); function cleanup() { clearTimeout(timeout); delete window[cbName]; script.remove(); } window[cbName] = (resp) => { cleanup(); if (!resp || resp.status === 'error' || !resp.table) return reject(new Error('Sheet private')); resolve((resp.table.rows || []).map(r => (r.c || []).map(cell => (cell && (cell.f ?? cell.v) != null ? String(cell.f ?? cell.v).trim() : '')))); }; script.src = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=responseHandler:${cbName}${gid ? `&gid=${encodeURIComponent(gid)}` : ''}&_t=${Date.now()}`; script.onerror = () => { cleanup(); reject(new Error('gviz script error')); }; document.body.appendChild(script); }); }
@@ -1683,7 +1207,7 @@
             rawRows.forEach((r, idx) => {
                 const cells = r.map(x => String(x || '').trim()); if (!cells.some(Boolean)) return;
                 const offset = (!cells[0] && cells[1]) ? 1 : 0; const c = cells.slice(offset); const firstCell = c[0] || ''; const line = c.join(' ').trim();
-                if (/^(දේශණය|මාතෘකාව|topic)/i.test(firstCell) || /(දේශණය|මාතෘකාව)\s*[-:]/i.test(line)) { pushCur(); const rawTopic = line.replace(/^(දේශණය|මාතෘකාව|topic)\s*[-:\(]*\s*/i, '').trim() || c[1] || 'දේශණය'; cur = { id: `sheet_blk_${blocks.length + 1}_${idx}`, source: 'sheet', topic: fmToUnicode(rawTopic), lecturer: '-', venue: '-', date: '-', time: '-', rows: [] }; return; }
+                if (/^(දේශණය|මාතෘකාව|topic)/i.test(firstCell) || /(දේශණය|මාතෘකාව)\s*[-:]/i.test(line)) { pushCur(); const rawTopic = line.replace(/^(දේශණය|මාතෘකාව|topic)\s*[-:\(]*\s*/i, '').trim() || c[1] || 'දේශණය'; cur = { id: `sheet_blk_${blocks.length + 1}_${idx}`, sheetRowIndex: idx + 1, source: 'sheet', topic: fmToUnicode(rawTopic), lecturer: '-', venue: '-', date: '-', time: '-', rows: [] }; return; }
                 if (!cur) return;
                 if (/^(දේශකයා)/i.test(firstCell)) cur.lecturer = fmToUnicode(line.replace(/^.*?(දේශකයා)\s*[-:\(]*\s*/i, '').trim() || c[1] || '-');
                 else if (/^(ස්ථානය)/i.test(firstCell)) cur.venue = fmToUnicode(line.replace(/^.*?(ස්ථානය)\s*[-:\(]*\s*/i, '').trim() || c[1] || '-');
@@ -1696,12 +1220,13 @@
 
         async function detectAndImportNewSheetSessions(parsedSessions) {
             const existingFps = new Set(cloudFetchedSessions.map(s => getSessionFingerprint(s)));
+            const existingOrigFps = new Set(cloudFetchedSessions.map(s => s.originalFingerprint || ''));
             let importedCount = 0;
             for (const s of parsedSessions) {
                 const fp = getSessionFingerprint(s);
-                if (!existingFps.has(fp)) {
+                if (!existingFps.has(fp) && !existingOrigFps.has(fp) && !lockedLectureIds.has(s.id)) {
                     const newId = `lec_imp_${Date.now()}_${importedCount}`;
-                    const payload = { ...s, id: newId, source: 'cloud', updatedAtMs: Date.now() };
+                    const payload = { ...s, id: newId, originalFingerprint: fp, source: 'cloud', updatedAtMs: Date.now() };
                     await setDoc(doc(db, 'lecture_sessions', newId), payload, { merge: true }).catch(() => {});
                     existingFps.add(fp); importedCount++;
                 }
@@ -1726,7 +1251,7 @@
                     catch (_) { const csvRes = await fetch(`https://docs.google.com/spreadsheets/d/${parsed.sheetId}/export?format=csv${parsed.gid ? `&gid=${parsed.gid}` : ''}&_t=${Date.now()}`); if (!csvRes.ok) throw new Error(`HTTP ${csvRes.status}`); const text = await csvRes.text(); if (/<!doctype html|<html/i.test(text)) throw new Error('Sheet Public නැත'); rawRows = parseCsvLines(text); }
                     parsedSessions = parseLectureSheetBlocks(rawRows);
                 }
-                if (!parsedSessions || !parsedSessions.length) { const cached = loadLectureCache(); if (cached.length) { sheetFetchedSessions = cached; mergeAndRenderLectures(cloudFetchedSessions); lectureSyncStatusText.innerHTML = `<span class="text-amber-400 font-bold">Cached</span> (${cached.length} දේශණ)`; } return; }
+                if (!parsedSessions || !parsedSessions.length) { const cached = loadLectureCache(); if (cached.length) { sheetFetchedSessions = cached; mergeAndRenderLectures(cloudFetchedSessions); } return; }
                 sheetFetchedSessions = parsedSessions; saveLectureCache(parsedSessions);
                 await syncUniquePersonnelToMaster(parsedSessions.flatMap(s => s.rows || []));
                 const newlyImported = await detectAndImportNewSheetSessions(parsedSessions);
@@ -1764,22 +1289,41 @@
 
         function updateStickySummary(list) {
             const dates = list.map(s => parseLectureDate(s.date).label).filter(d => d && d !== '-').sort();
-            const range = dates.length ? `${dates[0]} → ${dates[dates.length - 1]}` : '-';
-            stickyLecCount.textContent = String(list.length); stickyLecRange.textContent = range;
+            stickyLecCount.textContent = String(list.length);
+            stickyLecRange.textContent = dates.length ? `${dates[0]} → ${dates[dates.length - 1]}` : '-';
             updateMasterCountBadges();
         }
 
+        // FIXED MERGE: Cloud edited sessions always override raw sheet copies (by id, fingerprint, or originalFingerprint)
         function mergeAndRenderLectures(cloudList) {
             if (Array.isArray(cloudList)) cloudFetchedSessions = cloudList;
             if (!sheetFetchedSessions.length) { const cached = loadLectureCache(); if (cached.length) sheetFetchedSessions = cached; }
-            const byFp = new Map();
-            [...cloudFetchedSessions, ...sheetFetchedSessions].forEach(s => {
-                const fp = getSessionFingerprint(s); const prev = byFp.get(fp);
-                if (!prev) byFp.set(fp, s); else if (lockedLectureIds.has(s.id) && !lockedLectureIds.has(prev.id)) byFp.set(fp, s);
+
+            const byKey = new Map();
+            const cloudFingerprints = new Set();
+            const cloudOriginalFingerprints = new Set();
+
+            cloudFetchedSessions.forEach(s => {
+                const fp = getSessionFingerprint(s);
+                const origFp = s.originalFingerprint || '';
+                cloudFingerprints.add(fp);
+                if (origFp) cloudOriginalFingerprints.add(origFp);
+                const key = s.id || fp;
+                byKey.set(key, s);
             });
-            state.lectureSessions = sortSessionsChronologically([...byFp.values()], true);
+
+            sheetFetchedSessions.forEach(s => {
+                const fp = getSessionFingerprint(s);
+                if (cloudFingerprints.has(fp) || cloudOriginalFingerprints.has(fp) || lockedLectureIds.has(s.id)) return;
+                const alreadyInMap = [...byKey.values()].some(v => getSessionFingerprint(v) === fp || v.originalFingerprint === fp);
+                if (!alreadyInMap) byKey.set(s.id || fp, s);
+            });
+
+            state.lectureSessions = sortSessionsChronologically([...byKey.values()], true);
             homeAllLecBadge.textContent = state.lectureSessions.length;
-            updateStickySummary(state.lectureSessions); rebuildYearAndDateFilterOptions(state.lectureSessions); renderLectureSessions();
+            updateStickySummary(state.lectureSessions);
+            rebuildYearAndDateFilterOptions(state.lectureSessions);
+            renderLectureSessions();
         }
 
         function getFilteredLectureSessions() {
@@ -1795,14 +1339,7 @@
             });
         }
 
-        window.clearLectureRangeFilters = () => {
-            lectureSearchInput.value = '';
-            lectureYearFilterSelect.value = ''; stickyYearFilterSelect.value = '';
-            lectureDateFilterSelect.value = ''; stickyDateFilterSelect.value = '';
-            lectureFromDateInput.value = ''; stickyFromDateInput.value = '';
-            lectureToDateInput.value = ''; stickyToDateInput.value = '';
-            renderLectureSessions();
-        };
+        window.clearLectureRangeFilters = () => { lectureSearchInput.value = ''; lectureYearFilterSelect.value = ''; stickyYearFilterSelect.value = ''; lectureDateFilterSelect.value = ''; stickyDateFilterSelect.value = ''; lectureFromDateInput.value = ''; stickyFromDateInput.value = ''; lectureToDateInput.value = ''; stickyToDateInput.value = ''; renderLectureSessions(); };
 
         window.renderLectureSessions = () => {
             const list = getFilteredLectureSessions(); updateStickySummary(list); lectureEmptyState.classList.toggle('hidden', list.length > 0);
@@ -1840,85 +1377,180 @@
             lucide.createIcons();
         };
 
-        // MULTIPLE SIGNATURE UPLOAD & VIEWER & PDF
+        // SIGNATURES
         window.triggerSignatureUpload = (sessionId) => { pendingUploadSessionId = sessionId; hiddenSignatureFileInput.value = ''; hiddenSignatureFileInput.click(); };
         function compressImageFileToDataUrl(file, maxDim = 1400, quality = 0.82) { return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = (ev) => { const img = new Image(); img.onload = () => { let w = img.width, h = img.height; if (w > maxDim || h > maxDim) { if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; } else { w = Math.round((w * maxDim) / h); h = maxDim; } } const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h; canvas.getContext('2d').drawImage(img, 0, 0, w, h); resolve(canvas.toDataURL('image/jpeg', quality)); }; img.onerror = reject; img.src = ev.target.result; }; reader.onerror = reject; reader.readAsDataURL(file); }); }
-        window.handleSignatureFileSelected = async (e) => {
-            const files = Array.from(e.target.files || []);
-            if (!files.length || !pendingUploadSessionId) return;
-            const sessionId = pendingUploadSessionId;
-            try {
-                showToast(`අත්සන් පිටු ${files.length}ක් Upload වෙමින් පවතී...`);
-                const compressed = [];
-                for (const f of files) compressed.push(await compressImageFileToDataUrl(f));
-                const existing = Array.isArray(state.signaturePhotos[sessionId]) ? state.signaturePhotos[sessionId] : [];
-                const merged = [...existing, ...compressed];
-                state.signaturePhotos[sessionId] = merged; saveSignaturePhotosLocal();
-                await setDoc(doc(db, 'lecture_signatures', sessionId), { sessionId, images: merged, dataUrl: merged[0] || '', updatedAtMs: Date.now() }, { merge: true }).catch(() => {});
-                renderLectureSessions(); showToast(`අත්සන් පිටු ${files.length}ක් Upload විය!`);
-            } catch (_) { showToast('Photo upload failed.'); }
-        };
-
+        window.handleSignatureFileSelected = async (e) => { const files = Array.from(e.target.files || []); if (!files.length || !pendingUploadSessionId) return; const sessionId = pendingUploadSessionId; const compressed = []; for (const f of files) compressed.push(await compressImageFileToDataUrl(f)); const merged = [...(state.signaturePhotos[sessionId] || []), ...compressed]; state.signaturePhotos[sessionId] = merged; saveSignaturePhotosLocal(); await setDoc(doc(db, 'lecture_signatures', sessionId), { sessionId, images: merged, dataUrl: merged[0] || '', updatedAtMs: Date.now() }, { merge: true }).catch(() => {}); renderLectureSessions(); showToast(`අත්සන් පිටු ${files.length}ක් Upload විය!`); };
         let zoomScale = 1, panX = 0, panY = 0, isDraggingImg = false, startDragX = 0, startDragY = 0, initialPinchDist = 0, initialPinchScale = 1;
         function applyPhotoTransform() { photoViewerImg.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomScale})`; }
         window.resetPhotoZoom = () => { zoomScale = 1; panX = 0; panY = 0; applyPhotoTransform(); };
         window.adjustPhotoZoom = (d) => { zoomScale = Math.min(5, Math.max(0.8, zoomScale + d)); if (zoomScale === 1) { panX = 0; panY = 0; } applyPhotoTransform(); };
         window.openSignaturePhotoViewer = (sessionId, idx = 0) => { const list = state.signaturePhotos[sessionId] || []; if (!list.length) return; activeViewerSessionId = sessionId; activeViewerPhotoIdx = Math.max(0, Math.min(list.length - 1, idx)); const sess = state.lectureSessions.find(x => x.id === sessionId); photoViewerTitle.textContent = sess ? `${fmToUnicode(sess.topic)} (${activeViewerPhotoIdx + 1}/${list.length})` : 'අත්සන් නාමලේඛණය'; photoViewerSubtitle.textContent = sess ? `${parseLectureDate(sess.date).label} • ${fmToUnicode(sess.venue)}` : ''; photoViewerImg.src = list[activeViewerPhotoIdx]; resetPhotoZoom(); photoViewerModal.classList.remove('hidden'); history.pushState({ view: state.activeNav, module: state.activeAccessModule, photoViewer: true }, ''); lucide.createIcons(); };
         window.closePhotoViewerViaBack = () => { if (!photoViewerModal.classList.contains('hidden')) { photoViewerModal.classList.add('hidden'); activeViewerSessionId = null; if (history.state?.photoViewer) history.back(); } };
-        window.downloadActiveSignaturePhoto = () => { const list = state.signaturePhotos[activeViewerSessionId] || []; if (!list[activeViewerPhotoIdx]) return; const sess = state.lectureSessions.find(x => x.id === activeViewerSessionId); const a = document.createElement('a'); a.href = list[activeViewerPhotoIdx]; a.download = `Signature_${parseLectureDate(sess?.date).key || activeViewerSessionId}_${activeViewerPhotoIdx + 1}.jpg`; a.click(); };
-        window.deleteActiveSignaturePhoto = () => { if (!activeViewerSessionId) return; const targetId = activeViewerSessionId, delIdx = activeViewerPhotoIdx; openConfirmModal('අත්සන් පිටුව මකන්නද?', 'මෙම අත්සන් නාමලේඛණ Photo එක ඉවත් වේ.', async (ok) => { if (!ok) return; const list = (state.signaturePhotos[targetId] || []).filter((_, i) => i !== delIdx); if (list.length) { state.signaturePhotos[targetId] = list; saveSignaturePhotosLocal(); await setDoc(doc(db, 'lecture_signatures', targetId), { sessionId: targetId, images: list, dataUrl: list[0], updatedAtMs: Date.now() }, { merge: true }).catch(() => {}); } else { delete state.signaturePhotos[targetId]; saveSignaturePhotosLocal(); await deleteDoc(doc(db, 'lecture_signatures', targetId)).catch(() => {}); } renderLectureSessions(); closePhotoViewerViaBack(); showToast('Deleted.'); }); };
+        window.downloadActiveSignaturePhoto = () => { const list = state.signaturePhotos[activeViewerSessionId] || []; if (!list[activeViewerPhotoIdx]) return; const a = document.createElement('a'); a.href = list[activeViewerPhotoIdx]; a.download = `Signature_${activeViewerSessionId}_${activeViewerPhotoIdx + 1}.jpg`; a.click(); };
+        window.deleteActiveSignaturePhoto = () => { if (!activeViewerSessionId) return; const targetId = activeViewerSessionId, delIdx = activeViewerPhotoIdx; openConfirmModal('මකන්නද?', 'මෙම Photo එක ඉවත් වේ.', async (ok) => { if (!ok) return; const list = (state.signaturePhotos[targetId] || []).filter((_, i) => i !== delIdx); if (list.length) { state.signaturePhotos[targetId] = list; saveSignaturePhotosLocal(); await setDoc(doc(db, 'lecture_signatures', targetId), { sessionId: targetId, images: list, dataUrl: list[0], updatedAtMs: Date.now() }, { merge: true }).catch(() => {}); } else { delete state.signaturePhotos[targetId]; saveSignaturePhotosLocal(); await deleteDoc(doc(db, 'lecture_signatures', targetId)).catch(() => {}); } renderLectureSessions(); closePhotoViewerViaBack(); }); };
         photoCanvasViewport.addEventListener('mousedown', (e) => { isDraggingImg = true; startDragX = e.clientX - panX; startDragY = e.clientY - panY; });
         window.addEventListener('mousemove', (e) => { if (!isDraggingImg) return; panX = e.clientX - startDragX; panY = e.clientY - startDragY; applyPhotoTransform(); });
         window.addEventListener('mouseup', () => { isDraggingImg = false; });
         photoCanvasViewport.addEventListener('touchstart', (e) => { if (e.touches.length === 2) { initialPinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); initialPinchScale = zoomScale; } else if (e.touches.length === 1) { isDraggingImg = true; startDragX = e.touches[0].clientX - panX; startDragY = e.touches[0].clientY - panY; } }, { passive: true });
         photoCanvasViewport.addEventListener('touchmove', (e) => { if (e.touches.length === 2 && initialPinchDist > 0) { zoomScale = Math.min(5, Math.max(0.8, initialPinchScale * (Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY) / initialPinchDist))); applyPhotoTransform(); } else if (e.touches.length === 1) { panX = e.touches[0].clientX - startDragX; panY = e.touches[0].clientY - startDragY; applyPhotoTransform(); } }, { passive: true });
         photoCanvasViewport.addEventListener('touchend', () => { isDraggingImg = false; initialPinchDist = 0; });
+        window.downloadAllSignaturesCombinedPdf = () => { const pages = []; sortSessionsChronologically(getFilteredLectureSessions(), false).forEach((s) => { (state.signaturePhotos[s.id] || []).forEach((url, idx) => pages.push({ s, url, pageNum: idx + 1, total: state.signaturePhotos[s.id].length })); }); if (!pages.length) return showToast('අත්සන් නාමලේඛණ හමු නොවීය.'); printReportRoot.innerHTML = pages.map((p, i) => `<div class="pdf-sig-page"><div><b>${i+1}. දේශණය -:</b> ${escapeHtml(fmToUnicode(p.s.topic))} | <b>දිනය -:</b> ${escapeHtml(parseLectureDate(p.s.date).label)} (${p.pageNum}/${p.total})</div><img src="${p.url}" alt="Signature ${i+1}"></div>`).join(''); setTimeout(() => window.print(), 250); };
 
-        window.downloadAllSignaturesCombinedPdf = () => {
-            const pages = [];
-            sortSessionsChronologically(getFilteredLectureSessions(), false).forEach((s) => { const imgs = state.signaturePhotos[s.id] || []; imgs.forEach((url, idx) => pages.push({ s, url, pageNum: idx + 1, total: imgs.length })); });
-            if (!pages.length) return showToast('Upload කළ අත්සන් නාමලේඛණ හමු නොවීය.');
-            printReportRoot.innerHTML = pages.map((p, i) => `<div class="pdf-sig-page"><div><b>${i+1}. දේශණය -:</b> ${escapeHtml(fmToUnicode(p.s.topic))} | <b>දිනය -:</b> ${escapeHtml(parseLectureDate(p.s.date).label)} (${p.pageNum}/${p.total})</div><img src="${p.url}" alt="Signature ${i+1}"></div>`).join('');
-            setTimeout(() => window.print(), 250);
-        };
-
-        // FIND & REPLACE + EDITOR + EXCEL + PDF
-        window.toggleGlobalFindReplacePanel = () => { globalFindReplacePanel.classList.toggle('hidden'); globalFindCursor = -1; globalFindReplaceStatus.textContent = ''; lucide.createIcons(); };
-        function getGlobalReplaceTargets() { const targets = []; const metaFields = ['topic', 'lecturer', 'venue', 'date', 'time']; const rowFields = ['svcNo', 'rank', 'name', 'unit', 'workingPlace', 'sfhq', 'div', 'bde']; state.lectureSessions.forEach((sess, sIdx) => { metaFields.forEach(mf => targets.push({ type: 'meta', sIdx, mf })); (sess.rows || []).forEach((row, rIdx) => rowFields.forEach(rf => targets.push({ type: 'row', sIdx, rIdx, rf }))); }); return targets; }
+        // FIND & REPLACE + EDITOR (UPDATE IN PLACE, NO DUPLICATE COPY)
+        window.toggleGlobalFindReplacePanel = () => { globalFindReplacePanel.classList.toggle('hidden'); globalFindCursor = -1; lucide.createIcons(); };
+        function getGlobalReplaceTargets() { const t = []; ['topic', 'lecturer', 'venue', 'date', 'time'].forEach(mf => state.lectureSessions.forEach((sess, sIdx) => t.push({ type: 'meta', sIdx, mf }))); return t; }
         async function persistUpdatedLectureSessions(modifiedIndexes) {
             const now = Date.now();
-            for (const sIdx of modifiedIndexes) { const s = state.lectureSessions[sIdx]; if (!s) continue; const cleanId = String(s.id || '').startsWith('sheet_blk_') ? `lec_${now}_${sIdx}` : s.id; s.id = cleanId; s.updatedAtMs = now; lockedLectureIds.add(cleanId); saveLockedIds(); await setDoc(doc(db, 'lecture_sessions', cleanId), s, { merge: true }).catch(() => {}); }
-            saveLectureCache(state.lectureSessions); renderLectureSessions(); await pushAllSessionsToGoogleSheet(state.lectureSessions, false);
+            for (const sIdx of modifiedIndexes) {
+                const s = state.lectureSessions[sIdx]; if (!s) continue;
+                const prevFp = s.originalFingerprint || getSessionFingerprint(s);
+                const cleanId = String(s.id || '').startsWith('sheet_blk_') ? `lec_${now}_${sIdx}` : s.id;
+                s.id = cleanId; s.originalFingerprint = prevFp; s.updatedAtMs = now;
+                lockedLectureIds.add(cleanId); saveLockedIds();
+                await setDoc(doc(db, 'lecture_sessions', cleanId), s, { merge: true }).catch(() => {});
+                await pushSessionUpdateToGoogleSheet(s, prevFp, false);
+            }
+            saveLectureCache(state.lectureSessions); renderLectureSessions();
         }
-        window.globalReplaceNextMatch = async () => { const findVal = globalFindWhatInput.value, repVal = globalReplaceWithInput.value; if (!findVal) return showToast('Find What ඇතුළත් කරන්න.'); const targets = getGlobalReplaceTargets(), needle = findVal.toLowerCase(); for (let step = 1; step <= targets.length; step++) { const idx = (globalFindCursor + step) % targets.length, t = targets[idx], sess = state.lectureSessions[t.sIdx]; const cur = t.type === 'meta' ? String(sess[t.mf] || '') : String(sess.rows[t.rIdx][t.rf] || ''); if (cur.toLowerCase().includes(needle)) { const pos = cur.toLowerCase().indexOf(needle), nextVal = cur.slice(0, pos) + repVal + cur.slice(pos + findVal.length); if (t.type === 'meta') sess[t.mf] = nextVal; else sess.rows[t.rIdx][t.rf] = nextVal; globalFindCursor = idx; await persistUpdatedLectureSessions(new Set([t.sIdx])); globalFindReplaceStatus.textContent = '1 match replaced.'; return; } } globalFindReplaceStatus.textContent = 'Match හමු නොවීය.'; };
-        window.globalReplaceAllMatches = async () => { const findVal = globalFindWhatInput.value, repVal = globalReplaceWithInput.value; if (!findVal) return showToast('Find What ඇතුළත් කරන්න.'); const regex = new RegExp(findVal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'); let count = 0; const modified = new Set(); const metaFields = ['topic', 'lecturer', 'venue', 'date', 'time']; const rowFields = ['svcNo', 'rank', 'name', 'unit', 'workingPlace', 'sfhq', 'div', 'bde']; state.lectureSessions.forEach((sess, sIdx) => { metaFields.forEach(mf => { const cur = String(sess[mf] || ''); const m = cur.match(regex); if (m) { count += m.length; sess[mf] = cur.replace(regex, repVal); modified.add(sIdx); } }); (sess.rows || []).forEach(row => rowFields.forEach(rf => { const cur = String(row[rf] || ''); const m = cur.match(regex); if (m) { count += m.length; row[rf] = cur.replace(regex, repVal); modified.add(sIdx); } })); }); if (count > 0) { await persistUpdatedLectureSessions(modified); globalFindReplaceStatus.textContent = `${count} matches replaced.`; showToast(`${count} replaced`); } };
+        window.globalReplaceNextMatch = async () => { const findVal = globalFindWhatInput.value, repVal = globalReplaceWithInput.value; if (!findVal) return; const targets = getGlobalReplaceTargets(), needle = findVal.toLowerCase(); for (let step = 1; step <= targets.length; step++) { const idx = (globalFindCursor + step) % targets.length, t = targets[idx], sess = state.lectureSessions[t.sIdx]; const cur = String(sess[t.mf] || ''); if (cur.toLowerCase().includes(needle)) { const pos = cur.toLowerCase().indexOf(needle); sess[t.mf] = cur.slice(0, pos) + repVal + cur.slice(pos + findVal.length); globalFindCursor = idx; await persistUpdatedLectureSessions(new Set([t.sIdx])); globalFindReplaceStatus.textContent = '1 match replaced & synced.'; return; } } };
+        window.globalReplaceAllMatches = async () => { const findVal = globalFindWhatInput.value, repVal = globalReplaceWithInput.value; if (!findVal) return; const regex = new RegExp(findVal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'); let count = 0; const modified = new Set(); state.lectureSessions.forEach((sess, sIdx) => { ['topic', 'lecturer', 'venue', 'date', 'time'].forEach(mf => { const cur = String(sess[mf] || ''); const m = cur.match(regex); if (m) { count += m.length; sess[mf] = cur.replace(regex, repVal); modified.add(sIdx); } }); }); if (count > 0) { await persistUpdatedLectureSessions(modified); globalFindReplaceStatus.textContent = `${count} replaced & synced.`; } };
 
         window.handleSvcNoAutoFill = (rawVal) => { const clean = normalizeSvcKey(rawVal); if (!clean) { svcSuggestDropdown.classList.add('hidden'); svcAutoMatchBadge.classList.add('hidden'); return; } const exact = state.masterPersonnelMap.get(clean); if (exact) { attRank.value = exact.rank || ''; attName.value = exact.name || ''; attUnit.value = exact.unit || ''; attWorkingPlace.value = exact.workingPlace || ''; attSfhq.value = exact.sfhq || ''; attDiv.value = exact.div || ''; attBde.value = exact.bde || '-'; svcAutoMatchBadge.classList.remove('hidden'); } else { svcAutoMatchBadge.classList.add('hidden'); } const matches = [...state.masterPersonnelMap.values()].filter(m => m.svcNo.includes(clean)); if (matches.length) { svcSuggestDropdown.innerHTML = matches.slice(0, 8).map(m => `<button type="button" onclick="selectSuggestedSvc('${escapeHtml(m.svcNo)}')" class="w-full px-2.5 py-2 text-left hover:bg-slate-800 block"><b class="text-emerald-300 font-mono">${escapeHtml(m.svcNo)}</b> • ${escapeHtml(m.rank)} ${escapeHtml(m.name)} (${escapeHtml(m.unit)})</button>`).join(''); svcSuggestDropdown.classList.remove('hidden'); } else { svcSuggestDropdown.classList.add('hidden'); } };
         window.selectSuggestedSvc = (svcNo) => { const m = state.masterPersonnelMap.get(normalizeSvcKey(svcNo)); if (!m) return; attSvcNo.value = m.svcNo; attRank.value = m.rank || ''; attName.value = m.name || ''; attUnit.value = m.unit || ''; attWorkingPlace.value = m.workingPlace || ''; attSfhq.value = m.sfhq || ''; attDiv.value = m.div || ''; attBde.value = m.bde || '-'; svcSuggestDropdown.classList.add('hidden'); svcAutoMatchBadge.classList.remove('hidden'); };
 
-        window.openLectureEditorModal = (sessionId = '') => { editingLectureSessionId.value = sessionId; editingDraftIndex.value = '-1'; findCursor = -1; findReplacePanel.classList.add('hidden'); lectureEditorHeading.textContent = sessionId ? 'Edit Lecture' : 'New Lecture'; if (sessionId) { const s = state.lectureSessions.find(x => x.id === sessionId); if (s) { lecTopicInput.value = s.topic || ''; lecLecturerInput.value = s.lecturer || ''; lecVenueInput.value = s.venue || ''; lecDateInput.value = parseLectureDate(s.date).label; lecTimeInput.value = s.time || ''; state.draftAttendees = JSON.parse(JSON.stringify(s.rows || [])); } } else { lecTopicInput.value = ''; lecLecturerInput.value = ''; lecVenueInput.value = ''; lecDateInput.value = ''; lecTimeInput.value = ''; state.draftAttendees = []; } clearAttendeeInputs(); renderLectureDraftTable(); lectureEditorModal.classList.remove('hidden'); history.pushState({ view: state.activeNav, module: state.activeAccessModule, editor: true }, ''); lucide.createIcons(); };
+        window.openLectureEditorModal = (sessionId = '') => {
+            editingLectureSessionId.value = sessionId;
+            editingDraftIndex.value = '-1';
+            findCursor = -1;
+            findReplacePanel.classList.add('hidden');
+            lectureEditorHeading.textContent = sessionId ? 'Edit Lecture (Update in Place)' : 'New Lecture';
+            if (sessionId) {
+                const s = state.lectureSessions.find(x => x.id === sessionId);
+                if (s) {
+                    editingLectureFingerprint.value = s.originalFingerprint || getSessionFingerprint(s);
+                    editingLectureSheetRowIndex.value = s.sheetRowIndex != null ? String(s.sheetRowIndex) : '';
+                    lecTopicInput.value = s.topic || '';
+                    lecLecturerInput.value = s.lecturer || '';
+                    lecVenueInput.value = s.venue || '';
+                    lecDateInput.value = parseLectureDate(s.date).label;
+                    lecTimeInput.value = s.time || '';
+                    state.draftAttendees = JSON.parse(JSON.stringify(s.rows || []));
+                }
+            } else {
+                editingLectureFingerprint.value = '';
+                editingLectureSheetRowIndex.value = '';
+                lecTopicInput.value = ''; lecLecturerInput.value = ''; lecVenueInput.value = ''; lecDateInput.value = ''; lecTimeInput.value = '';
+                state.draftAttendees = [];
+            }
+            clearAttendeeInputs(); renderLectureDraftTable();
+            lectureEditorModal.classList.remove('hidden');
+            history.pushState({ view: state.activeNav, module: state.activeAccessModule, editor: true }, '');
+            lucide.createIcons();
+        };
         window.closeLectureEditorModal = () => lectureEditorModal.classList.add('hidden');
         function clearAttendeeInputs() { editingDraftIndex.value = '-1'; attSvcNo.value = ''; attRank.value = ''; attName.value = ''; attUnit.value = ''; attWorkingPlace.value = ''; attSfhq.value = ''; attDiv.value = ''; attBde.value = ''; svcAutoMatchBadge.classList.add('hidden'); draftFormModeLabel.textContent = '+ සහභාගී වන්නන් එක් කරන්න'; draftAddUpdateBtn.textContent = '+ ලැයිස්තුවට Add & Cloud DB Save'; }
         window.loadDraftRowToInputs = (idx) => { const r = state.draftAttendees[idx]; if (!r) return; editingDraftIndex.value = String(idx); attSvcNo.value = r.svcNo || ''; attRank.value = r.rank || ''; attName.value = r.name || ''; attUnit.value = r.unit || ''; attWorkingPlace.value = r.workingPlace || ''; attSfhq.value = r.sfhq || ''; attDiv.value = r.div || ''; attBde.value = r.bde || '-'; draftFormModeLabel.textContent = `Edit Row #${idx+1}`; draftAddUpdateBtn.textContent = 'Update Row & Cloud DB'; };
         window.deleteDraftRow = (idx) => { state.draftAttendees.splice(idx, 1); renderLectureDraftTable(); };
-
-        window.addAttendeeToDraft = async () => { const svcNo = normalizeSvcKey(attSvcNo.value); if (!isValidSvcNo(svcNo)) return showToast('නිවැරදි Svc No දාන්න.'); if (!attName.value.trim()) return showToast('Name required.'); const entry = { svcNo, rank: attRank.value.trim().toUpperCase(), name: attName.value.trim().toUpperCase(), unit: attUnit.value.trim().toUpperCase(), workingPlace: attWorkingPlace.value.trim().toUpperCase(), sfhq: attSfhq.value.trim().toUpperCase(), div: attDiv.value.trim().toUpperCase(), bde: attBde.value.trim().toUpperCase() || '-' }; const editIdx = Number(editingDraftIndex.value); if (editIdx >= 0 && editIdx < state.draftAttendees.length) state.draftAttendees[editIdx] = entry; else { const dupIdx = state.draftAttendees.findIndex(r => normalizeSvcKey(r.svcNo) === svcNo); if (dupIdx >= 0) state.draftAttendees[dupIdx] = entry; else state.draftAttendees.push(entry); } await upsertPersonnelToCloud(entry); clearAttendeeInputs(); renderLectureDraftTable(); showToast(`${svcNo} Shared Cloud DB වෙත Save විය.`); };
-
+        window.addAttendeeToDraft = async () => { const svcNo = normalizeSvcKey(attSvcNo.value); if (!isValidSvcNo(svcNo)) return showToast('නිවැරදි Svc No දාන්න.'); if (!attName.value.trim()) return showToast('Name required.'); const entry = { svcNo, rank: attRank.value.trim().toUpperCase(), name: attName.value.trim().toUpperCase(), unit: attUnit.value.trim().toUpperCase(), workingPlace: attWorkingPlace.value.trim().toUpperCase(), sfhq: attSfhq.value.trim().toUpperCase(), div: attDiv.value.trim().toUpperCase(), bde: attBde.value.trim().toUpperCase() || '-' }; const editIdx = Number(editingDraftIndex.value); if (editIdx >= 0 && editIdx < state.draftAttendees.length) state.draftAttendees[editIdx] = entry; else { const dupIdx = state.draftAttendees.findIndex(r => normalizeSvcKey(r.svcNo) === svcNo); if (dupIdx >= 0) state.draftAttendees[dupIdx] = entry; else state.draftAttendees.push(entry); } await upsertPersonnelToCloud(entry); clearAttendeeInputs(); renderLectureDraftTable(); showToast(`${svcNo} Save විය.`); };
         function renderLectureDraftTable() { lectureDraftTableBody.innerHTML = state.draftAttendees.map((r, i) => `<tr><td class="p-1.5">${i+1}</td><td class="p-1.5 font-mono text-emerald-300 underline cursor-pointer" onclick="loadDraftRowToInputs(${i})">${escapeHtml(r.svcNo)}</td><td class="p-1.5">${escapeHtml(r.rank)}</td><td class="p-1.5">${escapeHtml(r.name)}</td><td class="p-1.5">${escapeHtml(r.unit)}</td><td class="p-1.5">${escapeHtml(r.workingPlace)}</td><td class="p-1.5">${escapeHtml(r.sfhq)}</td><td class="p-1.5">${escapeHtml(r.div)}</td><td class="p-1.5">${escapeHtml(r.bde)}</td><td class="p-1.5"><button type="button" onclick="deleteDraftRow(${i})" class="p-1 text-red-400 rounded"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td></tr>`).join(''); lucide.createIcons(); }
-        window.toggleFindReplacePanel = () => { findReplacePanel.classList.toggle('hidden'); findCursor = -1; findReplaceStatus.textContent = ''; lucide.createIcons(); };
+        window.toggleFindReplacePanel = () => { findReplacePanel.classList.toggle('hidden'); findCursor = -1; lucide.createIcons(); };
         function getReplaceableTargets() { const t = []; ['lecTopicInput','lecLecturerInput','lecVenueInput','lecDateInput','lecTimeInput'].forEach(id=>t.push({type:'meta',el:document.getElementById(id)})); const f = ['svcNo','rank','name','unit','workingPlace','sfhq','div','bde']; state.draftAttendees.forEach((r,rIdx)=>f.forEach(field=>t.push({type:'row',rIdx,f:field}))); return t; }
         window.replaceNextMatch = () => { const findVal = findWhatInput.value, repVal = replaceWithInput.value; if (!findVal) return; const targets = getReplaceableTargets(), needle = findVal.toLowerCase(); for (let step = 1; step <= targets.length; step++) { const idx = (findCursor + step) % targets.length, t = targets[idx]; const cur = t.type === 'meta' ? (t.el.value || '') : String(state.draftAttendees[t.rIdx][t.f] || ''); if (cur.toLowerCase().includes(needle)) { const pos = cur.toLowerCase().indexOf(needle), nv = cur.slice(0,pos)+repVal+cur.slice(pos+findVal.length); if (t.type==='meta') t.el.value = nv; else state.draftAttendees[t.rIdx][t.f] = nv; findCursor = idx; renderLectureDraftTable(); findReplaceStatus.textContent = '1 match replaced.'; return; } } };
         window.replaceAllMatches = () => { const findVal = findWhatInput.value, repVal = replaceWithInput.value; if (!findVal) return; const regex = new RegExp(findVal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'); let count = 0; ['lecTopicInput','lecLecturerInput','lecVenueInput','lecDateInput','lecTimeInput'].forEach(id=>{const el=document.getElementById(id); const m=(el.value||'').match(regex); if(m){count+=m.length; el.value=el.value.replace(regex,repVal);}}); const f = ['svcNo','rank','name','unit','workingPlace','sfhq','div','bde']; state.draftAttendees.forEach(r=>f.forEach(field=>{const cur=String(r[field]||''); const m=cur.match(regex); if(m){count+=m.length; r[field]=cur.replace(regex,repVal);}})); renderLectureDraftTable(); findReplaceStatus.textContent = count ? `${count} matches replaced.` : 'Match හමු නොවීය.'; };
 
-        window.saveLectureSessionToCloudAndSheet = async () => { const oldId = editingLectureSessionId.value, sessionId = oldId && !oldId.startsWith('sheet_blk_') ? oldId : `lec_${Date.now()}`; const sessionPayload = { id: sessionId, topic: lecTopicInput.value.trim(), lecturer: lecLecturerInput.value.trim(), venue: lecVenueInput.value.trim(), date: parseLectureDate(lecDateInput.value.trim()).label, time: lecTimeInput.value.trim(), rows: state.draftAttendees, updatedBy: state.currentUser?.regNo || 'OPERATOR', updatedAtMs: Date.now() }; if (!sessionPayload.topic) return showToast('දේශණය (Topic) ඇතුළත් කරන්න.'); sentGoogleSheetBtn.disabled = true; sentGoogleSheetBtn.textContent = 'Saving & Syncing...'; lockedLectureIds.add(sessionId); saveLockedIds(); await syncUniquePersonnelToMaster(state.draftAttendees); await setDoc(doc(db, 'lecture_sessions', sessionId), sessionPayload, { merge: true }); if (oldId && oldId.startsWith('sheet_blk_')) sheetFetchedSessions = sheetFetchedSessions.filter(s => s.id !== oldId); const idx = state.lectureSessions.findIndex(x => x.id === oldId || x.id === sessionId); if (idx >= 0) state.lectureSessions[idx] = sessionPayload; else state.lectureSessions.unshift(sessionPayload); saveLectureCache(state.lectureSessions); mergeAndRenderLectures(state.lectureSessions.filter(s => !String(s.id).startsWith('sheet_blk_'))); const sheetSentOk = await pushAllSessionsToGoogleSheet(state.lectureSessions, false); sentGoogleSheetBtn.disabled = false; sentGoogleSheetBtn.textContent = 'Save & Sync Google Sheet'; closeLectureEditorModal(); showToast(sheetSentOk ? 'Saved & Synced to Google Sheet!' : 'Saved to Cloud!'); };
-        window.deleteLectureSession = (id) => { openConfirmModal('දේශණය ඉවත් කරන්නද?', 'App එකෙන් සහ Google Sheet එකෙන් මෙම දේශණය ඉවත් වේ.', async (ok) => { if (!ok) return; if (!id.startsWith('sheet_blk_') && !id.startsWith('sheet_raw_')) await deleteDoc(doc(db, 'lecture_sessions', id)).catch(() => {}); lockedLectureIds.delete(id); saveLockedIds(); state.lectureSessions = state.lectureSessions.filter(s => s.id !== id); sheetFetchedSessions = sheetFetchedSessions.filter(s => s.id !== id); cloudFetchedSessions = cloudFetchedSessions.filter(s => s.id !== id); saveLectureCache(state.lectureSessions); rebuildYearAndDateFilterOptions(state.lectureSessions); renderLectureSessions(); const sheetSentOk = await pushAllSessionsToGoogleSheet(state.lectureSessions, true); showToast(sheetSentOk ? 'Deleted from App & Google Sheet.' : 'Removed.'); }); };
+        // FIXED SAVE: Updates existing lecture in place (no copy created) & pushes update to Google Sheet
+        window.saveLectureSessionToCloudAndSheet = async () => {
+            const oldId = editingLectureSessionId.value;
+            const prevFingerprint = editingLectureFingerprint.value || '';
+            const sheetRowIndex = editingLectureSheetRowIndex.value ? Number(editingLectureSheetRowIndex.value) : null;
 
+            const existingSession = oldId ? state.lectureSessions.find(x => x.id === oldId) : null;
+            const isSheetBlock = oldId && oldId.startsWith('sheet_blk_');
+            const sessionId = (oldId && !isSheetBlock) ? oldId : (existingSession?.id && !String(existingSession.id).startsWith('sheet_blk_') ? existingSession.id : `lec_${Date.now()}`);
+
+            const sessionPayload = {
+                id: sessionId,
+                originalFingerprint: prevFingerprint || existingSession?.originalFingerprint || '',
+                sheetRowIndex: sheetRowIndex ?? existingSession?.sheetRowIndex ?? null,
+                topic: lecTopicInput.value.trim(),
+                lecturer: lecLecturerInput.value.trim(),
+                venue: lecVenueInput.value.trim(),
+                date: parseLectureDate(lecDateInput.value.trim()).label,
+                time: lecTimeInput.value.trim(),
+                rows: state.draftAttendees,
+                updatedBy: state.currentUser?.regNo || 'OPERATOR',
+                updatedAtMs: Date.now()
+            };
+            if (!sessionPayload.originalFingerprint) {
+                sessionPayload.originalFingerprint = getSessionFingerprint(sessionPayload);
+            }
+            if (!sessionPayload.topic) return showToast('දේශණය (Topic) ඇතුළත් කරන්න.');
+
+            sentGoogleSheetBtn.disabled = true;
+            sentGoogleSheetBtn.textContent = 'Updating & Syncing Sheet...';
+
+            lockedLectureIds.add(sessionId);
+            if (oldId) lockedLectureIds.add(oldId);
+            saveLockedIds();
+
+            await syncUniquePersonnelToMaster(state.draftAttendees);
+            await setDoc(doc(db, 'lecture_sessions', sessionId), sessionPayload, { merge: true });
+
+            // Remove old sheet_blk_ copy so it never duplicates
+            sheetFetchedSessions = sheetFetchedSessions.filter(s =>
+                s.id !== oldId &&
+                getSessionFingerprint(s) !== prevFingerprint &&
+                getSessionFingerprint(s) !== getSessionFingerprint(sessionPayload)
+            );
+
+            // Replace in cloudFetchedSessions in place
+            const newFp = getSessionFingerprint(sessionPayload);
+            cloudFetchedSessions = cloudFetchedSessions.filter(s =>
+                s.id !== oldId &&
+                s.id !== sessionId &&
+                getSessionFingerprint(s) !== prevFingerprint &&
+                getSessionFingerprint(s) !== newFp
+            );
+            cloudFetchedSessions.unshift(sessionPayload);
+
+            mergeAndRenderLectures(cloudFetchedSessions);
+            saveLectureCache(state.lectureSessions);
+
+            const sheetSentOk = await pushAllSessionsToGoogleSheet(state.lectureSessions, false, sessionPayload, prevFingerprint);
+
+            sentGoogleSheetBtn.disabled = false;
+            sentGoogleSheetBtn.textContent = 'Update & Sync Google Sheet';
+            closeLectureEditorModal();
+            showToast(sheetSentOk ? 'දේශණය Update වී Google Sheet එකට Sync විය!' : 'දේශණය Update විය (Cloud).');
+        };
+
+        window.deleteLectureSession = (id) => {
+            openConfirmModal('දේශණය ඉවත් කරන්නද?', 'App එකෙන් සහ Google Sheet එකෙන් මෙම දේශණය ඉවත් වේ.', async (ok) => {
+                if (!ok) return;
+                const target = state.lectureSessions.find(s => s.id === id);
+                const prevFp = target ? (target.originalFingerprint || getSessionFingerprint(target)) : '';
+                if (!id.startsWith('sheet_blk_') && !id.startsWith('sheet_raw_')) await deleteDoc(doc(db, 'lecture_sessions', id)).catch(() => {});
+                lockedLectureIds.delete(id); saveLockedIds();
+                state.lectureSessions = state.lectureSessions.filter(s => s.id !== id);
+                sheetFetchedSessions = sheetFetchedSessions.filter(s => s.id !== id);
+                cloudFetchedSessions = cloudFetchedSessions.filter(s => s.id !== id);
+                saveLectureCache(state.lectureSessions);
+                rebuildYearAndDateFilterOptions(state.lectureSessions);
+                renderLectureSessions();
+                if (target) await pushSessionUpdateToGoogleSheet(target, prevFp, true);
+                await pushAllSessionsToGoogleSheet(state.lectureSessions, true);
+                showToast('Removed.');
+            });
+        };
+
+        // EXCEL & PDF
         function buildLecturesWorkbook(sessionsAsc, sheetName = 'LECTURES') { const ws = {}, merges = [], rowsMeta = []; let rowIdx = 0; const thinBorder = { top: { style: 'thin', color: { rgb: '000000' } }, bottom: { style: 'thin', color: { rgb: '000000' } }, left: { style: 'thin', color: { rgb: '000000' } }, right: { style: 'thin', color: { rgb: '000000' } } }; const colLens = [4, 7, 16, 11, 26, 15, 18, 16, 12, 10]; const setCell = (r, c, v, opts = {}) => { const addr = XLSX.utils.encode_cell({ r, c }), valStr = String(v ?? ''); ws[addr] = { v: v ?? '', t: typeof v === 'number' ? 'n' : 's', s: { font: { name: 'Noto Sans Sinhala', sz: 10, bold: Boolean(opts.bold) }, alignment: { vertical: 'center', horizontal: opts.align || 'left', wrapText: true }, border: opts.border ? thinBorder : undefined, fill: opts.fill ? { fgColor: { rgb: opts.fill } } : undefined } }; if (!opts.skipWidth && !opts.merged) colLens[c] = Math.max(colLens[c] || 8, Math.min(valStr.length + 4, 42)); rowsMeta[r] = Math.max(rowsMeta[r] || 20, valStr.length > 38 ? 30 : 21); }; sessionsAsc.forEach((s, bIdx) => { if (bIdx > 0) { rowsMeta[rowIdx] = 14; rowIdx += 1; } const meta = [`දේශණය -: ${fmToUnicode(s.topic || '')}`, `දේශකයා -: ${fmToUnicode(s.lecturer || '-')}`, `ස්ථානය -: ${fmToUnicode(s.venue || '-')}`, `දිනය -: ${parseLectureDate(s.date).label}`, `වේලාව -: ${fmToUnicode(s.time || '-')}`]; meta.forEach((txt, i) => { const r = rowIdx + i; setCell(r, 1, txt, { bold: i === 0, border: true, fill: i === 0 ? 'EEF2FF' : undefined, skipWidth: true }); for (let c = 2; c <= 9; c++) setCell(r, c, '', { border: true, fill: i === 0 ? 'EEF2FF' : undefined, merged: true }); merges.push({ s: { r, c: 1 }, e: { r, c: 9 } }); rowsMeta[r] = Math.max(rowsMeta[r] || 22, txt.length > 55 ? 32 : 23); }); rowIdx += meta.length; ['S/N','Svc no','Rank','Name','Unit','Working Place','SFHQ','DIV','BDE'].forEach((h, i) => setCell(rowIdx, 1 + i, h, { bold: true, border: true, fill: 'E2E8F0', align: i === 0 ? 'center' : 'left' })); rowIdx += 1; (s.rows || []).forEach((r, i) => { [i+1, r.svcNo||'', r.rank||'', fmToUnicode(r.name||''), r.unit||'', fmToUnicode(r.workingPlace||''), r.sfhq||'', r.div||'', r.bde||'-'].forEach((val, cOff) => setCell(rowIdx, 1 + cOff, val, { border: true, align: cOff === 0 ? 'center' : 'left' })); rowIdx += 1; }); }); ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: Math.max(0, rowIdx - 1), c: 9 } }); ws['!merges'] = merges; ws['!cols'] = colLens.map(wch => ({ wch })); ws['!rows'] = rowsMeta.map(hpt => ({ hpt: hpt || 20 })); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, sheetName); return wb; }
         window.downloadLecturesExcel = () => { const filtered = getFilteredLectureSessions(); if (!filtered.length) return showToast('දේශණ දත්ත නොමැත.'); XLSX.writeFile(buildLecturesWorkbook(sortSessionsChronologically(filtered, false), 'LECTURES'), `Vistha_Lectures_${new Date().toISOString().split('T')[0]}.xlsx`); showToast('Excel Downloaded'); };
         window.downloadSingleLectureExcel = (sessionId) => { const s = state.lectureSessions.find(x => x.id === sessionId); if (!s) return; XLSX.writeFile(buildLecturesWorkbook([s], 'LECTURE'), `Lecture_${parseLectureDate(s.date).key}.xlsx`); showToast('Excel Downloaded'); };
         window.downloadLecturesPdf = () => { const filtered = getFilteredLectureSessions(); if (!filtered.length) return showToast('දේශණ දත්ත නොමැත.'); const orderedAsc = sortSessionsChronologically(filtered, false); const dates = orderedAsc.map(s => parseLectureDate(s.date).label).filter(d => d && d !== '-'); const rangeText = dates.length ? `${dates[0]} සිට ${dates[dates.length - 1]} දක්වා` : '-'; const bannerTitle = state.customLectureTitle || 'දේශණ නාමලේඛණය (දින පිළිවෙලට)'; printReportRoot.innerHTML = `<div class="pdf-banner"><div><b>${escapeHtml(bannerTitle)}</b></div><div>නිවැරදි දේශන ගණන: <b>${orderedAsc.length}</b> | කාලසීමාව: <b>${escapeHtml(rangeText)}</b></div></div>${orderedAsc.map(s => `<div class="pdf-block"><div><b>දේශණය -:</b> ${escapeHtml(fmToUnicode(s.topic))}</div><div><b>දේශකයා -:</b> ${escapeHtml(fmToUnicode(s.lecturer))} | <b>ස්ථානය -:</b> <span class="pdf-venue-clean">${escapeHtml(fmToUnicode(s.venue))}</span></div><div><b>දිනය -:</b> ${escapeHtml(parseLectureDate(s.date).label)} | <b>වේලාව -:</b> ${escapeHtml(fmToUnicode(s.time))}</div><table class="pdf-table"><thead><tr><th>S/N</th><th>Svc No</th><th>Rank</th><th>Name</th><th>Unit</th><th>Working Place</th><th>SFHQ</th><th>DIV</th><th>BDE</th></tr></thead><tbody>${(s.rows||[]).map((r,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(r.svcNo)}</td><td>${escapeHtml(r.rank)}</td><td>${escapeHtml(fmToUnicode(r.name))}</td><td>${escapeHtml(r.unit)}</td><td>${escapeHtml(fmToUnicode(r.workingPlace))}</td><td>${escapeHtml(r.sfhq)}</td><td>${escapeHtml(r.div)}</td><td>${escapeHtml(r.bde||'-')}</td></tr>`).join('')}</tbody></table></div>`).join('')}`; setTimeout(() => window.print(), 200); };
 
-        // VEHICLES & EXCEL FULL DETAILS & SEARCH + PDF
+        // VEHICLES & ADMIN
         window.switchVehicleTab = (tab) => { state.activeVehicleTab = tab; const map = { temp: ['tabBtnTemp', 'tempVehiclesView'], office: ['tabBtnOffice', 'officeSheetView'], verify: ['tabBtnVerify', 'verifyPdfView'] }; Object.entries(map).forEach(([k,[b,v]])=>{ const active=k===tab; document.getElementById(b).className=active?'py-2 px-2 rounded-xl font-bold flex items-center justify-center gap-1 bg-emerald-600 text-white':'py-2 px-2 rounded-xl font-bold flex items-center justify-center gap-1 bg-slate-800/70 text-slate-300'; document.getElementById(v).classList.toggle('hidden',!active); }); if (tab==='verify') runVehicleVerification(); };
         function updateSummaryCounters() { statPermanentCount.textContent = state.officeVehicles.length; homeApprovedVehBadge.textContent = state.officeVehicles.length; statTempTotalCount.textContent = state.tempVehicles.length; tempTabBadge.textContent = state.tempVehicles.length; refreshAccessVisibility(); }
         window.openAddTempModal = (id=null) => { addTempForm.reset(); editingTempDocId.value = id||''; addTempModal.classList.remove('hidden'); };
@@ -1926,23 +1558,19 @@
         window.submitTempVehicle = async (e) => { e.preventDefault(); const payload = { vehicleNo: tempVehicleNo.value.trim().toUpperCase(), vehicleType: tempVehicleType.value, regNo: tempRegNo.value.trim().toUpperCase(), rank: tempRank.value, name: tempName.value.trim(), unit: tempUnit.value.trim(), dutyStation: tempDutyStation.value.trim(), phone: tempPhone.value.trim(), approvingOfficer: tempApprovingOfficer.value.trim() }; const now = new Date(); if (editingTempDocId.value) await updateDoc(doc(db,'temp_vehicles',editingTempDocId.value),payload); else await addDoc(collection(db,'temp_vehicles'),{...payload,entryDateISO:now.toISOString().split('T')[0],createdAtMs:now.getTime()}); closeAddTempModal(); showToast('Saved'); };
         window.deleteTempVehicle = (id,no) => openConfirmModal('Remove',no,async(ok)=>{if(ok)await deleteDoc(doc(db,'temp_vehicles',id));});
         window.renderTempVehicles = () => { const q = tempSearchInput.value.trim().toLowerCase(), df = tempDateFilter.value; const list = state.tempVehicles.filter(v => (!df||v.entryDateISO===df)&&(!q||[v.vehicleNo,v.regNo,v.name,v.unit].some(x=>(x||'').toLowerCase().includes(q)))); tempEmptyState.classList.toggle('hidden',list.length>0); tempVehiclesContainer.innerHTML = list.map(v=>{ const tel = String(v.phone||'').replace(/[^0-9+]/g,''); return `<div class="app-card border rounded-2xl p-3 flex justify-between items-start gap-2"><div class="space-y-0.5"><b class="font-mono text-emerald-300">${escapeHtml(v.vehicleNo)}</b> (${escapeHtml(v.vehicleType)}) — ${escapeHtml(v.rank||'-')} ${escapeHtml(v.name)}<div class="text-slate-400">Reg: ${escapeHtml(v.regNo)} | Unit: ${escapeHtml(v.unit)} | Duty: ${escapeHtml(v.dutyStation||'-')} | Tel: ${tel?`<a href="tel:${tel}" class="text-cyan-300 underline font-bold">${escapeHtml(v.phone)}</a>`:'-'}</div></div><button onclick="deleteTempVehicle('${v.id}','${escapeHtml(v.vehicleNo)}')" class="px-2 py-1 bg-red-950 text-red-300 rounded-lg font-bold shrink-0">Del</button></div>`; }).join(''); };
-
         window.fetchOfficeSheet = async (showMsg=false) => { const parsed = parseGoogleSheetUrl(state.officeSheetUrl); if(!parsed) return; const res = await fetch(`https://docs.google.com/spreadsheets/d/${parsed.sheetId}/export?format=csv${parsed.gid?`&gid=${parsed.gid}`:''}&_t=${Date.now()}`); if(!res.ok) return; const rows = parseCsvLines(await res.text()); if (!rows.length) return; const headers = rows[0].map((h, i) => h || `Column ${i + 1}`); state.officeSheetHeaders = headers; state.officeVehicles = rows.slice(1).filter(r => r.some(Boolean)).map((r, idx) => { const extra = {}; headers.forEach((h, i) => { extra[h] = r[i] || ''; }); return { id: idx, vehicleNo: (r[0] || '').toUpperCase(), vehicleType: r[1] || 'Other', regNo: r[2] || '-', rank: r[3] || '-', name: r[4] || '-', unit: r[5] || '-', dutyStation: r[6] || '-', phone: r[7] || '', extra }; }); officeLastUpdatedText.textContent = `Updated: ${new Date().toLocaleTimeString('si-LK')}`; renderOfficeVehicles(); updateSummaryCounters(); if (!verifyPdfView.classList.contains('hidden')) runVehicleVerification(); if(showMsg) showToast('Synced'); };
-        window.renderOfficeVehicles = () => { const q = officeSearchInput.value.trim().toLowerCase(); const list = state.officeVehicles.filter(v => !q || Object.values(v.extra || {}).some(x => String(x || '').toLowerCase().includes(q))); officeVehiclesContainer.innerHTML = list.map(v => { const entries = Object.entries(v.extra || {}).filter(([, val]) => String(val || '').trim() !== ''); return `<div class="app-card border border-emerald-700/40 rounded-2xl p-3 space-y-1.5"><div class="font-extrabold text-emerald-300 font-mono">${escapeHtml(v.vehicleNo)} <span class="text-slate-400 font-sans font-normal">(${escapeHtml(v.vehicleType)})</span></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-slate-300">${entries.map(([k, val]) => { const isPhone = /phone|tel|contact|mobile|දුරකථන/i.test(k) || /^\+?\d[\d\s-]{6,}$/.test(String(val).trim()); const telClean = String(val).replace(/[^0-9+]/g, ''); const renderedVal = isPhone && telClean ? `<a href="tel:${telClean}" class="text-cyan-300 underline font-bold">${escapeHtml(val)}</a>` : escapeHtml(val); return `<div><span class="text-slate-400">${escapeHtml(k)}:</span> <b>${renderedVal}</b></div>`; }).join('')}</div></div>`; }).join(''); };
-
-        window.renderVehicleSearchMatches = () => { const raw = (vehicleSearchBoxInput.value || '').trim(); const needle = norm(raw); if (!needle) { vehicleSearchMatchesBox.classList.add('hidden'); return; } const appMatches = state.officeVehicles.filter(v => norm(v.vehicleNo).includes(needle)).map(v => ({ ...v, _src: 'Approved' })); const tempMatches = state.tempVehicles.filter(v => norm(v.vehicleNo).includes(needle)).map(v => ({ ...v, _src: 'Temporary' })); const combined = [...appMatches, ...tempMatches].slice(0, 10); if (!combined.length) { vehicleSearchMatchesBox.classList.add('hidden'); return; } vehicleSearchMatchesBox.innerHTML = combined.map(v => `<button type="button" onclick="pickSearchedVehicle('${escapeHtml(v.vehicleNo)}')" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-slate-800 flex items-center justify-between gap-2"><span><b class="font-mono text-emerald-300">${escapeHtml(v.vehicleNo)}</b> • ${escapeHtml(v.vehicleType)} • ${escapeHtml(v.name)}</span><span class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-bold">${v._src}</span></button>`).join(''); vehicleSearchMatchesBox.classList.remove('hidden'); };
+        window.renderOfficeVehicles = () => { const q = officeSearchInput.value.trim().toLowerCase(); const list = state.officeVehicles.filter(v => !q || Object.values(v.extra || {}).some(x => String(x || '').toLowerCase().includes(q))); officeVehiclesContainer.innerHTML = list.map(v => { const entries = Object.entries(v.extra || {}).filter(([, val]) => String(val || '').trim() !== ''); return `<div class="app-card border border-emerald-700/40 rounded-2xl p-3 space-y-1.5"><div class="font-extrabold text-emerald-300 font-mono">${escapeHtml(v.vehicleNo)} <span class="text-slate-400 font-sans font-normal">(${escapeHtml(v.vehicleType)})</span></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-slate-300">${entries.map(([k, val]) => `<div><span class="text-slate-400">${escapeHtml(k)}:</span> <b>${escapeHtml(val)}</b></div>`).join('')}</div></div>`; }).join(''); };
+        window.renderVehicleSearchMatches = () => { const raw = (vehicleSearchBoxInput.value || '').trim(); const needle = norm(raw); if (!needle) { vehicleSearchMatchesBox.classList.add('hidden'); return; } const combined = [...state.officeVehicles.filter(v => norm(v.vehicleNo).includes(needle)).map(v => ({ ...v, _src: 'Approved' })), ...state.tempVehicles.filter(v => norm(v.vehicleNo).includes(needle)).map(v => ({ ...v, _src: 'Temporary' }))].slice(0, 10); if (!combined.length) { vehicleSearchMatchesBox.classList.add('hidden'); return; } vehicleSearchMatchesBox.innerHTML = combined.map(v => `<button type="button" onclick="pickSearchedVehicle('${escapeHtml(v.vehicleNo)}')" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-slate-800 flex items-center justify-between gap-2"><span><b class="font-mono text-emerald-300">${escapeHtml(v.vehicleNo)}</b> • ${escapeHtml(v.vehicleType)} • ${escapeHtml(v.name)}</span><span class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-bold">${v._src}</span></button>`).join(''); vehicleSearchMatchesBox.classList.remove('hidden'); };
         window.pickSearchedVehicle = (no) => { appendVehicleNoToTextarea(no); vehicleSearchBoxInput.value = ''; vehicleSearchMatchesBox.classList.add('hidden'); };
         window.handleVehicleSearchKeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); addSearchedVehicleToLot(); } };
         window.addSearchedVehicleToLot = () => { const raw = (vehicleSearchBoxInput.value || '').trim().toUpperCase(); if (!raw) return; appendVehicleNoToTextarea(raw); vehicleSearchBoxInput.value = ''; vehicleSearchMatchesBox.classList.add('hidden'); };
         function appendVehicleNoToTextarea(no) { const cur = verifyNumbersInput.value.trim(); verifyNumbersInput.value = cur ? `${cur}\n${no}` : no; runVehicleVerification(); }
         window.clearVerifyInput = () => { verifyNumbersInput.value=''; vehicleSearchBoxInput.value=''; vehicleSearchMatchesBox.classList.add('hidden'); runVehicleVerification(); };
-        window.runVehicleVerification = () => { const tokens = [...new Set(verifyNumbersInput.value.split(/[\n,]+/).map(s=>s.trim().toUpperCase()).filter(Boolean))]; const entered = new Set(tokens.map(norm)); const officeMatched = state.officeVehicles.filter(v => entered.has(norm(v.vehicleNo))); const tempMatched = state.tempVehicles.filter(v => entered.has(norm(v.vehicleNo))); const foundNorm = new Set([...officeMatched, ...tempMatched].map(v => norm(v.vehicleNo))); const notFoundList = tokens.filter(t => !foundNorm.has(norm(t))); const missingTempInLot = tokens.length ? state.tempVehicles.filter(v => !entered.has(norm(v.vehicleNo))) : []; state.lastVerifyData = { officeMatched, tempMatched, missingTempInLot, notFoundList }; verifyMatchSummary.textContent = `Approved: ${officeMatched.length} | Temp: ${tempMatched.length} | Missing: ${missingTempInLot.length} | Not Found: ${notFoundList.length}`; const renderCards = (title, items, colorClass) => !items.length ? '' : `<div class="app-card border rounded-2xl p-3 space-y-1.5"><div class="font-extrabold ${colorClass}">${title} (${items.length})</div>${items.map(v => `<div class="bg-slate-950/60 border border-slate-800 rounded-lg px-2.5 py-1.5 flex justify-between items-center"><span><b class="font-mono">${escapeHtml(v.vehicleNo)}</b> • ${escapeHtml(v.vehicleType)} • ${escapeHtml(v.name)} (${escapeHtml(v.unit)})</span></div>`).join('')}</div>`; const missingTempHtml = !missingTempInLot.length ? '' : `<div class="app-card border border-amber-500/60 rounded-2xl p-3 space-y-2"><div class="flex items-center justify-between gap-2 flex-wrap"><span class="font-extrabold text-amber-300">Search නොකළ Temporary වාහන (${missingTempInLot.length})</span><button type="button" onclick="deleteAllMissingTempVehicles()" class="px-2.5 py-1 bg-red-600 text-white rounded-lg font-extrabold">Remove All</button></div>${missingTempInLot.map(v => `<div class="bg-slate-950/70 border border-slate-800 rounded-lg px-2.5 py-1.5 flex justify-between items-center gap-2"><span><b class="font-mono text-amber-300">${escapeHtml(v.vehicleNo)}</b> • ${escapeHtml(v.vehicleType)} • ${escapeHtml(v.name)}</span><button type="button" onclick="deleteTempVehicle('${v.id}','${escapeHtml(v.vehicleNo)}')" class="px-2 py-0.5 bg-red-950 text-red-300 rounded font-bold">Remove</button></div>`).join('')}</div>`; verifyResultsPreview.innerHTML = renderCards('Approved Vehicles', officeMatched, 'text-emerald-300') + renderCards('Temporary Vehicles', tempMatched, 'text-cyan-300') + (notFoundList.length ? `<div class="app-card border border-red-500/50 rounded-2xl p-3"><div class="font-extrabold text-red-300">Approved / Temporary නොවන වාහන (${notFoundList.length})</div><div class="font-mono text-slate-200 mt-1">${escapeHtml(notFoundList.join(', '))}</div></div>` : '') + missingTempHtml; };
-        window.deleteAllMissingTempVehicles = () => { const list = state.lastVerifyData.missingTempInLot || []; if (!list.length) return; openConfirmModal('සියල්ල ඉවත් කරන්නද?', `Search නොකළ Temporary වාහන ${list.length}ක් App එකෙන් ඉවත් වේ.`, async (ok) => { if (!ok) return; for (const v of list) await deleteDoc(doc(db, 'temp_vehicles', v.id)).catch(() => {}); showToast(`${list.length} Temporary vehicles removed.`); }); };
-        window.downloadGroupedPdf = () => { const { officeMatched, tempMatched, notFoundList } = state.lastVerifyData; const allMatched = [...officeMatched.map(v => ({ ...v, _status: 'Approved' })), ...tempMatched.map(v => ({ ...v, _status: 'Temporary' }))]; const typeMap = new Map(); allMatched.forEach(v => { const t = v.vehicleType || 'Other'; if (!typeMap.has(t)) typeMap.set(t, { type: t, total: 0, approved: 0, temp: 0, items: [] }); const g = typeMap.get(t); g.total++; if (v._status === 'Approved') g.approved++; else g.temp++; g.items.push(v); }); const summaryRows = [...typeMap.values()].map(g => `<tr><td>${escapeHtml(g.type)}</td><td>${g.total}</td><td>${g.approved}</td><td>${g.temp}</td></tr>`).join(''); const groupedBlocks = [...typeMap.values()].map(g => `<div class="pdf-block"><div><b>${escapeHtml(g.type)}</b> — Total: <b>${g.total}</b> | Approved: <b>${g.approved}</b> | Temporary: <b>${g.temp}</b></div><table class="pdf-table"><thead><tr><th>#</th><th>Vehicle No</th><th>Status</th><th>Reg No</th><th>Rank</th><th>Name</th><th>Unit</th></tr></thead><tbody>${g.items.map((v, i) => `<tr><td>${i+1}</td><td>${escapeHtml(v.vehicleNo)}</td><td>${v._status}</td><td>${escapeHtml(v.regNo||'-')}</td><td>${escapeHtml(v.rank||'-')}</td><td>${escapeHtml(v.name||'-')}</td><td>${escapeHtml(v.unit||'-')}</td></tr>`).join('')}</tbody></table></div>`).join(''); const notFoundHtml = notFoundList.length ? `<div class="pdf-block"><b>Approved / Temporary නොවන වාහන (${notFoundList.length}):</b> ${escapeHtml(notFoundList.join(', '))}</div>` : ''; printReportRoot.innerHTML = `<div class="pdf-banner"><b>වාහන සාරාංශ වාර්තාව</b><div>මුළු ගණන: <b>${allMatched.length}</b> | Approved: <b>${officeMatched.length}</b> | Temporary: <b>${tempMatched.length}</b> | Not Found: <b>${notFoundList.length}</b></div></div><div class="pdf-block"><b>වාහන වර්ග අනුව සාරාංශය</b><table class="pdf-table"><thead><tr><th>වර්ගය</th><th>මුළු ගණන</th><th>Approved</th><th>Temporary</th></tr></thead><tbody>${summaryRows || '<tr><td colspan="4">-</td></tr>'}</tbody></table></div>${groupedBlocks}${notFoundHtml}`; setTimeout(() => window.print(), 200); };
-        window.downloadApprovedVehiclePdf = () => { if(!state.officeVehicles.length&&state.currentUser?.role!=='ADMIN') return showToast('Approved වාහන නොමැත.'); printReportRoot.innerHTML=`<div class="pdf-banner"><b>Approved All Vehicles (${state.officeVehicles.length})</b></div><table class="pdf-table"><thead><tr><th>#</th><th>Vehicle No</th><th>Type</th><th>Reg No</th><th>Rank</th><th>Name</th><th>Unit</th></tr></thead><tbody>${state.officeVehicles.map((v,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(v.vehicleNo)}</td><td>${escapeHtml(v.vehicleType)}</td><td>${escapeHtml(v.regNo)}</td><td>${escapeHtml(v.rank)}</td><td>${escapeHtml(v.name)}</td><td>${escapeHtml(v.unit)}</td></tr>`).join('')}</tbody></table>`; setTimeout(()=>window.print(),200); };
+        window.runVehicleVerification = () => { const tokens = [...new Set(verifyNumbersInput.value.split(/[\n,]+/).map(s=>s.trim().toUpperCase()).filter(Boolean))]; const entered = new Set(tokens.map(norm)); const officeMatched = state.officeVehicles.filter(v => entered.has(norm(v.vehicleNo))); const tempMatched = state.tempVehicles.filter(v => entered.has(norm(v.vehicleNo))); const foundNorm = new Set([...officeMatched, ...tempMatched].map(v => norm(v.vehicleNo))); const notFoundList = tokens.filter(t => !foundNorm.has(norm(t))); const missingTempInLot = tokens.length ? state.tempVehicles.filter(v => !entered.has(norm(v.vehicleNo))) : []; state.lastVerifyData = { officeMatched, tempMatched, missingTempInLot, notFoundList }; verifyMatchSummary.textContent = `Approved: ${officeMatched.length} | Temp: ${tempMatched.length} | Missing: ${missingTempInLot.length} | Not Found: ${notFoundList.length}`; };
+        window.downloadGroupedPdf = () => { const { officeMatched, tempMatched, notFoundList } = state.lastVerifyData; const allMatched = [...officeMatched.map(v => ({ ...v, _status: 'Approved' })), ...tempMatched.map(v => ({ ...v, _status: 'Temporary' }))]; printReportRoot.innerHTML = `<div class="pdf-banner"><b>වාහන සාරාංශ වාර්තාව (${allMatched.length})</b></div><table class="pdf-table"><thead><tr><th>#</th><th>Vehicle No</th><th>Status</th><th>Reg No</th><th>Rank</th><th>Name</th><th>Unit</th></tr></thead><tbody>${allMatched.map((v, i) => `<tr><td>${i+1}</td><td>${escapeHtml(v.vehicleNo)}</td><td>${v._status}</td><td>${escapeHtml(v.regNo||'-')}</td><td>${escapeHtml(v.rank||'-')}</td><td>${escapeHtml(v.name||'-')}</td><td>${escapeHtml(v.unit||'-')}</td></tr>`).join('')}</tbody></table>`; setTimeout(() => window.print(), 200); };
+        window.downloadApprovedVehiclePdf = () => { printReportRoot.innerHTML=`<div class="pdf-banner"><b>Approved All Vehicles (${state.officeVehicles.length})</b></div><table class="pdf-table"><thead><tr><th>#</th><th>Vehicle No</th><th>Type</th><th>Reg No</th><th>Rank</th><th>Name</th><th>Unit</th></tr></thead><tbody>${state.officeVehicles.map((v,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(v.vehicleNo)}</td><td>${escapeHtml(v.vehicleType)}</td><td>${escapeHtml(v.regNo)}</td><td>${escapeHtml(v.rank)}</td><td>${escapeHtml(v.name)}</td><td>${escapeHtml(v.unit)}</td></tr>`).join('')}</tbody></table>`; setTimeout(()=>window.print(),200); };
         window.downloadAllTemporaryVehicles = () => { printReportRoot.innerHTML=`<div class="pdf-banner"><b>Temporary Vehicles (${state.tempVehicles.length})</b></div><table class="pdf-table"><thead><tr><th>#</th><th>Vehicle No</th><th>Type</th><th>Reg No</th><th>Rank</th><th>Name</th><th>Unit</th><th>Phone</th></tr></thead><tbody>${state.tempVehicles.map((v,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(v.vehicleNo)}</td><td>${escapeHtml(v.vehicleType)}</td><td>${escapeHtml(v.regNo)}</td><td>${escapeHtml(v.rank)}</td><td>${escapeHtml(v.name)}</td><td>${escapeHtml(v.unit)}</td><td>${escapeHtml(v.phone)}</td></tr>`).join('')}</tbody></table>`; setTimeout(()=>window.print(),200); };
 
-        // ADMIN PANEL
         window.openAdminModal = () => { renderAdminUsersList(); renderAdminMasterNamesList(); updateMasterCountBadges(); adminSheetUrlInput.value = state.officeSheetUrl; adminLectureSheetUrlInput.value = state.lectureSheetUrl || DEFAULT_LECTURE_SHEET_URL; adminLectureDeployUrlInput.value = state.lectureDeployUrl || OTP_DEPLOY_URL; adminModal.classList.remove('hidden'); };
         window.closeAdminModal = () => adminModal.classList.add('hidden');
         window.switchAdminSubTab = (tab) => { adminUsersSection.classList.toggle('hidden',tab!=='users'); adminSheetSection.classList.toggle('hidden',tab!=='sheet'); adminNamesSection.classList.toggle('hidden',tab!=='names'); adminSubTabUsers.className=tab==='users'?'py-1.5 rounded-lg font-bold bg-amber-500 text-slate-950':'py-1.5 rounded-lg font-bold text-slate-400'; adminSubTabSheet.className=tab==='sheet'?'py-1.5 rounded-lg font-bold bg-amber-500 text-slate-950':'py-1.5 rounded-lg font-bold text-slate-400'; adminSubTabNames.className=tab==='names'?'py-1.5 rounded-lg font-bold bg-amber-500 text-slate-950':'py-1.5 rounded-lg font-bold text-slate-400'; };
@@ -1950,10 +1578,10 @@
         window.toggleUserLectureAccess = async (docId,currentVal) => { await updateDoc(doc(db,'authorized_users',docId),{lectureAccess:!currentVal}); showToast('Access Updated'); };
         window.deleteAdminOperator = (docId,regNo) => openConfirmModal('Remove Operator',regNo,async(ok)=>{if(ok)await deleteDoc(doc(db,'authorized_users',docId));});
         function renderAdminUsersList() { adminUsersList.innerHTML = state.usersList.map(u=>{const docId=u.id||docKeyForReg(u.regNo); return `<div class="bg-slate-950/60 border border-slate-800 p-2 rounded-xl flex justify-between items-center gap-2"><div class="min-w-0"><b>${escapeHtml(u.regNo)}</b> • ${escapeHtml(u.name)} (${escapeHtml(u.email||'')})</div><div class="flex gap-1 shrink-0"><button onclick="adminSendResetPinToOperator('${escapeHtml(docId)}','${escapeHtml(u.regNo)}','${escapeHtml(u.email||'')}')" class="px-2 py-1 bg-amber-500 text-slate-950 rounded-lg font-extrabold">Reset PIN</button><button onclick="toggleUserLectureAccess('${escapeHtml(docId)}',${Boolean(u.lectureAccess)})" class="px-2 py-1 bg-purple-900/60 text-purple-200 rounded-lg font-bold">${u.lectureAccess?'Revoke Lec':'Grant Lec'}</button><button onclick="deleteAdminOperator('${escapeHtml(docId)}','${escapeHtml(u.regNo)}')" class="px-2 py-1 bg-red-950 text-red-300 rounded-lg font-bold">Del</button></div></div>`; }).join(''); }
-        window.saveMasterPersonnelManual = async (e) => { e.preventDefault(); const svcNo = normalizeSvcKey(dbSvcNo.value); if (!isValidSvcNo(svcNo)) return showToast('නිවැරදි Svc No දාන්න.'); await upsertPersonnelToCloud({ svcNo, rank: dbRank.value, name: dbName.value, unit: dbUnit.value, workingPlace: dbWorkPlace.value, sfhq: dbSfhq.value, div: dbDiv.value, bde: dbBde.value || '-' }); dbSvcNo.value = ''; dbRank.value = ''; dbName.value = ''; dbUnit.value = ''; dbWorkPlace.value = ''; dbSfhq.value = ''; dbDiv.value = ''; dbBde.value = ''; renderAdminMasterNamesList(); showToast(`${svcNo} සියලුම Operators ට පෙනෙන ලෙස Save විය!`); };
-        window.renderAdminMasterNamesList = () => { const q=(adminMasterNameSearch?.value||'').trim().toLowerCase(); const items=[...state.masterPersonnelMap.values()].filter(p=>!q||[p.svcNo,p.name,p.unit,p.rank,p.workingPlace].some(x=>String(x||'').toLowerCase().includes(q))); adminMasterNamesList.innerHTML=items.slice(0,80).map(p=>`<div class="bg-slate-950/60 border border-slate-800 p-2 rounded-xl flex justify-between items-center gap-2"><div class="min-w-0"><b class="font-mono text-emerald-300">${escapeHtml(p.svcNo)}</b> • ${escapeHtml(p.rank)} ${escapeHtml(p.name)} <span class="text-slate-400">(${escapeHtml(p.unit)} • ${escapeHtml(p.updatedBy||'Cloud')})</span></div><button type="button" onclick="permanentlyDeleteMasterPerson('${escapeHtml(p.svcNo)}')" class="px-2.5 py-1 bg-red-600 text-white rounded-lg font-extrabold shrink-0">Delete</button></div>`).join(''); };
-        window.permanentlyDeleteMasterPerson = (svcNo) => { if(state.currentUser?.role!=='ADMIN') return showToast('Admin only!'); openConfirmModal('ස්ථීරවම නම ඉවත් කරන්නද?',`${svcNo} ඉවත් වේ.`,async(ok)=>{if(!ok)return;const key=normalizeSvcKey(svcNo);state.masterPersonnelMap.delete(key);await deleteDoc(doc(db,'lecture_personnel_master',docKeyForReg(key))).catch(()=>{});updateMasterCountBadges();renderAdminMasterNamesList();showToast('Deleted.');}); };
-        window.saveGlobalSheetUrl = async () => { if(state.currentUser?.role!=='ADMIN') return showToast('Admin only!'); const lecDeploy=(adminLectureDeployUrlInput.value||OTP_DEPLOY_URL).trim(); const lecUrl=(adminLectureSheetUrlInput.value||DEFAULT_LECTURE_SHEET_URL).trim(); await setDoc(doc(db,'app_settings','global'),{officeSheetUrl:adminSheetUrlInput.value.trim(),lectureSheetUrl:lecUrl,lectureDeployUrl:lecDeploy},{merge:true}); state.lectureDeployUrl=lecDeploy; state.lectureSheetUrl=lecUrl; state.officeSheetUrl=adminSheetUrlInput.value.trim(); fetchLectureSheet(true); fetchOfficeSheet(true); };
+        window.saveMasterPersonnelManual = async (e) => { e.preventDefault(); const svcNo = normalizeSvcKey(dbSvcNo.value); if (!isValidSvcNo(svcNo)) return showToast('නිවැරදි Svc No දාන්න.'); await upsertPersonnelToCloud({ svcNo, rank: dbRank.value, name: dbName.value, unit: dbUnit.value, workingPlace: dbWorkPlace.value, sfhq: dbSfhq.value, div: dbDiv.value, bde: dbBde.value || '-' }); dbSvcNo.value = ''; dbRank.value = ''; dbName.value = ''; dbUnit.value = ''; dbWorkPlace.value = ''; dbSfhq.value = ''; dbDiv.value = ''; dbBde.value = ''; renderAdminMasterNamesList(); showToast(`${svcNo} Save විය!`); };
+        window.renderAdminMasterNamesList = () => { const q=(adminMasterNameSearch?.value||'').trim().toLowerCase(); const items=[...state.masterPersonnelMap.values()].filter(p=>!q||[p.svcNo,p.name,p.unit,p.rank,p.workingPlace].some(x=>String(x||'').toLowerCase().includes(q))); adminMasterNamesList.innerHTML=items.slice(0,80).map(p=>`<div class="bg-slate-950/60 border border-slate-800 p-2 rounded-xl flex justify-between items-center gap-2"><div class="min-w-0"><b class="font-mono text-emerald-300">${escapeHtml(p.svcNo)}</b> • ${escapeHtml(p.rank)} ${escapeHtml(p.name)} <span class="text-slate-400">(${escapeHtml(p.unit)})</span></div><button type="button" onclick="permanentlyDeleteMasterPerson('${escapeHtml(p.svcNo)}')" class="px-2.5 py-1 bg-red-600 text-white rounded-lg font-extrabold shrink-0">Delete</button></div>`).join(''); };
+        window.permanentlyDeleteMasterPerson = (svcNo) => { openConfirmModal('ඉවත් කරන්නද?',`${svcNo} ඉවත් වේ.`,async(ok)=>{if(!ok)return;const key=normalizeSvcKey(svcNo);state.masterPersonnelMap.delete(key);await deleteDoc(doc(db,'lecture_personnel_master',docKeyForReg(key))).catch(()=>{});updateMasterCountBadges();renderAdminMasterNamesList();}); };
+        window.saveGlobalSheetUrl = async () => { const lecDeploy=(adminLectureDeployUrlInput.value||OTP_DEPLOY_URL).trim(); const lecUrl=(adminLectureSheetUrlInput.value||DEFAULT_LECTURE_SHEET_URL).trim(); await setDoc(doc(db,'app_settings','global'),{officeSheetUrl:adminSheetUrlInput.value.trim(),lectureSheetUrl:lecUrl,lectureDeployUrl:lecDeploy},{merge:true}); state.lectureDeployUrl=lecDeploy; state.lectureSheetUrl=lecUrl; state.officeSheetUrl=adminSheetUrlInput.value.trim(); fetchLectureSheet(true); fetchOfficeSheet(true); };
         window.openChatModal = () => { chatModal.classList.remove('hidden'); renderChatMessages(); };
         window.closeChatModal = () => chatModal.classList.add('hidden');
         window.sendDirectChatMessage = async (e) => { e.preventDefault(); if(!state.currentUser||!directChatInput.value.trim()) return; await addDoc(collection(db,'admin_operator_chat'),{senderRegNo:state.currentUser.regNo,body:directChatInput.value.trim(),createdAtMs:Date.now()}); directChatInput.value=''; };
